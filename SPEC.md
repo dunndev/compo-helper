@@ -628,3 +628,69 @@ flowchart TD
 ---
 
 *Halt Condition: Blueprint updated and complete. Halting execution. Awaiting user review and formal approval before proceeding to Phase 3 (Implementation).*
+
+
+---
+
+## 12. Version 2.2.0 Upgrade Specification — Active Transfer & Closed-Loop Bridge
+
+> **Status:** Phase 2 Blueprint Addendum (Awaiting User Approval)  
+> **Target Fixes:** Eliminate passive self-grading, activate Phrase SRS, cover the 18-mark Language pillar, enforce blank 3-picture planning, and ingest personalized error packs from `compo-tutor`.
+
+### 12.1 Summary of Architectural & Pedagogical Upgrades
+1. **Unified 7+3 Daily SRS Queue (`SRS.buildDailyQueue` Fix):**
+   - Daily review limit remains **10 items max**, dynamically composed of **up to 7 Strategy/Grammar cards + up to 3 Phrase-in-Context cards** (backfilling from the other store if one pool has fewer items due).
+   - Cards imported from `compo-tutor` (`is_personal === true` or `id.startsWith("ct_")`) sort ahead of generic unreviewed Box-1 seeds so real essay blind spots are drilled first.
+   - Phrase cards reviewed in Stage 1 update their own `srs_box`, `srs_interval`, `due_date`, `last_reviewed`, `total_reviews`, and `lapses` in the `phrases` object store.
+2. **Stage 1 Anti-Passivity Scratchpad Gate (`>= 8 Words`):**
+   - For `LEVEL_3_INDEPENDENT`, `LEVEL_4_EVALUATE`, and `PHRASE` cards, **Flip & Reveal** (`Space` / button) remains locked until the student types **at least 8 words** in `#s1-scratchpad` (live word badge `X / 8 words min`).
+   - Phrase cards in Stage 1 display the target `phrase`, `meaning`, `suitable_slots`, and `anti_pattern`, challenging the student to write 1 original P5 sentence deploying the phrase naturally; flipping reveals `example_sentence`.
+   - Configurable in `CONFIG` (`enforce_typing_gate: true` default) with a toggle in the Data/Settings view.
+3. **8-Card P5 `LANGUAGE_MECHANICS` Seed Pack (`LANG-01` – `LANG-08`):**
+   - Added non-destructively via `syncSeedsNonDestructive()` (expanding seed strategies from 24 to **32 cards**):
+     - `LANG-01` (`LEVEL_4_EVALUATE`): Action-Scene Tense Shift Trap (past-to-present slips mid-climax).
+     - `LANG-02` (`LEVEL_4_EVALUATE`): Past Perfect Flashback Anchoring (`had broken` vs `broke`).
+     - `LANG-03` (`LEVEL_4_EVALUATE`): Dialogue Punctuation & Lowercase Speech Tags.
+     - `LANG-04` (`LEVEL_4_EVALUATE`): Comma-Splice & Run-On Surgery in High-Tension Scenes.
+     - `LANG-05` (`LEVEL_2_GUIDED`): Subject-Verb Agreement Across Prepositional Distractors.
+     - `LANG-06` (`LEVEL_3_INDEPENDENT`): Participial Openers Without Dangling Subject Mismatch.
+     - `LANG-07` (`LEVEL_4_EVALUATE`): Reported Speech Tense Backshift.
+     - `LANG-08` (`LEVEL_3_INDEPENDENT`): Narrative Transitions vs. Stiff Essay Connectors.
+4. **Alternating 5-Minute Stage 2 (`PLAN_SPRINT` vs. `CLIMAX_SPRINT`) & True 3-Picture Prompts:**
+   - **Schema Upgrade on `PROMPT_TEMPLATES`:** Every prompt includes `pictures: [{ id, label, detail }, ...]` (3 MOE-style picture cards) while preserving `default_slot1..4` as hidden sample reference plans.
+   - **Phrase Chip Bugfix:** Stage 2 loads phrases matching `prompt.suggested_phrase_ids` (falling back to theme-matched phrases) instead of `allPhrases.slice(0, 6)`.
+   - **Strict 15-Minute Routine Preserved via Day A / Day B Alternation** (tracked via `config.last_stage2_mode` + manual override toggle pill):
+     - **Day A — `PLAN_SPRINT` (5:00 Timer — 3-Picture Blank Planning):**
+       1. Displays **Topic Title + 3 Selectable Picture Cards** (no plot spoiler paragraph).
+       2. Student selects **1 or 2 pictures** and picks a **Causal Role** for each (`Triggers Problem` | `Escalates Conflict` | `Drives Climax Choice`).
+       3. All 4 skeleton boxes (`s2-slot1..4`) start **blank**.
+       4. **Completion Gate (`+100 XP`):** Requires `>= 1` picture with a causal role + **all 4 skeleton slots `>= 4 words` each**. Unlocks collapsible *"Compare with Sample Plan"* (`default_slot1..4`) and saves `config.pending_student_plan` for the next session's Climax Sprint.
+     - **Day B — `CLIMAX_SPRINT` (5:00 Timer — Turning-Point Scene Elaboration):**
+       1. Loads `config.pending_student_plan` from Day A (or prompt's reference skeleton if none exists) as a compact read-only plan card at top.
+       2. Displays `prompt.suggested_phrase_ids` chips and climax challenge.
+       3. **Completion Gate (`+100 XP`):** Requires `#s2-scene-draft` to contain **`>= 25 words`** before `Complete Routine` unlocks; clears `pending_student_plan` upon completion.
+5. **1-Click `CompoDrillPackV1` Importer (`📥 Import Compo-Tutor Drill Pack`):**
+   - Added to the Data & Content Manager view alongside existing CSV buttons (`strategies.csv`, `phrases.csv`, `prompts.csv` remain 100% supported).
+   - Validates `packFormat === "compo-drill-pack"`, upserts `strategies` (`is_personal: true`, `srs_box: 1`, `due_date: today` for new IDs; preserves SRS state if re-imported unless lapsed) and `phrases`, and alerts exact import counts.
+
+### 12.2 v2.2.0 Acceptance Criteria (`CH-AC-01` – `CH-AC-08`)
+1. **CH-AC-01 (7+3 Unified SRS Queue):** `SRS.buildDailyQueue` returns at most `daily_review_limit` (10) items mixing due/new `strategies` (target 7) and `phrases` (target 3), prioritizing `is_personal` Box-1 cards first, and updates SRS fields on the correct store (`strategies` vs `phrases`) upon rating.
+2. **CH-AC-02 (8-Word Typing Gate):** On `LEVEL_3_INDEPENDENT`, `LEVEL_4_EVALUATE`, and `PHRASE` cards (when `enforce_typing_gate !== false`), the Flip button and `Space` shortcut are disabled until scratchpad word count `>= 8`.
+3. **CH-AC-03 (Language Mechanics Seeds):** `SEED_STRATEGIES` contains 32 cards including `LANG-01` through `LANG-08` under category `LANGUAGE_MECHANICS`, synced non-destructively into existing databases without wiping prior review history or streaks.
+4. **CH-AC-04 (True 3-Picture Prompts & Suggested Phrases Fix):** All 6 seed prompts include 3 selectable `pictures` items (synced onto existing seed prompt records non-destructively), and Stage 2 renders `prompt.suggested_phrase_ids` rather than `slice(0, 6)`.
+5. **CH-AC-05 (Day A `PLAN_SPRINT` Blank Skeleton & Role Gate):** In `PLAN_SPRINT` mode, `s2-slot1..4` initialize empty, student must lock `>= 1` picture causal role and type `>= 4` words in all 4 slots before `Complete Routine (+100 XP)` enables, and completing saves `pending_student_plan`.
+6. **CH-AC-06 (Day B `CLIMAX_SPRINT` Continuity & 25-Word Gate):** In `CLIMAX_SPRINT` mode, `pending_student_plan` (if present) renders as the reference outline, and `Complete Routine (+100 XP)` stays disabled until `#s2-scene-draft` has `>= 25` words.
+7. **CH-AC-07 (1-Click `compo-drill-pack.json` Import):** Uploading a valid `CompoDrillPackV1` JSON file upserts personal `strategies` and `phrases` cleanly without erasing existing cards, logs, XP, or streaks; invalid JSON rejects safely with a clear message.
+8. **CH-AC-08 (Zero-Regression Single-File Integrity):** `compo-helper/index.html` remains a 100% standalone, zero-CDN single-file app with intact CSV import/export, JSON full backup/restore, Web Speech TTS, and bumped `sw.js` cache version.
+
+### 12.3 Atomic Implementation Plan (`compo-helper` v2.2.0)
+1. **`[M]` Seed & Schema Upgrade (`compo-helper/index.html`):** Add `LANG-01..08` strategy seeds, add `pictures[]` to `SEED_PROMPTS` (with non-destructive prompt field backfill so existing 2-week user data gets the 3 pictures without resetting progress!), and add `enforce_typing_gate` / `last_stage2_mode` / `pending_student_plan` defaults to `CONFIG`.
+2. **`[M]` Unified 7+3 SRS & Stage 1 Typing Gate (`compo-helper/index.html`):** Upgrade `SRS.buildDailyQueue()`, render `PHRASE` cards in Stage 1, wire store-aware SRS saving, and enforce the live `>= 8` word scratchpad gate on L3/L4/Phrase cards.
+3. **`[M]` Alternating Stage 2 (`PLAN_SPRINT` / `CLIMAX_SPRINT`) & Effort Gates (`compo-helper/index.html`):** Add 3-picture selector + causal-role dropdowns, blank skeleton initialization + sample-plan reveal, `suggested_phrase_ids` lookup fix, Day A -> Day B plan handoff, and completion word-count gates.
+4. **`[S]` `CompoDrillPackV1` Importer & Cache Bump (`compo-helper/index.html`, `sw.js`):** Add `DB.importDrillPackJSON()` button & handler in the Data tab and bump `sw.js` cache version.
+
+### 12.4 Additional Risks & Mitigations (v2.2.0)
+| Risk | Category | Impact | Mitigation |
+| :--- | :--- | :--- | :--- |
+| **Overwriting Child's Existing 2-Week Streak/Boxes on Upgrade** | Technical | Critical | `syncSeedsNonDestructive()` MUST preserve all existing `strategies`, `phrases`, `session_logs`, `total_xp`, and `current_streak` in `CompoHelperEnglishDB`, only appending missing `LANG-01..08` IDs and patching missing `pictures[]` arrays onto `prm-001..006`. |
+| **Small-Screen Typing Fatigue on 8-Word Gate** | UX | Medium | Threshold kept tight (`8 words` = 1 short sentence) with an explicit parent toggle (`Enforce 8-Word Scratchpad Gate`) in the Data/Settings panel. |

@@ -599,6 +599,47 @@
     .text-center { text-align: center; }
     .text-muted { color: var(--text-muted); }
     .hidden { display: none !important; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: auto; }
+
+    /* 3-Picture Stimulus Cards (Stage 2 Plan Sprint) */
+    .pic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin: 0.75rem 0;
+    }
+    .pic-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .pic-card.selected {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.12);
+    }
+    .pic-role-select {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 0.45rem;
+      font-size: 0.82rem;
+      min-height: 36px;
+    }
+    .shake-warn {
+      animation: shake 0.3s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
 
     /* Responsive */
     @media (max-width: 640px) {
@@ -606,6 +647,7 @@
       .card { padding: 1.1rem; }
       .btn-lg { width: 100%; }
       .leitner-grid { grid-template-columns: repeat(3, 1fr); }
+      .pic-grid { grid-template-columns: 1fr; }
       .rating-grid { display: flex; flex-direction: column; width: 100%; gap: 0.5rem; }
       .rank-hero { flex-direction: column; align-items: stretch; }
       .rank-progress-wrap { max-width: 100%; }
@@ -754,13 +796,16 @@
 
         <!-- Scratchpad Area -->
         <div class="mt-2">
-          <div style="font-size: 0.8rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Quick Scratchpad (Oral formulation or bullet note):</div>
-          <textarea id="s1-scratchpad" placeholder="Mentally formulate or type your key actions, thoughts, and dilemmas before flipping..." rows="2"></textarea>
+          <div class="flex-between" style="margin-bottom: 0.35rem;">
+            <div style="font-size: 0.8rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);" id="s1-scratchpad-label">Quick Scratchpad (Oral formulation or bullet note):</div>
+            <span class="badge badge-tag" id="s1-scratchpad-status">0 words</span>
+          </div>
+          <textarea id="s1-scratchpad" oninput="UI.updateScratchpadGate()" placeholder="Mentally formulate or type your key actions, thoughts, and dilemmas before flipping..." rows="2"></textarea>
         </div>
 
         <!-- Flip Button -->
         <div class="mt-2" id="s1-flip-container">
-          <button class="btn btn-primary btn-lg" style="width: 100%;" onclick="UI.flipMicroCard()">⎵ Flip & Reveal Model Strategy (Space)</button>
+          <button class="btn btn-primary btn-lg" id="btn-s1-flip" style="width: 100%;" onclick="UI.flipMicroCard()">⎵ Flip & Reveal Model Strategy (Space)</button>
         </div>
 
         <!-- Revealed Area (Hidden until flipped) -->
@@ -805,64 +850,82 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <span class="badge badge-level-4">Stage 2: Macro Plot & Dilemma</span>
-            <span class="badge badge-tag" id="s2-theme-badge">Theme: Doing the Right Thing</span>
-            <h2 style="font-size: 1.25rem; font-weight: 800; margin-top: 0.35rem;" id="s2-prompt-title">Prompt Title</h2>
+            <div class="flex-row flex-wrap" style="margin-bottom: 0.35rem;">
+              <span class="badge badge-level-4" id="s2-mode-badge">Day A: 3-Pic Blank Plan</span>
+              <span class="badge badge-tag" id="s2-theme-badge">Theme: Doing the Right Thing</span>
+              <button class="btn btn-secondary btn-sm" id="btn-s2-switch-mode" onclick="UI.toggleStage2Mode()" style="min-height:28px;padding:0.2rem 0.6rem;font-size:0.75rem;">⇄ Switch Mode</button>
+            </div>
+            <h2 style="font-size: 1.25rem; font-weight: 800;" id="s2-prompt-title">Prompt Title</h2>
           </div>
           <div class="flex-row">
             <span class="timer-badge" id="s2-countdown">05:00</span>
           </div>
         </div>
 
-        <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.9rem; margin-bottom: 1.25rem;">
-          <div style="font-size: 0.8rem; text-transform: uppercase; font-weight: 700; color: var(--primary-light);">Situation Context:</div>
-          <div id="s2-context-text" style="font-size: 0.95rem; color: #cbd5e1; margin-top: 0.2rem;">--</div>
+        <!-- Day A: 3-Picture Stimulus Selector (PLAN_SPRINT) -->
+        <div id="s2-pictures-wrap" style="margin-bottom: 1.25rem;">
+          <div class="flex-between flex-wrap" style="gap: 0.5rem;">
+            <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary-light);">Pick 1–2 Pictures &amp; Assign Each a Causal Role</div>
+            <span class="badge badge-level-4" style="font-size: 0.7rem;">No Touch-and-Go Background Mentions!</span>
+          </div>
+          <div class="pic-grid" id="s2-pictures-grid"></div>
         </div>
 
-        <!-- Step 1: 4-Part Skeleton -->
-        <div>
-          <div class="flex-between">
-            <h3 style="font-size: 1.05rem; font-weight: 700;">Step 1: Four-Part Plot Skeleton (2 mins)</h3>
-            <span class="text-muted" style="font-size: 0.85rem;">Check causal flow: Event A forces Choice B</span>
+        <!-- Day B: Reference Plan Card (CLIMAX_SPRINT) -->
+        <div id="s2-plan-ref-wrap" class="hidden" style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.9rem; margin-bottom: 1.25rem;">
+          <div style="font-size: 0.8rem; text-transform: uppercase; font-weight: 700; color: var(--primary-light);" id="s2-plan-ref-title">Writing From Plan:</div>
+          <div id="s2-context-text" style="font-size: 0.9rem; color: #cbd5e1; margin-top: 0.35rem; white-space: pre-wrap;">--</div>
+        </div>
+
+        <!-- Step 1: 4-Part Blank Skeleton (PLAN_SPRINT) -->
+        <div id="s2-step1-plan">
+          <div class="flex-between flex-wrap">
+            <h3 style="font-size: 1.05rem; font-weight: 700;">4-Part Causal Skeleton (5 Mins • Write From Scratch)</h3>
+            <span class="text-muted" style="font-size: 0.85rem;">Each slot needs &ge; 4 words • Event A forces Choice B</span>
           </div>
 
           <div style="margin-top: 0.75rem;">
             <div class="skeleton-slot">
               <div class="skeleton-slot-title">
-                <span>1. Opening (Hook & Baseline Context)</span>
+                <span>1. Opening (Hook &amp; Baseline Context)</span>
               </div>
-              <textarea id="s2-slot1" rows="2" placeholder="Describe normality before disruption..."></textarea>
+              <textarea id="s2-slot1" rows="2" oninput="UI.updateStage2Gate()" placeholder="Who, where, and what disrupts normality? (Do not start with weather clichés)..."></textarea>
             </div>
 
             <div class="skeleton-slot">
               <div class="skeleton-slot-title">
-                <span>2. Build-up (Inciting Incident & Escalation)</span>
+                <span>2. Build-up (Inciting Incident &amp; Escalation)</span>
               </div>
-              <textarea id="s2-slot2" rows="2" placeholder="Show how events escalate causally..."></textarea>
+              <textarea id="s2-slot2" rows="2" oninput="UI.updateStage2Gate()" placeholder="How does your chosen picture trigger or escalate the problem?"></textarea>
             </div>
 
             <div class="skeleton-slot" style="border-color: rgba(245, 158, 11, 0.4);">
               <div class="skeleton-slot-title" style="color: #fbbf24;">
-                <span>3. Turning Point / Climax (Internal Dilemma & Costly Action)</span>
+                <span>3. Turning Point / Climax (Internal Dilemma &amp; Costly Action)</span>
                 <span class="badge badge-level-4">Focus Beat</span>
               </div>
-              <textarea id="s2-slot3" rows="2" placeholder="The difficult dilemma. Doing the right thing must cost something..."></textarea>
+              <textarea id="s2-slot3" rows="2" oninput="UI.updateStage2Gate()" placeholder="What hard choice must the protagonist make, and what does it cost?"></textarea>
             </div>
 
             <div class="skeleton-slot">
               <div class="skeleton-slot-title">
-                <span>4. Resolution (Consequence & Organic Realisation)</span>
+                <span>4. Resolution (Consequence &amp; Organic Realisation)</span>
               </div>
-              <textarea id="s2-slot4" rows="2" placeholder="Logical fallout; genuine reflection (not generic proverbs)..."></textarea>
+              <textarea id="s2-slot4" rows="2" oninput="UI.updateStage2Gate()" placeholder="Logical fallout &amp; personal change (no generic proverbs)..."></textarea>
             </div>
+          </div>
+
+          <div class="mt-1">
+            <button class="btn btn-secondary btn-sm" id="btn-compare-skeleton" onclick="UI.toggleSampleSkeleton()" disabled>👁️ Compare with Sample Reference Plan (Fill all 4 slots first)</button>
+            <div id="s2-sample-skeleton" class="hidden alert-box alert-info mt-1" style="white-space: pre-wrap; font-size: 0.85rem;"></div>
           </div>
         </div>
 
-        <!-- Step 2: Elaborate the Pivotal Scene -->
-        <div class="mt-3">
-          <div class="flex-between">
-            <h3 style="font-size: 1.05rem; font-weight: 700;">Step 2: Elaborate the Pivotal Turning Point (3 mins)</h3>
-            <span class="badge badge-primary">3–4 Sentences • +50 XP</span>
+        <!-- Step 2: Elaborate the Pivotal Scene (CLIMAX_SPRINT) -->
+        <div id="s2-step2-climax" class="mt-2 hidden">
+          <div class="flex-between flex-wrap">
+            <h3 style="font-size: 1.05rem; font-weight: 700;">Elaborate the Pivotal Turning Point (5 Mins)</h3>
+            <span class="badge badge-primary" id="s2-climax-wordcount">0 / 25 words min</span>
           </div>
 
           <div class="alert-box alert-info mt-1">
@@ -871,19 +934,20 @@
 
           <!-- Suggested Phrases Drawer -->
           <div class="mt-1">
-            <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">Suggested Upper Primary Phrases (Click to insert):</div>
+            <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">Prompt-Matched Phrases (Click to insert):</div>
             <div class="chip-container" id="s2-phrase-chips">
               <!-- Dynamically populated phrase chips -->
             </div>
           </div>
 
           <div class="mt-1">
-            <textarea id="s2-scene-draft" rows="4" placeholder="Draft your 3-4 sentence pivotal climax scene here. Show the internal hesitation, the cost of the decision, and the decisive physical action..."></textarea>
+            <textarea id="s2-scene-draft" rows="5" oninput="UI.updateStage2Gate()" placeholder="Draft your pivotal climax scene here (at least 25 words). Show internal hesitation, physical tension, and costly action..."></textarea>
           </div>
         </div>
 
         <div class="mt-3 text-center">
-          <button class="btn btn-success btn-lg" onclick="UI.completeSession()">✔ Complete Routine (+100 XP Bonus)</button>
+          <div id="s2-gate-hint" class="text-muted" style="font-size: 0.85rem; margin-bottom: 0.6rem;"></div>
+          <button class="btn btn-success btn-lg" id="btn-complete-session" onclick="UI.completeSession()" disabled>✔ Complete Routine (+100 XP Bonus)</button>
         </div>
 
       </div>
@@ -979,6 +1043,18 @@
           <button class="btn btn-secondary btn-sm" onclick="UI.showView('dashboard')">← Dashboard</button>
         </div>
 
+        <!-- Compo-Tutor Closed-Loop Bridge -->
+        <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.5rem;">
+          <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--success);">🔗 Compo-Tutor Closed-Loop Bridge (Weekly Error &amp; Phrase Pack)</h3>
+          <p class="text-muted" style="font-size: 0.85rem; margin: 0.35rem 0 0.85rem;">
+            Import a <code>compo-drill-pack-*.json</code> exported from Compo-Tutor to inject this week's essay mistakes and phrases straight into tomorrow's Box-1 queue (zero data loss).
+          </p>
+          <label class="btn btn-success" style="cursor: pointer;">
+            📥 Import Compo-Tutor Drill Pack (.json)
+            <input type="file" id="drill-pack-file-input" accept=".json,application/json" style="display: none;" onchange="DB.importDrillPackJSON(event)">
+          </label>
+        </div>
+
         <!-- 1-Click Backup & Restore -->
         <div style="background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.5rem;">
           <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary-light);">1-Click Full Database Backup & Cross-Device Sync</h3>
@@ -1058,6 +1134,14 @@
           </div>
 
           <div style="margin-bottom: 1.25rem;">
+            <label style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.85rem; font-weight: 700; cursor: pointer;">
+              <input type="checkbox" id="setting-typing-gate" onchange="UI.saveSettings()" style="width: 18px; height: 18px; accent-color: var(--primary);">
+              Enforce 8-Word Active Typing Gate on Level 3 / 4 &amp; Phrase Cards
+            </label>
+            <p class="text-muted" style="font-size: 0.75rem; margin-top: 0.25rem;">Prevents passive flipping without writing an active sentence or revision first.</p>
+          </div>
+
+          <div style="margin-bottom: 1.25rem;">
             <label style="font-size: 0.85rem; font-weight: 700;">Text-to-Speech English Voice:</label>
             <select id="setting-voice-select" onchange="UI.saveSettings()">
               <option value="">Default System English</option>
@@ -1107,7 +1191,10 @@
       audio_enabled: true,
       total_xp: 0,
       current_streak: 0,
-      last_streak_date: null
+      last_streak_date: null,
+      enforce_typing_gate: true,
+      last_stage2_mode: null,
+      pending_student_plan: null
     };
 
     const SEED_STRATEGIES = [
@@ -1663,6 +1750,187 @@
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
+      },
+      {
+        id: "strat-lang-001",
+        scaffolding_level: "LEVEL_4_EVALUATE",
+        category: "LANGUAGE_MECHANICS",
+        sub_category: "Action-Scene Tense Shift",
+        theme_tags: ["Language", "Tense Consistency"],
+        title: "LANG-01: Fixing Past-to-Present Tense Slips in Action",
+        scenario_prompt: "DRAFT TO FIX:\n\"Suddenly, Ethan grabs my sleeve and shouts at me. I tried to explain, but he storms out of the classroom.\"",
+        guiding_question: "Spot the sudden slips into present tense during fast action. Rewrite the whole passage in consistent simple past tense with sharper verbs.",
+        hints: [
+          "Check every action verb: grabs -> ?, shouts -> ?, storms -> ?",
+          "Keep narration in past tense; present tense is only allowed inside spoken dialogue."
+        ],
+        model_answer: "Suddenly, Ethan grabbed my sleeve and shouted at me. I tried to explain, but he stormed out of the classroom.",
+        technique_breakdown: "Tense slips mid-climax are the #1 Language mark killer in P5. Checking action verbs in pairs ('grabbed... shouted') locks your Language band above 13/18.",
+        anti_pattern_warning: "Never switch to present tense to make an action scene feel 'more exciting'—MOE markers penalize it as a tense error.",
+        srs_box: 1,
+        srs_interval: 1.0,
+        due_date: new Date().toISOString().split('T')[0],
+        last_reviewed: null,
+        total_reviews: 0,
+        lapses: 0
+      },
+      {
+        id: "strat-lang-002",
+        scaffolding_level: "LEVEL_4_EVALUATE",
+        category: "LANGUAGE_MECHANICS",
+        sub_category: "Past Perfect Flashbacks",
+        theme_tags: ["Language", "Flashback"],
+        title: "LANG-02: Past Perfect ('had + past participle') for Earlier Events",
+        scenario_prompt: "DRAFT TO FIX:\n\"When I opened my bag at the counter, I realised I left my wallet at home that morning.\"",
+        guiding_question: "Which action happened BEFORE opening the bag? Fix the verb tense so the timeline is crystal clear.",
+        hints: [
+          "Opening the bag happened in the present story timeline (simple past).",
+          "Leaving the wallet happened earlier that morning -> use 'had left'."
+        ],
+        model_answer: "When I opened my bag at the counter, I realised I had left my wallet at home that morning.",
+        technique_breakdown: "Past perfect ('had left', 'had slammed', 'had forgotten') signals an earlier cause cleanly without confusing the marker's timeline.",
+        anti_pattern_warning: "Do not overuse 'had' for normal forward sequence events—only use it when looking backward in time.",
+        srs_box: 1,
+        srs_interval: 1.0,
+        due_date: new Date().toISOString().split('T')[0],
+        last_reviewed: null,
+        total_reviews: 0,
+        lapses: 0
+      },
+      {
+        id: "strat-lang-003",
+        scaffolding_level: "LEVEL_4_EVALUATE",
+        category: "LANGUAGE_MECHANICS",
+        sub_category: "Dialogue Punctuation",
+        theme_tags: ["Language", "Dialogue"],
+        title: "LANG-03: Dialogue Punctuation & Lowercase Speech Tags",
+        scenario_prompt: "DRAFT TO FIX:\n\"Stop right there\", Marcus yelled. \"Why did you take my file\". He asked angrily.",
+        guiding_question: "Fix the three punctuation and capitalisation errors in this dialogue exchange.",
+        hints: [
+          "Commas and question marks stay INSIDE the closing quotation marks.",
+          "Speech tags like 'he asked' or 'yelled Marcus' start with a lowercase letter after a question mark or exclamation mark!"
+        ],
+        model_answer: "\"Stop right there!\" Marcus yelled. \"Why did you take my file?\" he asked angrily.",
+        technique_breakdown: "Punctuation always sits inside quotation marks, and pronoun speech tags ('he asked') remain lowercase even after '?' or '!'.",
+        anti_pattern_warning: "Avoid writing 'he asked angrily.' after a comma with a period inside the quote.",
+        srs_box: 1,
+        srs_interval: 1.0,
+        due_date: new Date().toISOString().split('T')[0],
+        last_reviewed: null,
+        total_reviews: 0,
+        lapses: 0
+      },
+      {
+        id: "strat-lang-004",
+        scaffolding_level: "LEVEL_4_EVALUATE",
+        category: "LANGUAGE_MECHANICS",
+        sub_category: "Comma-Splice & Run-On Surgery",
+        theme_tags: ["Language", "Sentence Control"],
+        title: "LANG-04: Fixing Comma Splices in Tense Moments",
+        scenario_prompt: "DRAFT TO FIX:\n\"My knees buckled, I dropped the heavy stack of books, everyone turned to stare at me.\"",
+        guiding_question: "This sentence glues three complete thoughts together with bare commas. Split or join them cleanly for dramatic pacing.",
+        hints: [
+          "Two complete sentences cannot be joined by a comma alone.",
+          "Use a period for sharp pacing, or a conjunction ('and', 'as')."
+        ],
+        model_answer: "My knees buckled, and the heavy stack of books crashed from my arms. Every head in the room turned to stare at me.",
+        technique_breakdown: "Breaking a run-on into one short punchy second sentence sharpens emotional impact while fixing sentence boundary errors.",
+        anti_pattern_warning: "Never string 3+ independent actions together with commas in a rush to finish a paragraph.",
+        srs_box: 1,
+        srs_interval: 1.0,
+        due_date: new Date().toISOString().split('T')[0],
+        last_reviewed: null,
+        total_reviews: 0,
+        lapses: 0
+      },
+      {
+        id: "strat-lang-005",
+        scaffolding_level: "LEVEL_2_GUIDED",
+        category: "LANGUAGE_MECHANICS",
+        sub_category: "Subject-Verb Agreement",
+        theme_tags: ["Language", "SVA"],
+        title: "LANG-05: SVA Across Distractor Phrases ('Each of...', 'Along with...')",
+        scenario_prompt: "Choose the right verbs for these P5 traps:\n1. Everyone in the two classrooms (was / were) silent.\n2. The pile of scattered worksheets (need / needs) to be sorted.\n3. Neither Ethan nor his teammates (was / were) ready.",
+        guiding_question: "Type all 3 corrected sentences in full. Identify the true subject before picking the verb.",
+        hints: [
+          "'Everyone' and 'The pile' are singular—ignore plural nouns inside 'in the...' or 'of...'.",
+          "With 'Neither... nor...', the verb agrees with the closer subject ('his teammates')."
+        ],
+        model_answer: "1. Everyone in the two classrooms was silent.\n2. The pile of scattered worksheets needs to be sorted.\n3. Neither Ethan nor his teammates were ready.",
+        technique_breakdown: "Mentally crossing out prepositional phrases ('of scattered worksheets') exposes the true singular or plural subject immediately.",
+        anti_pattern_warning: "Never match the verb to the nearest noun blindly.",
+        srs_box: 1,
+        srs_interval: 1.0,
+        due_date: new Date().toISOString().split('T')[0],
+        last_reviewed: null,
+        total_reviews: 0,
+        lapses: 0
+      },
+      {
+        id: "strat-lang-006",
+        scaffolding_level: "LEVEL_3_INDEPENDENT",
+        category: "LANGUAGE_MECHANICS",
+        sub_category: "Sentence Variety Without Dangling",
+        theme_tags: ["Language", "Sentence Variety"],
+        title: "LANG-06: Clean '-ing' / Participial Openers (No Dangling Subject)",
+        scenario_prompt: "FIX THIS DANGLING OPENER:\n\"Trembling with fear, the principal's office door slowly opened.\"",
+        guiding_question: "Right now this sentence claims the DOOR was trembling with fear! Rewrite it so the person trembling appears right after the comma, then write one original '-ing' opener of your own.",
+        hints: [
+          "The subject immediately following the comma MUST be the person performing the '-ing' action."
+        ],
+        model_answer: "Trembling with fear, Mei Ling pushed the principal's office door open.\n\n(Example: Clenching his fists, Ryan forced himself to step forward.)",
+        technique_breakdown: "Participial openers earn Language craft marks for sentence variety—provided the true actor sits right after the comma.",
+        anti_pattern_warning: "Never place an object or another character right after an '-ing' opener unless they are doing that action.",
+        srs_box: 1,
+        srs_interval: 1.0,
+        due_date: new Date().toISOString().split('T')[0],
+        last_reviewed: null,
+        total_reviews: 0,
+        lapses: 0
+      },
+      {
+        id: "strat-lang-007",
+        scaffolding_level: "LEVEL_4_EVALUATE",
+        category: "LANGUAGE_MECHANICS",
+        sub_category: "Reported Speech Tense Backshift",
+        theme_tags: ["Language", "Reported Speech"],
+        title: "LANG-07: Converting Spoken Lines to Clean Indirect Speech",
+        scenario_prompt: "DRAFT TO FIX:\n\"Mrs Tan warned us that whoever breaks the lab rules will stay back after school.\"",
+        guiding_question: "Because 'warned' is in past tense, backshift the reported verbs cleanly (without awkwardly quoting word-for-word).",
+        hints: [
+          "breaks -> broke; will -> would."
+        ],
+        model_answer: "Mrs Tan warned us that whoever broke the lab rules would stay back after school.",
+        technique_breakdown: "Consistent past-tense backshifting in indirect speech prevents jarring tense shifts inside school authority scenes.",
+        anti_pattern_warning: "Avoid leaving 'will' or 'can' unshifted after past reporting verbs like 'said', 'warned', or 'promised'.",
+        srs_box: 1,
+        srs_interval: 1.0,
+        due_date: new Date().toISOString().split('T')[0],
+        last_reviewed: null,
+        total_reviews: 0,
+        lapses: 0
+      },
+      {
+        id: "strat-lang-008",
+        scaffolding_level: "LEVEL_3_INDEPENDENT",
+        category: "LANGUAGE_MECHANICS",
+        sub_category: "Paragraph Cohesion",
+        theme_tags: ["Language", "Organisation"],
+        title: "LANG-08: Replacing Clunky Connectors ('Besides that', 'Firstly') in Stories",
+        scenario_prompt: "WEAK TRANSITION:\n\"Firstly, I checked my bag. Besides that, I searched under my desk. In conclusion, the wallet was gone.\"",
+        guiding_question: "These connectors belong in formal essays, not stories! Rewrite these 2–3 beats using natural time, action, and spatial transitions.",
+        hints: [
+          "Use time/action anchors: 'Frantically, I...', 'Moments later...', 'When even my locker turned up empty...'."
+        ],
+        model_answer: "Frantically, I tipped my school bag upside down onto the floor. When nothing tumbled out, I dropped to my hands and knees to sweep under every desk in the row. By the time the dismissal bell shrilled, my hope had vanished along with the wallet.",
+        technique_breakdown: "Action-based transitions glue paragraphs seamlessly and boost both Organisation and Narrative Pace without sounding robotic.",
+        anti_pattern_warning: "NEVER use 'Firstly', 'Secondly', 'Moreover', or 'In conclusion' inside Continuous Writing narratives.",
+        srs_box: 1,
+        srs_interval: 1.0,
+        due_date: new Date().toISOString().split('T')[0],
+        last_reviewed: null,
+        total_reviews: 0,
+        lapses: 0
       }
     ];
 
@@ -2057,9 +2325,14 @@
     const SEED_PROMPTS = [
       {
         id: "prm-001",
-        title: "A Difficult Decision (The Hidden Notes)",
+        title: "A Difficult Decision",
         theme: "Doing the Right Thing",
-        prompt_type: "Theme-Based",
+        prompt_type: "Picture-Based",
+        pictures: [
+          { id: "pic1", label: "Picture 1: Folded Test Notes", detail: "A crumpled sheet of handwritten notes peeking out of a pencil case on an exam desk." },
+          { id: "pic2", label: "Picture 2: Strict Invigilator", detail: "A teacher walking slowly down the silent examination aisle, clipboard in hand." },
+          { id: "pic3", label: "Picture 3: Two Friends at the Gate", detail: "Two classmates standing near the school gate after dismissal, one looking away awkwardly." }
+        ],
         situation_context: "During a high-stakes weighted assessment, your close friend pulls out revision notes hidden inside her pencil case. You know she is under immense family pressure to pass.",
         default_slot1: "Examination hall atmosphere; the nervous scratch of pencils and strict silence.",
         default_slot2: "Noticing friend's nervous fidgeting; catching sight of the folded notes slipping onto her lap.",
@@ -2070,9 +2343,14 @@
       },
       {
         id: "prm-002",
-        title: "The Weight of a Secret (The Damaged Laptop)",
+        title: "The Weight of a Secret",
         theme: "Responsibility",
-        prompt_type: "Situational",
+        prompt_type: "Picture-Based",
+        pictures: [
+          { id: "pic1", label: "Picture 1: Cracked Laptop Screen", detail: "A school laptop lying crookedly near the edge of a desk with a spiderweb crack across the glass." },
+          { id: "pic2", label: "Picture 2: Charging Cart", detail: "A half-open metal laptop cart in an empty classroom at dismissal time." },
+          { id: "pic3", label: "Picture 3: Allowance Coin Pouch", detail: "A student staring at a small savings pouch and a torn slip of paper at home." }
+        ],
         situation_context: "While playing rough in the computer lab after school, you accidentally knock a school laptop off the desk, cracking its screen. Nobody saw it happen.",
         default_slot1: "Dismissal time in the computer lab; unsupervised excitement after finishing a project.",
         default_slot2: "A reckless game of tag; an elbow catches the power cord; the sickening crunch of the laptop hitting the linoleum.",
@@ -2083,9 +2361,14 @@
       },
       {
         id: "prm-003",
-        title: "Speaking Up (The Canteen Incident)",
+        title: "Speaking Up",
         theme: "Moral Courage",
-        prompt_type: "Theme-Based",
+        prompt_type: "Picture-Based",
+        pictures: [
+          { id: "pic1", label: "Picture 1: Spilled Noodle Tray", detail: "A canteen tray overturned on the floor with scattered noodles and chopsticks." },
+          { id: "pic2", label: "Picture 2: Pointing Finger", detail: "A popular class monitor pointing accusingly at a quiet student in front of a crowd." },
+          { id: "pic3", label: "Picture 3: Canteen Cleaning Cloth", detail: "Two students kneeling side by side wiping the floor while others watch." }
+        ],
         situation_context: "An unpopular, quiet classmate is falsely accused by the class monitor of pushing someone down and making them drop their tray.",
         default_slot1: "Bustling, chaotic canteen at recess. The noisy lunch queue and clattering trays.",
         default_slot2: "An accidental stumble causes a tray of noodles to spill; the monitor immediately blames the quiet boy.",
@@ -2096,9 +2379,14 @@
       },
       {
         id: "prm-004",
-        title: "An Unintended Consequence (The Prank)",
+        title: "An Unintended Consequence",
         theme: "Honesty & Remorse",
         prompt_type: "Picture-Based",
+        pictures: [
+          { id: "pic1", label: "Picture 1: Hidden Pencil Box", detail: "A brightly coloured pencil case tucked hastily behind textbooks inside a locker." },
+          { id: "pic2", label: "Picture 2: Tearful Search", detail: "A student crying by an empty desk while a teacher questions the class." },
+          { id: "pic3", label: "Picture 3: Apology Note", detail: "A folded piece of foolscap paper placed quietly on a teacher's table." }
+        ],
         situation_context: "You hide a classmate's pencil box inside the classroom locker as a playful joke, but it leads to a full investigation where another innocent student is suspected of theft.",
         default_slot1: "Morning homeroom before the teacher arrives; a playful prank played on a friend.",
         default_slot2: "The friend searches in genuine tears; the teacher steps in and begins questioning innocent students.",
@@ -2106,13 +2394,17 @@
         default_slot4: "Resolution: Confessing fully; facing the disappointment of teacher and friend; learning the severe boundary between humor and cruelty.",
         pivotal_scene_prompt: "Develop the Turning Point (3-4 sentences): Show the sudden spike of remorse as an innocent classmate is questioned, and the difficult physical confession.",
         suggested_phrase_ids: ["phr-006", "phr-008", "phr-011"]
-      }
-,
+      },
       {
         id: "prm-005",
-        title: "A Broken Promise (The Forgotten Poster)",
+        title: "A Broken Promise",
         theme: "Responsibility & Integrity",
-        prompt_type: "Situational",
+        prompt_type: "Picture-Based",
+        pictures: [
+          { id: "pic1", label: "Picture 1: Gaming Controller / Screen", detail: "A glowing tablet or game screen beside an untouched cardboard poster roll." },
+          { id: "pic2", label: "Picture 2: Unfinished Science Poster", detail: "A half-blank poster board with only a pencilled title and capped markers." },
+          { id: "pic3", label: "Picture 3: Working During Recess", detail: "Two teammates hunched over a classroom table colouring furiously while the canteen bell rings." }
+        ],
         situation_context: "You promised your sick groupmate you would complete your shared science competition poster over the weekend, but spent the hours playing an online tournament instead. Monday morning arrives.",
         default_slot1: "Monday homeroom. The bustling classroom as homework is collected; your sick teammate returns, expecting the finished poster.",
         default_slot2: "The devastating moment of reckoning: your friend opens the cardboard cylinder to find the poster barely started.",
@@ -2123,9 +2415,14 @@
       },
       {
         id: "prm-006",
-        title: "Standing in Someone Else's Shoes (The Newcomer)",
+        title: "Standing in Someone Else's Shoes",
         theme: "Empathy & Moral Courage",
-        prompt_type: "Theme-Based",
+        prompt_type: "Picture-Based",
+        pictures: [
+          { id: "pic1", label: "Picture 1: Student Standing Alone", detail: "A new student clutching a textbook alone beside the classroom whiteboard." },
+          { id: "pic2", label: "Picture 2: Whispering Group", detail: "Four friends huddled around desks, giggling and glancing sideways." },
+          { id: "pic3", label: "Picture 3: Shared Project Table", detail: "An empty chair being pulled out warmly at the edge of a group table." }
+        ],
         situation_context: "A new transfer student with an unfamiliar accent and awkward mannerisms is being excluded and snickered at by your popular friend group during group assignment formation.",
         default_slot1: "Social dynamics in the classroom during project group announcement; friends quickly forming a clique of four.",
         default_slot2: "Watching the new student stand alone by the whiteboards, clutching his textbook as snickers ripple across the room.",
@@ -2203,23 +2500,33 @@
           req.onerror = () => reject(req.error);
         });
 
-        const existingPromptKeys = await new Promise((resolve, reject) => {
-          const tx = this.instance.transaction('prompts', 'readonly');
-          const req = tx.objectStore('prompts').getAllKeys();
-          req.onsuccess = () => resolve(new Set(req.result || []));
-          req.onerror = () => reject(req.error);
-        });
+        const existingPrompts = await this.getAll('prompts');
+        const existingPromptMap = new Map(existingPrompts.map(p => [p.id, p]));
+        const existingConfig = await this.get('config', 'settings');
 
         const missingStrategies = SEED_STRATEGIES.filter(s => !existingStrategyKeys.has(s.id));
         const missingPhrases = SEED_PHRASES.filter(p => !existingPhraseKeys.has(p.id));
-        const missingPrompts = SEED_PROMPTS.filter(pr => !existingPromptKeys.has(pr.id));
-        const hasConfig = (await this.get('config', 'settings')) != null;
+        const promptsToUpsert = [];
+        for (const sp of SEED_PROMPTS) {
+          const ex = existingPromptMap.get(sp.id);
+          if (!ex) {
+            promptsToUpsert.push(sp);
+          } else if (!Array.isArray(ex.pictures) || ex.pictures.length === 0) {
+            promptsToUpsert.push({ ...ex, pictures: sp.pictures, title: sp.title || ex.title, prompt_type: sp.prompt_type || ex.prompt_type });
+          }
+        }
 
-        if (missingStrategies.length === 0 && missingPhrases.length === 0 && missingPrompts.length === 0 && hasConfig) {
+        const needsConfigPatch =
+          !existingConfig ||
+          typeof existingConfig.enforce_typing_gate === 'undefined' ||
+          typeof existingConfig.last_stage2_mode === 'undefined' ||
+          typeof existingConfig.pending_student_plan === 'undefined';
+
+        if (missingStrategies.length === 0 && missingPhrases.length === 0 && promptsToUpsert.length === 0 && !needsConfigPatch) {
           return;
         }
 
-        console.log(`Syncing seeds non-destructively: +${missingStrategies.length} strategies, +${missingPhrases.length} phrases, +${missingPrompts.length} prompts`);
+        console.log(`Syncing seeds non-destructively: +${missingStrategies.length} strategies, +${missingPhrases.length} phrases, ~${promptsToUpsert.length} prompts`);
 
         return new Promise((resolve, reject) => {
           const tx = this.instance.transaction(['strategies', 'phrases', 'prompts', 'config'], 'readwrite');
@@ -2230,9 +2537,9 @@
 
           missingStrategies.forEach(s => sStore.put(s));
           missingPhrases.forEach(p => pStore.put(p));
-          missingPrompts.forEach(pr => prStore.put(pr));
-          if (!hasConfig) {
-            cStore.put(DEFAULT_CONFIG);
+          promptsToUpsert.forEach(pr => prStore.put(pr));
+          if (needsConfigPatch) {
+            cStore.put({ ...DEFAULT_CONFIG, ...(existingConfig || {}), key: 'settings' });
           }
 
           tx.oncomplete = () => resolve();
@@ -2372,6 +2679,70 @@
         } catch (err) {
           alert('Error restoring JSON backup: ' + err.message);
         }
+      },
+
+      async applyDrillPackData(data) {
+        if (!data || data.packFormat !== 'compo-drill-pack') {
+          throw new Error('Not a Compo-Tutor Drill Pack (expected packFormat: "compo-drill-pack"). For full backups, use Restore Backup.');
+        }
+        if (!Array.isArray(data.strategies) && !Array.isArray(data.phrases)) {
+          throw new Error('Drill Pack contains neither strategies nor phrases arrays.');
+        }
+
+        const today = new Date().toISOString().split('T')[0];
+        let stratCount = 0;
+        let phrCount = 0;
+
+        for (const s of (data.strategies || [])) {
+          if (!s || !s.id) continue;
+          const existing = await this.get('strategies', s.id);
+          await this.put('strategies', {
+            ...s,
+            is_personal: true,
+            srs_box: 1,
+            srs_interval: 1.0,
+            due_date: today,
+            last_reviewed: existing?.last_reviewed || null,
+            total_reviews: existing?.total_reviews || 0,
+            lapses: existing?.lapses || 0
+          });
+          stratCount++;
+        }
+
+        for (const p of (data.phrases || [])) {
+          if (!p || !p.id || !p.phrase) continue;
+          const existing = await this.get('phrases', p.id);
+          await this.put('phrases', {
+            ...p,
+            srs_box: existing?.srs_box || 1,
+            srs_interval: existing?.srs_interval || 1.0,
+            due_date: existing?.due_date || today,
+            last_reviewed: existing?.last_reviewed || null,
+            total_reviews: existing?.total_reviews || 0,
+            lapses: existing?.lapses || 0
+          });
+          phrCount++;
+        }
+
+        return { stratCount, phrCount, sourceTopic: data.sourceTopic || 'Compo-Tutor' };
+      },
+
+      async importDrillPackJSON(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          const stats = await this.applyDrillPackData(data);
+          alert(`Imported ${stats.stratCount} personal Draft-Doctor card(s) and ${stats.phrCount} phrase(s) from "${stats.sourceTopic}"!`);
+          if (typeof UI !== 'undefined' && UI.renderDashboard) {
+            await UI.renderDashboard();
+          }
+        } catch (err) {
+          alert('Drill Pack import rejected (existing data untouched): ' + err.message);
+        } finally {
+          event.target.value = '';
+        }
       }
     };
 
@@ -2431,45 +2802,96 @@
       },
 
       /**
-       * Deterministic Daily Queue Builder
-       * Fixes counter loop bug by checking today's completed session & new-card quota
+       * Unified 7+3 Daily Queue Builder (Strategies/Grammar + Phrases)
+       * Prioritizes imported personal errors from Compo-Tutor and enforces today's completion cap.
        */
       async buildDailyQueue(config) {
         const today = new Date().toISOString().split('T')[0];
-        const allStrategies = await DB.getAll('strategies');
-        const sessionLogs = await DB.getAll('session_logs');
-        
-        // 1. If today's session has already been completed, queue is 0!
+        const [rawStrategies, rawPhrases, sessionLogs] = await Promise.all([
+          DB.getAll('strategies'),
+          DB.getAll('phrases'),
+          DB.getAll('session_logs')
+        ]);
+
+        // 1. If today's session has already been completed, queue is 0
         const todayLog = sessionLogs.find(l => l.date === today && l.completed);
         if (todayLog) {
           return [];
         }
 
-        // 2. Count new cards already introduced today
-        const newIntroducedToday = allStrategies.filter(c => c.last_reviewed === today && c.total_reviews === 1).length;
-        const newLimit = config.daily_new_limit || 2;
-        const remainingNewQuota = Math.max(0, newLimit - newIntroducedToday);
+        const allStrategies = rawStrategies.map(c => ({ ...c, _cardType: 'strategy' }));
+        const allPhrases = rawPhrases.map(p => ({ ...p, _cardType: 'phrase' }));
 
-        // 3. Due cards: due_date <= today AND total_reviews > 0 AND NOT already reviewed today
-        const dueCards = allStrategies.filter(c => c.total_reviews > 0 && c.due_date <= today && c.last_reviewed !== today);
-        dueCards.sort((a, b) => (a.srs_box - b.srs_box) || (b.lapses - a.lapses));
+        const isPersonal = (c) => Boolean(c.is_personal || String(c.id || '').startsWith('ct_'));
+        const sortByPriority = (a, b) =>
+          (isPersonal(b) ? 1 : 0) - (isPersonal(a) ? 1 : 0) ||
+          ((a.srs_box || 1) - (b.srs_box || 1)) ||
+          ((b.lapses || 0) - (a.lapses || 0));
 
-        const reviewLimit = config.daily_review_limit || 10;
-        const selectedDue = dueCards.slice(0, reviewLimit);
+        const reviewLimit = Math.max(1, parseInt(config.daily_review_limit, 10) || 10);
+        const newLimit = Math.max(0, parseInt(config.daily_new_limit, 10) || 2);
+        const targetPhraseCount = Math.min(3, Math.max(1, Math.round(reviewLimit * 0.3)));
+        const targetStratCount = Math.max(1, reviewLimit - targetPhraseCount);
 
-        // 4. Initial deck check: If brand new (0 total reviews across all cards), seed a 6-card starter cohort
-        const totalDeckReviews = allStrategies.reduce((acc, c) => acc + (c.total_reviews || 0), 0);
-        let selectedNew = [];
+        const newStratToday = allStrategies.filter(c => c.last_reviewed === today && c.total_reviews === 1).length;
+        const newPhraseToday = allPhrases.filter(c => c.last_reviewed === today && c.total_reviews === 1).length;
+        let remNewTotal = Math.max(0, newLimit - (newStratToday + newPhraseToday));
 
-        if (totalDeckReviews === 0) {
-          // Onboarding Day 1 cohort: 6 balanced cards
-          selectedNew = allStrategies.slice(0, 6);
-        } else if (remainingNewQuota > 0 && selectedDue.length < reviewLimit) {
-          const unreviewed = allStrategies.filter(c => c.total_reviews === 0);
-          selectedNew = unreviewed.slice(0, remainingNewQuota);
+        const totalDeckReviews =
+          allStrategies.reduce((acc, c) => acc + (c.total_reviews || 0), 0) +
+          allPhrases.reduce((acc, p) => acc + (p.total_reviews || 0), 0);
+
+        const pickPool = (pool, cap) => {
+          const priorityEligible = pool.filter(
+            c =>
+              c.last_reviewed !== today &&
+              (((c.total_reviews || 0) > 0 && (c.due_date || today) <= today) ||
+                ((c.total_reviews || 0) === 0 && isPersonal(c)))
+          );
+          priorityEligible.sort(sortByPriority);
+          const picked = priorityEligible.slice(0, cap);
+
+          // Admit generic unreviewed seeds within daily new-card quota
+          if (picked.length < cap) {
+            const unreviewed = pool.filter(c => (c.total_reviews || 0) === 0 && !isPersonal(c) && c.last_reviewed !== today);
+            unreviewed.sort(sortByPriority);
+            for (const cand of unreviewed) {
+              if (picked.length >= cap) break;
+              if (totalDeckReviews === 0 || remNewTotal > 0) {
+                picked.push(cand);
+                if (totalDeckReviews > 0) remNewTotal--;
+              }
+            }
+          }
+          return picked;
+        };
+
+        let stratPicked = pickPool(allStrategies, targetStratCount);
+        let phrasePicked = pickPool(allPhrases, targetPhraseCount);
+
+        // Backfill up to reviewLimit from whichever pool still has eligible items
+        const usedIds = new Set([...stratPicked, ...phrasePicked].map(c => c.id));
+        const remainingSlots = reviewLimit - (stratPicked.length + phrasePicked.length);
+        if (remainingSlots > 0) {
+          const extraStrat = pickPool(allStrategies.filter(c => !usedIds.has(c.id)), remainingSlots);
+          stratPicked = [...stratPicked, ...extraStrat];
+          extraStrat.forEach(c => usedIds.add(c.id));
+          const stillLeft = reviewLimit - (stratPicked.length + phrasePicked.length);
+          if (stillLeft > 0) {
+            const extraPhr = pickPool(allPhrases.filter(c => !usedIds.has(c.id)), stillLeft);
+            phrasePicked = [...phrasePicked, ...extraPhr];
+          }
         }
 
-        return [...selectedDue, ...selectedNew];
+        // Interleave strategies and phrases cleanly so phrases don't bunch up only at the end
+        const combined = [];
+        let si = 0;
+        let pi = 0;
+        while (si < stratPicked.length || pi < phrasePicked.length) {
+          for (let k = 0; k < 2 && si < stratPicked.length; k++) combined.push(stratPicked[si++]);
+          if (pi < phrasePicked.length) combined.push(phrasePicked[pi++]);
+        }
+        return combined.slice(0, reviewLimit);
       }
     };
 
@@ -2810,7 +3232,10 @@
       speakCurrentCard() {
         const card = UI.session.currentCard;
         if (!card) return;
-        const text = `${card.title}. Scenario: ${card.scenario_prompt}. Objective: ${card.guiding_question}`;
+        const text =
+          card._cardType === 'phrase' || (card.phrase && !card.scenario_prompt)
+            ? `Target phrase: ${card.phrase}. Meaning: ${card.meaning}. Write one original sentence using this phrase naturally.`
+            : `${card.title}. Scenario: ${card.scenario_prompt}. Objective: ${card.guiding_question}`;
         this.speak(text);
       },
 
@@ -2966,17 +3391,22 @@
           queueDetail.textContent = '0 cards due today. Your memory is fully consolidated.';
           startBtn.textContent = '▶ Review Deck (Practice Mode)';
         } else {
-          queueSummary.textContent = `${queue.length} Active Cards Due`;
-          queueDetail.textContent = '10 Mins Micro-Drills (Internal Dilemmas & Critique) + 5 Mins Macro Plotting';
+          const pCount = queue.filter(c => c._cardType === 'phrase').length;
+          const sCount = queue.length - pCount;
+          const nextModeLabel = (this.config.pending_student_plan || this.config.last_stage2_mode === 'PLAN_SPRINT')
+            ? 'Day B: 5-Min Climax Sprint'
+            : 'Day A: 5-Min 3-Pic Blank Plan';
+          queueSummary.textContent = `${queue.length} Active Cards Due (${sCount} Strategy/Lang + ${pCount} Phrase)`;
+          queueDetail.textContent = `10 Mins Micro-Drills + ${nextModeLabel}`;
           startBtn.textContent = '▶ Start 15-Min Routine';
         }
 
-        // Leitner Boxes Distribution
-        const allCards = await DB.getAll('strategies');
-        document.getElementById('dash-total-cards').textContent = `${allCards.length} total strategy cards`;
+        // Leitner Boxes Distribution (Strategies + Phrases)
+        const [allCards, allPhrases] = await Promise.all([DB.getAll('strategies'), DB.getAll('phrases')]);
+        document.getElementById('dash-total-cards').textContent = `${allCards.length} strategy + ${allPhrases.length} phrase cards`;
 
         const boxCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-        allCards.forEach(c => {
+        [...allCards, ...allPhrases].forEach(c => {
           const b = c.srs_box || 1;
           boxCounts[b] = (boxCounts[b] || 0) + 1;
         });
@@ -3045,6 +3475,44 @@
         this.loadCurrentMicroCard();
       },
 
+      countWords(text) {
+        if (!text || typeof text !== 'string') return 0;
+        const cleaned = text.trim();
+        return cleaned ? cleaned.split(/\s+/).filter(Boolean).length : 0;
+      },
+
+      requiresTypingGate(card) {
+        if (!card || this.config.enforce_typing_gate === false) return false;
+        if (card._cardType === 'phrase' || (card.phrase && !card.scenario_prompt)) return true;
+        return ['LEVEL_3_INDEPENDENT', 'LEVEL_4_EVALUATE'].includes(card.scaffolding_level);
+      },
+
+      updateScratchpadGate() {
+        const card = this.session.currentCard;
+        const ta = document.getElementById('s1-scratchpad');
+        const statusEl = document.getElementById('s1-scratchpad-status');
+        const flipBtn = document.getElementById('btn-s1-flip');
+        if (!ta || !statusEl || !flipBtn) return;
+
+        const words = this.countWords(ta.value);
+        const gated = this.requiresTypingGate(card);
+
+        if (gated) {
+          const ready = words >= 8;
+          statusEl.textContent = ready ? `${words} words ✓ (Ready to flip)` : `${words} / 8 words min`;
+          statusEl.className = ready ? 'badge badge-level-1' : 'badge badge-level-4';
+          flipBtn.disabled = !ready;
+          flipBtn.textContent = ready
+            ? '⎵ Flip & Reveal Model Strategy (Space)'
+            : `🔒 Type at least 8 words before flipping (${words}/8)`;
+        } else {
+          statusEl.textContent = `${words} words`;
+          statusEl.className = 'badge badge-tag';
+          flipBtn.disabled = false;
+          flipBtn.textContent = '⎵ Flip & Reveal Model Strategy (Space)';
+        }
+      },
+
       loadCurrentMicroCard() {
         const card = this.session.queue[this.session.currentIndex];
         this.session.currentCard = card;
@@ -3057,49 +3525,77 @@
         document.getElementById('s1-counter').textContent = `Card ${currentNum} of ${count}`;
         document.getElementById('s1-progress').style.width = `${(currentNum / count) * 100}%`;
 
-        // Scaffolding Badge Styling
+        const isPhrase = card._cardType === 'phrase' || Boolean(card.phrase && !card.scenario_prompt);
         const levelBadge = document.getElementById('s1-level-badge');
-        const level = card.scaffolding_level || 'LEVEL_2_GUIDED';
         levelBadge.className = 'badge';
-        if (level === 'LEVEL_1_RECALL') {
-          levelBadge.classList.add('badge-level-1');
-          levelBadge.textContent = 'Level 1: Recall';
-        } else if (level === 'LEVEL_2_GUIDED') {
-          levelBadge.classList.add('badge-level-2');
-          levelBadge.textContent = 'Level 2: Guided';
-        } else if (level === 'LEVEL_3_INDEPENDENT') {
+
+        if (isPhrase) {
           levelBadge.classList.add('badge-level-3');
-          levelBadge.textContent = 'Level 3: Independent';
-        } else if (level === 'LEVEL_4_EVALUATE') {
-          levelBadge.classList.add('badge-level-4');
-          levelBadge.textContent = 'Level 4: Critique & Revise';
-        }
+          levelBadge.textContent = 'Phrase Deployment';
+          document.getElementById('s1-category-badge').textContent = 'VOCAB IN CONTEXT';
+          document.getElementById('s1-theme-badge').textContent = (card.theme_tags || ['General'])[0];
+          document.getElementById('s1-scenario-label').textContent = 'Target Phrase to Deploy:';
+          document.getElementById('s1-scenario-text').textContent =
+            `"${card.phrase}"\nMeaning: ${card.meaning || '--'}\nBest Story Slots: ${(card.suitable_slots || ['Build-up', 'Climax']).join(', ')}`;
+          document.getElementById('s1-challenge-text').textContent =
+            `Write 1 original Upper Primary sentence using "${card.phrase}" naturally in a ${(card.suitable_slots || ['Climax'])[0]} beat.`;
 
-        document.getElementById('s1-category-badge').textContent = (card.category || 'Strategy').replace(/_/g, ' ');
-        document.getElementById('s1-theme-badge').textContent = (card.theme_tags || ['General'])[0];
-
-        // Scenario & Objective
-        const scenarioLabel = document.getElementById('s1-scenario-label');
-        if (level === 'LEVEL_4_EVALUATE') {
-          scenarioLabel.textContent = 'Draft to Critique (Find the structural flaw):';
+          // Synthesize hints for phrase cards if none stored
+          card._displayHints = [
+            `Meaning: ${card.meaning}`,
+            `Avoid Anti-Pattern: ${card.anti_pattern || 'Do not force into trivial scenes.'}`
+          ];
+          document.getElementById('s1-hint-count').textContent = `0/${card._displayHints.length}`;
         } else {
-          scenarioLabel.textContent = 'Scenario Prompt:';
+          const level = card.scaffolding_level || 'LEVEL_2_GUIDED';
+          if (level === 'LEVEL_1_RECALL') {
+            levelBadge.classList.add('badge-level-1');
+            levelBadge.textContent = 'Level 1: Recall';
+          } else if (level === 'LEVEL_2_GUIDED') {
+            levelBadge.classList.add('badge-level-2');
+            levelBadge.textContent = 'Level 2: Guided';
+          } else if (level === 'LEVEL_3_INDEPENDENT') {
+            levelBadge.classList.add('badge-level-3');
+            levelBadge.textContent = 'Level 3: Independent';
+          } else if (level === 'LEVEL_4_EVALUATE') {
+            levelBadge.classList.add('badge-level-4');
+            levelBadge.textContent = 'Level 4: Critique & Revise';
+          }
+
+          document.getElementById('s1-category-badge').textContent = (card.category || 'Strategy').replace(/_/g, ' ');
+          document.getElementById('s1-theme-badge').textContent = (card.theme_tags || ['General'])[0];
+
+          const scenarioLabel = document.getElementById('s1-scenario-label');
+          if (level === 'LEVEL_4_EVALUATE') {
+            scenarioLabel.textContent = 'Draft to Critique (Find the structural flaw):';
+          } else {
+            scenarioLabel.textContent = 'Scenario Prompt:';
+          }
+
+          document.getElementById('s1-scenario-text').textContent = card.scenario_prompt;
+          document.getElementById('s1-challenge-text').textContent = card.guiding_question;
+          card._displayHints = card.hints || [];
+          document.getElementById('s1-hint-count').textContent = `0/${card._displayHints.length}`;
         }
 
-        document.getElementById('s1-scenario-text').textContent = card.scenario_prompt;
-        document.getElementById('s1-challenge-text').textContent = card.guiding_question;
-
-        // Progressive Hints setup
-        const hints = card.hints || [];
-        document.getElementById('s1-hint-count').textContent = `0/${hints.length}`;
         const hintsContainer = document.getElementById('s1-hints-container');
         hintsContainer.classList.add('hidden');
         document.getElementById('s1-hints-list').innerHTML = '';
 
-        // Clean scratchpad & hide revealed block
+        const scratchLabel = document.getElementById('s1-scratchpad-label');
+        if (this.requiresTypingGate(card)) {
+          scratchLabel.textContent = 'Active Typing Required (>= 8 words before Flip):';
+          document.getElementById('s1-scratchpad').placeholder = 'Type your sentence or revision here (at least 8 words)...';
+        } else {
+          scratchLabel.textContent = 'Quick Scratchpad (Oral formulation or bullet note):';
+          document.getElementById('s1-scratchpad').placeholder = 'Mentally formulate or type your key actions, thoughts, and dilemmas before flipping...';
+        }
+
+        // Clean scratchpad & update gate
         document.getElementById('s1-scratchpad').value = '';
         document.getElementById('s1-flip-container').classList.remove('hidden');
         document.getElementById('s1-revealed').classList.add('hidden');
+        this.updateScratchpadGate();
 
         // Scroll to card top
         window.scrollTo(0, 0);
@@ -3107,37 +3603,57 @@
 
       revealNextHint() {
         const card = this.session.currentCard;
-        if (!card || !card.hints || card.hints.length === 0) return;
+        const hints = card?._displayHints || card?.hints || [];
+        if (!card || hints.length === 0) return;
 
         const hintsContainer = document.getElementById('s1-hints-container');
         hintsContainer.classList.remove('hidden');
 
-        if (this.session.hintsRevealedCount < card.hints.length) {
+        if (this.session.hintsRevealedCount < hints.length) {
           this.session.hintsRevealedCount++;
-          const hintText = card.hints[this.session.hintsRevealedCount - 1];
+          const hintText = hints[this.session.hintsRevealedCount - 1];
           const div = document.createElement('div');
           div.className = 'hint-step';
           div.innerHTML = `<strong>Hint ${this.session.hintsRevealedCount}:</strong> ${hintText}`;
           document.getElementById('s1-hints-list').appendChild(div);
-          document.getElementById('s1-hint-count').textContent = `${this.session.hintsRevealedCount}/${card.hints.length}`;
+          document.getElementById('s1-hint-count').textContent = `${this.session.hintsRevealedCount}/${hints.length}`;
         }
       },
 
       flipMicroCard() {
         if (this.session.revealed) return;
+        const card = this.session.currentCard;
+        if (this.requiresTypingGate(card)) {
+          const words = this.countWords(document.getElementById('s1-scratchpad').value);
+          if (words < 8) {
+            const btn = document.getElementById('btn-s1-flip');
+            btn.classList.remove('shake-warn');
+            void btn.offsetWidth;
+            btn.classList.add('shake-warn');
+            document.getElementById('s1-scratchpad').focus();
+            return;
+          }
+        }
         this.session.revealed = true;
 
-        const card = this.session.currentCard;
+        const isPhrase = card._cardType === 'phrase' || Boolean(card.phrase && !card.scenario_prompt);
         const answerLabel = document.getElementById('s1-answer-label');
-        if (card.scaffolding_level === 'LEVEL_4_EVALUATE') {
-          answerLabel.textContent = 'Critique & Purposeful Revision:';
+        if (isPhrase) {
+          answerLabel.textContent = 'Model Usage in Context:';
+          document.getElementById('s1-model-answer').textContent = card.example_sentence || card.phrase;
+          document.getElementById('s1-breakdown-text').textContent =
+            `${card.meaning || ''} (Functions: ${(card.functional_tags || ['Show Not Tell']).join(', ')})`;
+          document.getElementById('s1-antipattern-text').textContent = card.anti_pattern || 'Use only when emotional stakes fit naturally.';
         } else {
-          answerLabel.textContent = 'Model Scene Development:';
+          if (card.scaffolding_level === 'LEVEL_4_EVALUATE') {
+            answerLabel.textContent = 'Critique & Purposeful Revision:';
+          } else {
+            answerLabel.textContent = 'Model Scene Development:';
+          }
+          document.getElementById('s1-model-answer').textContent = card.model_answer;
+          document.getElementById('s1-breakdown-text').textContent = card.technique_breakdown;
+          document.getElementById('s1-antipattern-text').textContent = card.anti_pattern_warning || 'Avoid forced clichés; let actions convey character.';
         }
-
-        document.getElementById('s1-model-answer').textContent = card.model_answer;
-        document.getElementById('s1-breakdown-text').textContent = card.technique_breakdown;
-        document.getElementById('s1-antipattern-text').textContent = card.anti_pattern_warning || 'Avoid forced clichés; let actions convey character.';
 
         document.getElementById('s1-flip-container').classList.add('hidden');
         document.getElementById('s1-revealed').classList.remove('hidden');
@@ -3159,16 +3675,20 @@
         this.triggerXpToast(cardXp);
         this.updateGamificationHeader();
 
-        // Compute Leitner advancement
-        const sched = SRS.calculateNextSchedule(card.srs_box, rating, this.config.exam_date);
-        card.srs_box = sched.newBox;
-        card.srs_interval = sched.intervalDays;
-        card.due_date = sched.dueDate;
-        card.last_reviewed = new Date().toISOString().split('T')[0];
-        card.total_reviews = (card.total_reviews || 0) + 1;
-        if (rating === 1) card.lapses = (card.lapses || 0) + 1;
+        // Compute Leitner advancement & persist to exact store ('phrases' vs 'strategies')
+        const isPhrase = card._cardType === 'phrase' || Boolean(card.phrase && !card.scenario_prompt);
+        const targetStore = isPhrase ? 'phrases' : 'strategies';
+        const { _cardType, _displayHints, ...cleanCard } = card;
 
-        await DB.put('strategies', card);
+        const sched = SRS.calculateNextSchedule(cleanCard.srs_box, rating, this.config.exam_date);
+        cleanCard.srs_box = sched.newBox;
+        cleanCard.srs_interval = sched.intervalDays;
+        cleanCard.due_date = sched.dueDate;
+        cleanCard.last_reviewed = new Date().toISOString().split('T')[0];
+        cleanCard.total_reviews = (cleanCard.total_reviews || 0) + 1;
+        if (rating === 1) cleanCard.lapses = (cleanCard.lapses || 0) + 1;
+
+        await DB.put(targetStore, cleanCard);
         await DB.put('config', { ...this.config, key: 'settings' });
 
         // Next card or transition to Stage 2
@@ -3182,50 +3702,144 @@
       },
 
       /**
-       * Stage 2: Macro-Drill Workflow
+       * Stage 2: Macro-Drill Workflow (Alternating Day A: PLAN_SPRINT vs Day B: CLIMAX_SPRINT)
        */
-      async startStage2MacroDrill() {
+      async startStage2MacroDrill(overrideMode = null) {
         this.session.stage = 2;
         const prompts = await DB.getAll('prompts');
-        const prompt = prompts[Math.floor(Math.random() * prompts.length)] || SEED_PROMPTS[0];
+        const pendingPlan = this.config.pending_student_plan;
+
+        const mode = overrideMode || ((pendingPlan || this.config.last_stage2_mode === 'PLAN_SPRINT') ? 'CLIMAX_SPRINT' : 'PLAN_SPRINT');
+        this.session.s2Mode = mode;
+
+        let prompt = prompts[Math.floor(Math.random() * prompts.length)] || SEED_PROMPTS[0];
+        if (mode === 'CLIMAX_SPRINT' && pendingPlan?.promptId) {
+          const matched = prompts.find(p => p.id === pendingPlan.promptId);
+          if (matched) prompt = matched;
+        }
         this.session.selectedPrompt = prompt;
 
         document.getElementById('s2-theme-badge').textContent = `Theme: ${prompt.theme}`;
         document.getElementById('s2-prompt-title').textContent = prompt.title;
-        document.getElementById('s2-context-text').textContent = prompt.situation_context;
         document.getElementById('s2-pivotal-challenge').textContent = prompt.pivotal_scene_prompt;
 
-        // Initialize skeleton textareas
-        document.getElementById('s2-slot1').value = prompt.default_slot1 || '';
-        document.getElementById('s2-slot2').value = prompt.default_slot2 || '';
-        document.getElementById('s2-slot3').value = prompt.default_slot3 || '';
-        document.getElementById('s2-slot4').value = prompt.default_slot4 || '';
-        document.getElementById('s2-scene-draft').value = '';
+        const modeBadge = document.getElementById('s2-mode-badge');
+        const picWrap = document.getElementById('s2-pictures-wrap');
+        const refWrap = document.getElementById('s2-plan-ref-wrap');
+        const step1Wrap = document.getElementById('s2-step1-plan');
+        const step2Wrap = document.getElementById('s2-step2-climax');
+        const sampleBox = document.getElementById('s2-sample-skeleton');
+        const cmpBtn = document.getElementById('btn-compare-skeleton');
 
-        // Load suggested phrases chips
-        const phraseContainer = document.getElementById('s2-phrase-chips');
-        phraseContainer.innerHTML = '';
-        const allPhrases = await DB.getAll('phrases');
-        const relevantPhrases = allPhrases.slice(0, 6);
+        sampleBox.classList.add('hidden');
+        cmpBtn.textContent = '👁️ Compare with Sample Reference Plan (Fill all 4 slots first)';
 
-        relevantPhrases.forEach(p => {
-          const chip = document.createElement('div');
-          chip.className = 'chip';
-          chip.textContent = `+ ${p.phrase}`;
-          chip.title = `${p.meaning} (Anti-pattern: ${p.anti_pattern})`;
-          chip.onclick = () => {
-            const textarea = document.getElementById('s2-scene-draft');
-            textarea.value = (textarea.value ? textarea.value + ' ' : '') + p.phrase;
-            textarea.focus();
-          };
-          phraseContainer.appendChild(chip);
-        });
+        if (mode === 'PLAN_SPRINT') {
+          modeBadge.textContent = 'Day A: 5-Min 3-Pic Blank Plan';
+          modeBadge.className = 'badge badge-level-4';
+          picWrap.classList.remove('hidden');
+          refWrap.classList.add('hidden');
+          step1Wrap.classList.remove('hidden');
+          step2Wrap.classList.add('hidden');
+
+          // Render 3 selectable MOE-style pictures with Causal Role dropdowns
+          const pics = prompt.pictures || [
+            { id: 'pic1', label: 'Picture 1', detail: prompt.title },
+            { id: 'pic2', label: 'Picture 2', detail: prompt.theme },
+            { id: 'pic3', label: 'Picture 3', detail: 'Resolution object' }
+          ];
+          const picGrid = document.getElementById('s2-pictures-grid');
+          picGrid.innerHTML = pics.map((pic, idx) => `
+            <div class="pic-card" id="pic-card-${idx}">
+              <label style="display:flex;align-items:center;gap:0.45rem;font-weight:700;font-size:0.88rem;cursor:pointer;">
+                <input type="checkbox" class="s2-pic-check" data-pic-idx="${idx}" onchange="UI.onPictureCheckChange(${idx})" style="width:17px;height:17px;accent-color:var(--primary);" />
+                <span>${pic.label}</span>
+              </label>
+              <div style="font-size:0.8rem;color:#cbd5e1;line-height:1.4;">${pic.detail}</div>
+              <select class="pic-role-select" id="pic-role-${idx}" onchange="UI.updateStage2Gate()" disabled>
+                <option value="">Select causal role...</option>
+                <option value="triggers_problem">Triggers the Problem</option>
+                <option value="escalates_conflict">Escalates Conflict</option>
+                <option value="drives_climax">Drives Climax Choice</option>
+              </select>
+            </div>
+          `).join('');
+
+          // Blank skeleton boxes (no pre-filled answers!)
+          document.getElementById('s2-slot1').value = '';
+          document.getElementById('s2-slot2').value = '';
+          document.getElementById('s2-slot3').value = '';
+          document.getElementById('s2-slot4').value = '';
+          document.getElementById('s2-scene-draft').value = '';
+        } else {
+          modeBadge.textContent = 'Day B: 5-Min Climax Sprint';
+          modeBadge.className = 'badge badge-level-3';
+          picWrap.classList.add('hidden');
+          refWrap.classList.remove('hidden');
+          step1Wrap.classList.add('hidden');
+          step2Wrap.classList.remove('hidden');
+
+          const useStudentPlan = Boolean(pendingPlan && pendingPlan.promptId === prompt.id);
+          const s1 = useStudentPlan ? pendingPlan.slot1 : (prompt.default_slot1 || '');
+          const s2 = useStudentPlan ? pendingPlan.slot2 : (prompt.default_slot2 || '');
+          const s3 = useStudentPlan ? pendingPlan.slot3 : (prompt.default_slot3 || '');
+          const s4 = useStudentPlan ? pendingPlan.slot4 : (prompt.default_slot4 || '');
+
+          document.getElementById('s2-slot1').value = s1;
+          document.getElementById('s2-slot2').value = s2;
+          document.getElementById('s2-slot3').value = s3;
+          document.getElementById('s2-slot4').value = s4;
+          document.getElementById('s2-scene-draft').value = '';
+
+          document.getElementById('s2-plan-ref-title').textContent = useStudentPlan
+            ? 'Writing From Your Saved 4-Part Plan:'
+            : 'Reference 4-Part Plan (Sample):';
+          const picLine = useStudentPlan && pendingPlan.selectedPictures?.length
+            ? `Chosen Pictures: ${pendingPlan.selectedPictures.map(p => `${p.label} (${p.roleLabel})`).join(' | ')}\n`
+            : '';
+          document.getElementById('s2-context-text').textContent =
+            `${picLine}1. Opening: ${s1}\n2. Build-up: ${s2}\n3. Climax: ${s3}\n4. Resolution: ${s4}`;
+
+          // Load prompt-matched suggested phrases (fixing the old slice(0, 6) bug)
+          const phraseContainer = document.getElementById('s2-phrase-chips');
+          phraseContainer.innerHTML = '';
+          const allPhrases = await DB.getAll('phrases');
+          const idSet = new Set(prompt.suggested_phrase_ids || []);
+          let relevantPhrases = allPhrases.filter(p => idSet.has(p.id));
+          if (relevantPhrases.length < 4) {
+            const themeLower = (prompt.theme || '').toLowerCase();
+            const themeMatches = allPhrases.filter(
+              p => !idSet.has(p.id) && (p.theme_tags || []).some(t => themeLower.includes(t.toLowerCase()) || t.toLowerCase().includes(themeLower))
+            );
+            relevantPhrases = [...relevantPhrases, ...themeMatches].slice(0, 6);
+          }
+          if (relevantPhrases.length === 0) {
+            relevantPhrases = allPhrases.slice(0, 4);
+          }
+
+          relevantPhrases.forEach(p => {
+            const chip = document.createElement('div');
+            chip.className = 'chip';
+            chip.textContent = `+ ${p.phrase}`;
+            chip.title = `${p.meaning} (Anti-pattern: ${p.anti_pattern})`;
+            chip.onclick = () => {
+              const textarea = document.getElementById('s2-scene-draft');
+              textarea.value = (textarea.value ? textarea.value + ' ' : '') + p.phrase;
+              textarea.focus();
+              UI.updateStage2Gate();
+            };
+            phraseContainer.appendChild(chip);
+          });
+        }
+
+        this.updateStage2Gate();
 
         // 5-Minute Countdown Timer
         this.session.s2CountdownSeconds = 300;
         clearInterval(this.session.s2TimerInterval);
         const timerBadge = document.getElementById('s2-countdown');
         timerBadge.className = 'timer-badge';
+        timerBadge.textContent = '05:00';
 
         this.session.s2TimerInterval = setInterval(() => {
           this.session.s2CountdownSeconds--;
@@ -3247,6 +3861,104 @@
         this.showView('stage2');
       },
 
+      toggleStage2Mode() {
+        const nextMode = this.session.s2Mode === 'PLAN_SPRINT' ? 'CLIMAX_SPRINT' : 'PLAN_SPRINT';
+        this.startStage2MacroDrill(nextMode);
+      },
+
+      onPictureCheckChange(idx) {
+        const chk = document.querySelector(`.s2-pic-check[data-pic-idx="${idx}"]`);
+        const sel = document.getElementById(`pic-role-${idx}`);
+        const card = document.getElementById(`pic-card-${idx}`);
+        if (!chk || !sel || !card) return;
+        sel.disabled = !chk.checked;
+        if (!chk.checked) sel.value = '';
+        card.classList.toggle('selected', chk.checked);
+        this.updateStage2Gate();
+      },
+
+      getSelectedPicturesWithRoles() {
+        const prompt = this.session.selectedPrompt || {};
+        const pics = prompt.pictures || [];
+        const roleLabels = {
+          triggers_problem: 'Triggers Problem',
+          escalates_conflict: 'Escalates Conflict',
+          drives_climax: 'Drives Climax Choice'
+        };
+        const out = [];
+        document.querySelectorAll('.s2-pic-check:checked').forEach(chk => {
+          const idx = Number(chk.dataset.picIdx);
+          const sel = document.getElementById(`pic-role-${idx}`);
+          const role = sel ? sel.value : '';
+          if (role && pics[idx]) {
+            out.push({ id: pics[idx].id, label: pics[idx].label, role, roleLabel: roleLabels[role] || role });
+          }
+        });
+        return out;
+      },
+
+      updateStage2Gate() {
+        const mode = this.session.s2Mode || 'PLAN_SPRINT';
+        const completeBtn = document.getElementById('btn-complete-session');
+        const hintEl = document.getElementById('s2-gate-hint');
+        if (!completeBtn || !hintEl) return;
+
+        if (mode === 'PLAN_SPRINT') {
+          const checkedCount = document.querySelectorAll('.s2-pic-check:checked').length;
+          const validPics = this.getSelectedPicturesWithRoles();
+          const s1 = this.countWords(document.getElementById('s2-slot1').value);
+          const s2 = this.countWords(document.getElementById('s2-slot2').value);
+          const s3 = this.countWords(document.getElementById('s2-slot3').value);
+          const s4 = this.countWords(document.getElementById('s2-slot4').value);
+          const slotsOk = s1 >= 4 && s2 >= 4 && s3 >= 4 && s4 >= 4;
+          const picsOk = checkedCount >= 1 && validPics.length === checkedCount && validPics.length <= 2;
+
+          const cmpBtn = document.getElementById('btn-compare-skeleton');
+          if (cmpBtn) cmpBtn.disabled = !slotsOk;
+
+          const ready = slotsOk && picsOk;
+          completeBtn.disabled = !ready;
+          if (!picsOk) {
+            hintEl.textContent = checkedCount > 2
+              ? 'Pick at most 2 pictures (keep focus tight).'
+              : 'Select 1–2 pictures AND pick a Causal Role for each selected picture.';
+          } else if (!slotsOk) {
+            hintEl.textContent = `Fill all 4 skeleton bullets (>= 4 words each: ${s1}/4, ${s2}/4, ${s3}/4, ${s4}/4).`;
+          } else {
+            hintEl.textContent = 'Ready! You can compare with the Sample Reference Plan or complete today’s routine.';
+          }
+        } else {
+          const wc = this.countWords(document.getElementById('s2-scene-draft').value);
+          const wcBadge = document.getElementById('s2-climax-wordcount');
+          if (wcBadge) {
+            wcBadge.textContent = `${wc} / 25 words min`;
+            wcBadge.className = wc >= 25 ? 'badge badge-level-1' : 'badge badge-primary';
+          }
+          completeBtn.disabled = wc < 25;
+          hintEl.textContent = wc < 25
+            ? `Write at least 25 words in your climax scene (${25 - wc} more to unlock +100 XP).`
+            : 'Climax scene ready! Click Complete Routine to log today’s streak.';
+        }
+      },
+
+      toggleSampleSkeleton() {
+        const box = document.getElementById('s2-sample-skeleton');
+        const prompt = this.session.selectedPrompt;
+        if (!box || !prompt) return;
+        const hidden = box.classList.contains('hidden');
+        if (hidden) {
+          box.textContent =
+            `SAMPLE REFERENCE SKELETON:\n` +
+            `1. Opening: ${prompt.default_slot1}\n` +
+            `2. Build-up: ${prompt.default_slot2}\n` +
+            `3. Climax: ${prompt.default_slot3}\n` +
+            `4. Resolution: ${prompt.default_slot4}`;
+          box.classList.remove('hidden');
+        } else {
+          box.classList.add('hidden');
+        }
+      },
+
       /**
        * Complete Routine & Save Session with Streak & Bonus XP
        */
@@ -3265,10 +3977,8 @@
         if (this.config.last_streak_date === yestStr) {
           this.config.current_streak = (this.config.current_streak || 0) + 1;
         } else if (this.config.last_streak_date === dateStr) {
-          // Already practiced today, keep streak
           this.config.current_streak = this.config.current_streak || 1;
         } else {
-          // Gap occurred, reset streak to 1
           this.config.current_streak = 1;
         }
         this.config.last_streak_date = dateStr;
@@ -3282,18 +3992,44 @@
         this.session.sessionXpEarned += totalSessionBonus;
         this.config.total_xp = (this.config.total_xp || 0) + totalSessionBonus;
 
-        // 3. Persist Session Log and Config
+        const slot1 = document.getElementById('s2-slot1').value;
+        const slot2 = document.getElementById('s2-slot2').value;
+        const slot3 = document.getElementById('s2-slot3').value;
+        const slot4 = document.getElementById('s2-slot4').value;
+        const sceneDraft = document.getElementById('s2-scene-draft').value;
+
+        // 3. Persist Day A -> Day B handoff state
+        const mode = this.session.s2Mode || 'PLAN_SPRINT';
+        this.config.last_stage2_mode = mode;
+        if (mode === 'PLAN_SPRINT') {
+          this.config.pending_student_plan = {
+            promptId: this.session.selectedPrompt?.id || 'prm-001',
+            promptTitle: this.session.selectedPrompt?.title || '',
+            theme: this.session.selectedPrompt?.theme || '',
+            selectedPictures: this.getSelectedPicturesWithRoles(),
+            slot1,
+            slot2,
+            slot3,
+            slot4,
+            createdAt: dateStr
+          };
+        } else {
+          this.config.pending_student_plan = null;
+        }
+
+        // 4. Persist Session Log and Config
         const sessionLog = {
           date: dateStr,
           stage1_reviews_completed: this.session.queue.length,
           stage1_ratings: this.session.ratingsLog,
+          stage2_mode: mode,
           stage2_prompt_id: this.session.selectedPrompt ? this.session.selectedPrompt.id : 'prm-001',
           stage2_prompt_title: this.session.selectedPrompt ? this.session.selectedPrompt.title : '',
-          stage2_slot1_text: document.getElementById('s2-slot1').value,
-          stage2_slot2_text: document.getElementById('s2-slot2').value,
-          stage2_slot3_text: document.getElementById('s2-slot3').value,
-          stage2_slot4_text: document.getElementById('s2-slot4').value,
-          stage2_pivotal_scene_text: document.getElementById('s2-scene-draft').value,
+          stage2_slot1_text: slot1,
+          stage2_slot2_text: slot2,
+          stage2_slot3_text: slot3,
+          stage2_slot4_text: slot4,
+          stage2_pivotal_scene_text: sceneDraft,
           duration_seconds: this.session.elapsedSeconds + (300 - this.session.s2CountdownSeconds),
           completed: true,
           xp_earned: this.session.sessionXpEarned
@@ -3419,6 +4155,8 @@ ${sessionLog.stage2_pivotal_scene_text || '(No drafted scene entered)'}`;
         document.getElementById('setting-exam-date').value = this.config.exam_date || '2027-09-25';
         document.getElementById('setting-review-limit').value = this.config.daily_review_limit || 10;
         document.getElementById('setting-new-limit').value = this.config.daily_new_limit || 2;
+        const gateChk = document.getElementById('setting-typing-gate');
+        if (gateChk) gateChk.checked = this.config.enforce_typing_gate !== false;
         TTS.populateSettingsVoiceSelect();
       },
 
@@ -3426,6 +4164,8 @@ ${sessionLog.stage2_pivotal_scene_text || '(No drafted scene entered)'}`;
         this.config.exam_date = document.getElementById('setting-exam-date').value;
         this.config.daily_review_limit = parseInt(document.getElementById('setting-review-limit').value, 10) || 10;
         this.config.daily_new_limit = parseInt(document.getElementById('setting-new-limit').value, 10) || 2;
+        const gateChk = document.getElementById('setting-typing-gate');
+        if (gateChk) this.config.enforce_typing_gate = gateChk.checked;
 
         const voiceName = document.getElementById('setting-voice-select').value;
         if (voiceName) {
