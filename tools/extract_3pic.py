@@ -39,12 +39,36 @@ def score_continuous_writing_page(text: str) -> int:
         score += 2
     if "situational writing" in lower:
         score -= 6
+    if "model composition" in lower:
+        score -= 10
     if "comprehension" in lower or "grammar mcq" in lower:
         score -= 6
     return score
 
 
-def parse_paper_metadata(pdf_path: Path, page_text: str) -> dict[str, Any]:
+def find_sgtestpaper_prompt_page(doc: Any) -> tuple[int, str] | None:
+    """Detect sgtestpaper.com layout where an image-only prompt page precedes 'Model Composition - Continuous Writing'."""
+    for k in range(1, len(doc)):
+        model_txt = doc[k].get_text("text") or ""
+        lower = model_txt.lower()
+        if "model composition" not in lower or "continuous writing" not in lower:
+            continue
+        prev_page = doc[k - 1]
+        prev_txt = (prev_page.get_text("text") or "").strip()
+        if len(prev_page.get_images()) >= 1 and len(prev_txt) < 80:
+            lines = [ln.strip() for ln in model_txt.splitlines() if ln.strip()]
+            title_override = ""
+            for i, ln in enumerate(lines):
+                if "continuous writing" in ln.lower() and i + 1 < len(lines):
+                    cand = lines[i + 1]
+                    if len(cand) <= 80:
+                        title_override = cand
+                    break
+            return (k - 1, title_override)
+    return None
+
+
+def parse_paper_metadata(pdf_path: Path, page_text: str, title_override: str = "") -> dict[str, Any]:
     """Derive school, year, exam label, and topic title from filename and extracted page text."""
     stem = pdf_path.stem
     clean_stem = re.sub(r"[_-]+", " ", stem).strip()
@@ -52,7 +76,12 @@ def parse_paper_metadata(pdf_path: Path, page_text: str) -> dict[str, Any]:
     year_match = re.search(r"\b(20\d{2})\b", f"{clean_stem} {page_text}")
     year: Any = int(year_match.group(1)) if year_match else ""
 
-    school_part = re.sub(r"\b(20\d{2}|p5|p6|english|paper\s*1|eoy|sa1|sa2|wa\d*|prelim)\b", "", clean_stem, flags=re.I)
+    school_part = re.sub(
+        r"\b(20\d{2}|p5|p6|english|paper\s*1|eoy|sa1|sa2|wa\d*|prelim|compo|composition)\b",
+        "",
+        clean_stem,
+        flags=re.I,
+    )
     school = re.sub(r"\s+", " ", school_part).strip(" -_") or "Past Paper"
 
     exam = "P5 Paper 1"
@@ -61,14 +90,15 @@ def parse_paper_metadata(pdf_path: Path, page_text: str) -> dict[str, Any]:
             exam = f"P5 {tag.upper()} Paper 1"
             break
 
-    title = ""
-    topic_match = re.search(
-        r"write a composition of at least 150 words about\s+([^\.\n\r]+)",
-        page_text or "",
-        flags=re.I,
-    )
-    if topic_match:
-        title = re.sub(r"\s+", " ", topic_match.group(1)).strip(" .:\"'")
+    title = title_override.strip()
+    if not title:
+        topic_match = re.search(
+            r"write a composition of at least 150 words about\s+([^\.\n\r]+)",
+            page_text or "",
+            flags=re.I,
+        )
+        if topic_match:
+            title = re.sub(r"\s+", " ", topic_match.group(1)).strip(" .:\"'")
     if not title:
         title = clean_stem[:80] or "Composition Prompt"
 
@@ -142,7 +172,7 @@ def extract_pdfs(
 ) -> int:
     """Process all PDFs in input_dir and emit a CompoPaperPackV1 JSON bundle."""
     try:
-        import fitz  # PyMuPDF
+        import pymupdf as fitz  # PyMuPDF
         from PIL import Image
     except ImportError as exc:
         print(
@@ -168,6 +198,7 @@ def extract_pdfs(
 
             chosen_idx: int | None = None
             chosen_text = ""
+            title_override = ""
 
             if explicit_page is not None:
                 idx = explicit_page - 1
@@ -178,25 +209,30 @@ def extract_pdfs(
                     skipped.append(f"{pdf_path.name} (--page {explicit_page} out of range 1..{len(doc)})")
                     continue
             else:
-                best_score = -999
-                best_idx = 0
-                best_text = ""
-                total_chars = 0
-                for idx in range(len(doc)):
-                    txt = doc[idx].get_text("text") or ""
-                    total_chars += len(txt.strip())
-                    sc = score_continuous_writing_page(txt)
-                    if sc > best_score:
-                        best_score = sc
-                        best_idx = idx
-                        best_text = txt
+                sg_match = find_sgtestpaper_prompt_page(doc)
+                if sg_match is not None:
+                    chosen_idx, title_override = sg_match
+                    chosen_text = doc[chosen_idx].get_text("text") or ""
+                else:
+                    best_score = -999
+                    best_idx = 0
+                    best_text = ""
+                    total_chars = 0
+                    for idx in range(len(doc)):
+                        txt = doc[idx].get_text("text") or ""
+                        total_chars += len(txt.strip())
+                        sc = score_continuous_writing_page(txt)
+                        if sc > best_score:
+                            best_score = sc
+                            best_idx = idx
+                            best_text = txt
 
-                if best_score < 4:
-                    reason = "scanned/no selectable text" if total_chars < 40 else f"low match score ({best_score})"
-                    skipped.append(f"{pdf_path.name} ({reason} — rerun with --page N)")
-                    continue
-                chosen_idx = best_idx
-                chosen_text = best_text
+                    if best_score < 4:
+                        reason = "scanned/no selectable text" if total_chars < 40 else f"low match score ({best_score})"
+                        skipped.append(f"{pdf_path.name} ({reason} — rerun with --page N)")
+                        continue
+                    chosen_idx = best_idx
+                    chosen_text = best_text
 
             pix = doc[chosen_idx].get_pixmap(dpi=dpi, alpha=False)
             pil_img = Image.open(io.BytesIO(pix.tobytes("png")))
@@ -206,7 +242,7 @@ def extract_pdfs(
             data_url, byte_len = encode_webp_data_url(
                 pil_img, max_width=max_width, quality=quality, max_kb=max_kb
             )
-            meta = parse_paper_metadata(pdf_path, chosen_text)
+            meta = parse_paper_metadata(pdf_path, chosen_text, title_override=title_override)
             papers.append(
                 {
                     **meta,
