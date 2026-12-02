@@ -641,6 +641,141 @@
       75% { transform: translateX(4px); }
     }
 
+    /* Live Pre-Write Companion (v2.6.0) */
+    .planner-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin: 0.75rem 0 1rem;
+    }
+    .planner-tab {
+      background: var(--surface-card);
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.6rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .planner-tab.active {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: var(--primary);
+      color: var(--text);
+    }
+    .dilemma-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+    .gate-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.45rem;
+      margin-bottom: 0.65rem;
+    }
+    .gate-pill {
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      color: var(--text-muted);
+    }
+    .gate-pill.ok {
+      background: var(--success-surface);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+    .ammo-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.38rem 0.7rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .ammo-chip.pinned {
+      background: rgba(139, 92, 246, 0.22);
+      border-color: var(--accent);
+      color: #ddd6fe;
+    }
+    .blueprint-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+    }
+    .blueprint-thumb {
+      max-width: 260px;
+      max-height: 180px;
+      width: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      display: block;
+    }
+    .blueprint-thumb.expanded {
+      max-width: 100%;
+      max-height: none;
+      cursor: zoom-out;
+    }
+    .blueprint-beat {
+      border-left: 3px solid var(--primary);
+      padding: 0.45rem 0.75rem;
+      background: rgba(39, 53, 73, 0.55);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 0.5rem;
+    }
+    .pacing-bar {
+      display: grid;
+      grid-template-columns: 5fr 10fr 20fr 5fr 5fr;
+      gap: 4px;
+      margin-top: 0.6rem;
+    }
+    .pacing-seg {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.35rem 0.25rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text-muted);
+    }
+    .pacing-seg.active {
+      background: rgba(59, 130, 246, 0.25);
+      border-color: var(--primary-light);
+      color: #fff;
+    }
+    .pacing-seg.done {
+      background: var(--success-surface);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+    .plan-history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.65rem;
+    }
+
     /* Responsive */
     @media (max-width: 640px) {
       main { padding: 0.75rem 0.5rem 2rem; }
@@ -648,6 +783,8 @@
       .btn-lg { width: 100%; }
       .leitner-grid { grid-template-columns: repeat(3, 1fr); }
       .pic-grid { grid-template-columns: 1fr; }
+      .planner-tabs { grid-template-columns: 1fr; }
+      .dilemma-grid { grid-template-columns: 1fr; }
       .rating-grid { display: flex; flex-direction: column; width: 100%; gap: 0.5rem; }
       .rank-hero { flex-direction: column; align-items: stretch; }
       .rank-progress-wrap { max-width: 100%; }
@@ -662,7 +799,7 @@
       <div class="brand-icon">✍️</div>
       <div>
         <div class="brand-title">CompoHelper English</div>
-        <div class="brand-subtitle">80/20 Upper Primary Routine (P5) • <span id="hdr-app-version">v2.5.1</span></div>
+        <div class="brand-subtitle">80/20 Upper Primary Routine (P5) • <span id="hdr-app-version">v2.6.0</span></div>
       </div>
     </a>
 
@@ -677,6 +814,7 @@
     </div>
 
     <div class="nav-actions">
+      <button class="btn btn-primary btn-sm" onclick="UI.showView('planner')" title="Live 5-Min Pre-Write Companion">📝 Plan</button>
       <button class="btn btn-secondary btn-sm" onclick="UI.showView('phrase_bank')" title="Phrase Bank">📚 Phrases</button>
       <button class="btn btn-secondary btn-sm" onclick="UI.showView('manager')" title="Manage Content & Backups">⚙️ Data</button>
       <button class="btn btn-secondary btn-sm" onclick="UI.showView('settings')" title="Settings">⚙️ Settings</button>
@@ -999,6 +1137,258 @@
       </div>
     </section>
 
+    <!-- VIEW 4B: LIVE 5-MIN PRE-WRITE COMPANION -->
+    <section id="view-planner" class="view hidden">
+      <!-- Sub-view A: Guided 4-Part Pre-Write Wizard -->
+      <div id="planner-wizard-wrap" class="card">
+        <div class="card-header">
+          <div>
+            <h2 style="font-size: 1.35rem; font-weight: 800;">📝 5-Min Live Pre-Write Companion</h2>
+            <p class="text-muted" style="font-size: 0.85rem;">Lock your pictures, dilemma, and 4 pencil-short beats BEFORE writing on foolscap paper.</p>
+          </div>
+          <div class="flex-row flex-wrap">
+            <span class="timer-badge" id="pl-timer" title="5-Minute Soft Planning Target">05:00</span>
+            <button class="btn btn-secondary btn-sm" id="btn-pl-history" onclick="Planner.showHistory()">📜 Past Plans</button>
+            <button class="btn btn-secondary btn-sm" onclick="UI.showView('dashboard')">← Dashboard</button>
+          </div>
+        </div>
+
+        <!-- Step 1: 3-Pic Stimulus Intake -->
+        <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.1rem;">
+          <div class="flex-between flex-wrap" style="gap: 0.5rem;">
+            <div style="font-size: 0.9rem; font-weight: 800; color: var(--primary-light);">1. Load 3-Picture Stimulus &amp; Assign Causal Role</div>
+            <span class="badge badge-level-4" style="font-size: 0.7rem;">Pick 1–2 Pics (No Touch-and-Go!)</span>
+          </div>
+
+          <div class="planner-tabs">
+            <button type="button" class="planner-tab active" id="pl-tab-camera" onclick="Planner.switchInputTab('camera')">📷 Snap / Upload Paper</button>
+            <button type="button" class="planner-tab" id="pl-tab-labels" onclick="Planner.switchInputTab('labels')">✏️ 3 Quick Labels</button>
+            <button type="button" class="planner-tab" id="pl-tab-bank" onclick="Planner.switchInputTab('bank')">📚 Prompt Bank &amp; Local Papers</button>
+          </div>
+
+          <div id="pl-panel-camera" style="margin-bottom: 0.85rem;">
+            <div class="flex-row flex-wrap" style="gap: 0.65rem;">
+              <label class="btn btn-primary btn-sm" style="cursor: pointer;">
+                📷 Snap / Pick 3-Pic Photo
+                <input type="file" id="pl-photo-input" accept="image/*" capture="environment" style="display: none;" onchange="Planner.handlePhotoUpload(event)">
+              </label>
+              <span class="text-muted" id="pl-photo-meta" style="font-size: 0.78rem;">Compressed locally on device (WebP ≤150 KB). Never uploaded.</span>
+              <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-pl-remove-photo" onclick="Planner.clearPhoto()">✕ Remove Photo</button>
+            </div>
+            <div id="pl-photo-preview-wrap" class="hidden mt-1">
+              <img id="pl-photo-preview" alt="3-Picture Stimulus Preview" style="max-width: 100%; max-height: 260px; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+            </div>
+          </div>
+
+          <div id="pl-panel-labels" class="hidden" style="margin-bottom: 0.65rem;">
+            <p class="text-muted" style="font-size: 0.8rem;">Type the composition title and 3 short picture labels from your printed worksheet below.</p>
+          </div>
+
+          <div id="pl-panel-bank" class="hidden" style="margin-bottom: 0.85rem;">
+            <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.35rem;">Choose Built-In P5 Prompt or Imported Local Paper:</label>
+            <select id="pl-bank-select" onchange="Planner.selectBankPrompt(this.value)"></select>
+            <div id="pl-bank-preview" class="mt-1 hidden" style="background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.65rem; font-size: 0.8rem;"></div>
+          </div>
+
+          <div style="margin-bottom: 0.75rem;">
+            <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.25rem;">Composition Topic / Title *</label>
+            <input type="text" id="pl-title" oninput="Planner.onInputChanged()" placeholder="e.g. Losing Something Precious / An Act of Honesty">
+          </div>
+
+          <div class="pic-grid" id="pl-pics-grid">
+            <div class="pic-card" id="pl-pic-card-0">
+              <label style="display:flex;align-items:center;gap:0.45rem;font-weight:700;font-size:0.84rem;cursor:pointer;">
+                <input type="checkbox" id="pl-pic-chk-0" onchange="Planner.onPicToggle(0)" style="width:17px;height:17px;accent-color:var(--primary);">
+                <span>Picture 1</span>
+              </label>
+              <input type="text" id="pl-pic-lbl-0" oninput="Planner.onInputChanged()" placeholder="Short label (e.g. Broken watch)" style="font-size:0.8rem;padding:0.4rem;">
+              <select class="pic-role-select" id="pl-pic-role-0" onchange="Planner.onInputChanged()" disabled>
+                <option value="">Select causal role...</option>
+                <option value="triggers_problem">Triggers the Problem</option>
+                <option value="escalates_conflict">Escalates Conflict</option>
+                <option value="drives_climax">Drives Climax Choice</option>
+              </select>
+            </div>
+            <div class="pic-card" id="pl-pic-card-1">
+              <label style="display:flex;align-items:center;gap:0.45rem;font-weight:700;font-size:0.84rem;cursor:pointer;">
+                <input type="checkbox" id="pl-pic-chk-1" onchange="Planner.onPicToggle(1)" style="width:17px;height:17px;accent-color:var(--primary);">
+                <span>Picture 2</span>
+              </label>
+              <input type="text" id="pl-pic-lbl-1" oninput="Planner.onInputChanged()" placeholder="Short label (e.g. Crowd watching)" style="font-size:0.8rem;padding:0.4rem;">
+              <select class="pic-role-select" id="pl-pic-role-1" onchange="Planner.onInputChanged()" disabled>
+                <option value="">Select causal role...</option>
+                <option value="triggers_problem">Triggers the Problem</option>
+                <option value="escalates_conflict">Escalates Conflict</option>
+                <option value="drives_climax">Drives Climax Choice</option>
+              </select>
+            </div>
+            <div class="pic-card" id="pl-pic-card-2">
+              <label style="display:flex;align-items:center;gap:0.45rem;font-weight:700;font-size:0.84rem;cursor:pointer;">
+                <input type="checkbox" id="pl-pic-chk-2" onchange="Planner.onPicToggle(2)" style="width:17px;height:17px;accent-color:var(--primary);">
+                <span>Picture 3</span>
+              </label>
+              <input type="text" id="pl-pic-lbl-2" oninput="Planner.onInputChanged()" placeholder="Short label (e.g. Apology note)" style="font-size:0.8rem;padding:0.4rem;">
+              <select class="pic-role-select" id="pl-pic-role-2" onchange="Planner.onInputChanged()" disabled>
+                <option value="">Select causal role...</option>
+                <option value="triggers_problem">Triggers the Problem</option>
+                <option value="escalates_conflict">Escalates Conflict</option>
+                <option value="drives_climax">Drives Climax Choice</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Theme Lock & Dilemma Fork -->
+        <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.1rem;">
+          <div style="font-size: 0.9rem; font-weight: 800; color: var(--primary-light); margin-bottom: 0.5rem;">2. Theme Lock &amp; Dilemma Fork (Kill "Instant Saint" Plots)</div>
+          <div>
+            <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.25rem;">Theme-Proof Action (What exact action proves the topic? ≥ 2 words)</label>
+            <input type="text" id="pl-theme-verb" oninput="Planner.onInputChanged()" placeholder="e.g. Return the locket despite missing the bus">
+            <div class="chip-container mt-1" id="pl-theme-starter-chips"></div>
+          </div>
+
+          <div class="dilemma-grid">
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Easy / Selfish Option (≥ 2 words)</label>
+              <input type="text" id="pl-dilemma-easy" oninput="Planner.onInputChanged()" placeholder="e.g. Walk away quietly">
+            </div>
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: #6ee7b7; display: block; margin-bottom: 0.25rem;">Brave / Right Choice (≥ 2 words)</label>
+              <input type="text" id="pl-dilemma-right" oninput="Planner.onInputChanged()" placeholder="e.g. Hand it in">
+            </div>
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: #fcd34d; display: block; margin-bottom: 0.25rem;">Real Cost / Risk (≥ 3 words)</label>
+              <input type="text" id="pl-dilemma-cost" oninput="Planner.onInputChanged()" placeholder="e.g. Miss bus and get scolded">
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: 4 Pencil-Short Micro-Bullets + Plot Doctor -->
+        <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.1rem;">
+          <div class="flex-between flex-wrap" style="gap: 0.5rem; margin-bottom: 0.5rem;">
+            <div style="font-size: 0.9rem; font-weight: 800; color: var(--primary-light);">3. 4 Pencil-Short Plot Bullets (Save Energy for Foolscap)</div>
+            <span class="text-muted" style="font-size: 0.78rem;">Keep each beat ≤ 22 words</span>
+          </div>
+
+          <div style="display: grid; gap: 0.65rem;">
+            <div>
+              <div class="flex-between"><label style="font-size: 0.78rem; font-weight: 700;">Para 1 — Hook &amp; Baseline (≥ 3 words)</label><span class="badge badge-tag" id="pl-wc-hook">0 words</span></div>
+              <input type="text" id="pl-beat-hook" oninput="Planner.onInputChanged()" placeholder="Who + where + goal right before trouble (no weather clichés)">
+            </div>
+            <div>
+              <div class="flex-between"><label style="font-size: 0.78rem; font-weight: 700;">Para 2–3 — Build-up &amp; Escalation (≥ 3 words)</label><span class="badge badge-tag" id="pl-wc-buildup">0 words</span></div>
+              <input type="text" id="pl-beat-buildup" oninput="Planner.onInputChanged()" placeholder="How your picture sparks trouble and raises stakes">
+            </div>
+            <div>
+              <div class="flex-between"><label style="font-size: 0.78rem; font-weight: 700; color: #fbbf24;">Para 4 — Slow-Mo Climax &amp; Costly Choice (≥ 4 words)</label><span class="badge badge-level-4" id="pl-wc-climax">0 words</span></div>
+              <input type="text" id="pl-beat-climax" oninput="Planner.onInputChanged()" placeholder="Hesitation + physical tension + decisive costly action">
+            </div>
+            <div>
+              <div class="flex-between"><label style="font-size: 0.78rem; font-weight: 700;">Para 5 — Resolution &amp; Earned Change (≥ 3 words)</label><span class="badge badge-tag" id="pl-wc-resolution">0 words</span></div>
+              <input type="text" id="pl-beat-resolution" oninput="Planner.onInputChanged()" placeholder="Logical fallout + personal shift (no generic proverbs)">
+            </div>
+          </div>
+
+          <div id="pl-plot-doctor" class="alert-box alert-warning hidden" style="margin-top: 0.75rem; margin-bottom: 0;">
+            <div class="alert-title">🩺 Plot Doctor Warnings</div>
+            <ul id="pl-plot-doctor-list" style="margin-left: 1.15rem; font-size: 0.82rem;"></ul>
+          </div>
+        </div>
+
+        <!-- Step 4: 3-Phrase SRS Ammo Loadout -->
+        <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.1rem;">
+          <div class="flex-between flex-wrap" style="gap: 0.5rem;">
+            <div style="font-size: 0.9rem; font-weight: 800; color: var(--accent);">4. Optional 3-Phrase SRS Ammo Loadout (Box 1–2 Priority)</div>
+            <span class="badge badge-tag" id="pl-ammo-count">0 / 3 pinned</span>
+          </div>
+          <p class="text-muted" style="font-size: 0.78rem; margin-top: 0.2rem;">Tap up to 3 phrases from your own Phrase Bank to deploy on foolscap paper:</p>
+          <div class="chip-container" id="pl-ammo-suggestions"></div>
+          <div id="pl-ammo-pinned" style="margin-top: 0.6rem; display: grid; gap: 0.45rem;"></div>
+        </div>
+
+        <!-- Strict 4-Part Gate Footer -->
+        <div class="text-center mt-2">
+          <div class="gate-pills" id="pl-gate-pills"></div>
+          <div class="text-muted" id="pl-gate-hint" style="font-size: 0.82rem; margin-bottom: 0.65rem;"></div>
+          <button type="button" class="btn btn-success btn-lg" id="btn-lock-plan" onclick="Planner.lockAndSavePlan()" disabled>✔ Lock Plan &amp; Open Blueprint</button>
+        </div>
+      </div>
+
+      <!-- Sub-view B: 1-Screen Writing Blueprint -->
+      <div id="planner-blueprint-wrap" class="card hidden">
+        <div class="card-header">
+          <div>
+            <span class="badge badge-level-1" id="bp-meta-badge">Saved Blueprint</span>
+            <h2 id="bp-title" style="font-size: 1.45rem; font-weight: 800; margin-top: 0.35rem;">--</h2>
+          </div>
+          <div class="flex-row flex-wrap">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.editCurrentPlan()">✏️ Edit Plan</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.startNewPlan()">➕ New Plan</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.showHistory()">📜 Past Plans</button>
+          </div>
+        </div>
+
+        <div class="blueprint-card">
+          <div id="bp-photo-wrap" class="hidden" style="margin-bottom: 0.85rem;">
+            <img id="bp-photo-img" class="blueprint-thumb" alt="3-Picture Stimulus" title="Tap to zoom" onclick="this.classList.toggle('expanded')">
+            <div class="text-muted" style="font-size: 0.72rem; margin-top: 0.2rem;">Tap image to zoom in/out while writing on paper.</div>
+          </div>
+
+          <div id="bp-pics-roles" style="margin-bottom: 0.75rem; font-size: 0.86rem;"></div>
+          <div id="bp-dilemma-strip" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: var(--radius-sm); padding: 0.65rem 0.8rem; margin-bottom: 0.85rem; font-size: 0.85rem;"></div>
+          <div id="bp-beats"></div>
+
+          <div id="bp-phrases-wrap" class="hidden" style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid var(--border);">
+            <div style="font-size: 0.8rem; font-weight: 800; color: #ddd6fe; margin-bottom: 0.45rem;">🎯 Pinned SRS Phrases (Tick off as you write):</div>
+            <div id="bp-phrases" style="display: grid; gap: 0.4rem;"></div>
+          </div>
+        </div>
+
+        <!-- Optional 45-Min Writing Pacing Bar -->
+        <div id="bp-pacing-box" style="background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.9rem; margin-top: 1rem;">
+          <div class="flex-between flex-wrap" style="gap: 0.5rem;">
+            <div>
+              <div style="font-size: 0.85rem; font-weight: 800;">⏱️ Optional 45-Min Foolscap Pacing Bar (MOE 50-Min Paper 1)</div>
+              <div class="text-muted" id="bp-pacing-stage" style="font-size: 0.78rem;">Ready — tap Start when pen hits paper (5m plan already done!).</div>
+            </div>
+            <div class="flex-row">
+              <span class="timer-badge" id="bp-pacing-clock">45:00</span>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-bp-pacing-toggle" onclick="Planner.togglePacingTimer()">▶ Start</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.resetPacingTimer()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="pacing-bar" id="bp-pacing-bar">
+            <div class="pacing-seg" data-seg="0">Intro 5m</div>
+            <div class="pacing-seg" data-seg="1">Build-up 10m</div>
+            <div class="pacing-seg" data-seg="2">Climax 20m</div>
+            <div class="pacing-seg" data-seg="3">End 5m</div>
+            <div class="pacing-seg" data-seg="4">Check 5m</div>
+          </div>
+        </div>
+
+        <div class="flex-row flex-wrap mt-2" style="gap: 0.65rem;">
+          <button type="button" class="btn btn-primary" onclick="Planner.copyForCompoTutor()">📋 Copy for Compo-Tutor</button>
+          <button type="button" class="btn btn-secondary" onclick="Planner.downloadCurrentPlanJSON()">💾 Download Plan JSON</button>
+          <button type="button" class="btn btn-secondary" onclick="UI.showView('dashboard')">← Dashboard</button>
+        </div>
+      </div>
+
+      <!-- Sub-view C: Past Pre-Write Plans History -->
+      <div id="planner-history-wrap" class="card hidden">
+        <div class="card-header">
+          <div>
+            <h2 style="font-size: 1.35rem; font-weight: 800;">📜 Saved Pre-Write Plans</h2>
+            <p class="text-muted" style="font-size: 0.85rem;">Stored locally in <code>CompoHelperPlannerDB</code> (decoupled from SRS streak).</p>
+          </div>
+          <div class="flex-row flex-wrap">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.stripAllPhotosUI()">🧹 Strip Stored Photos (Keep Text Plans)</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="Planner.backToWizard()">← Back to Planner</button>
+          </div>
+        </div>
+        <div id="pl-history-list"></div>
+      </div>
+    </section>
+
     <!-- VIEW 5: PHRASE BANK EXPLORER -->
     <section id="view-phrase_bank" class="view hidden">
       <div class="card">
@@ -1052,6 +1442,21 @@
           <label class="btn btn-success" style="cursor: pointer;">
             📥 Import Compo-Tutor Drill Pack (.json)
             <input type="file" id="drill-pack-file-input" accept=".json,application/json" style="display: none;" onchange="DB.importDrillPackJSON(event)">
+          </label>
+        </div>
+
+        <!-- Private 3-Pic Past Paper Pack Importer -->
+        <div style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.5rem;">
+          <div class="flex-between flex-wrap" style="gap: 0.5rem;">
+            <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary-light);">📦 Private 3-Pic Past Paper Pack (Local PC Extractor)</h3>
+            <span class="badge badge-primary" id="data-paper-pack-count">0 local papers</span>
+          </div>
+          <p class="text-muted" style="font-size: 0.85rem; margin: 0.35rem 0 0.85rem;">
+            Import a <code>compo-paper-pack*.json</code> generated locally by <code>tools/extract_3pic.py</code>. Stored strictly on this device (IndexedDB) for the <strong>📝 Plan</strong> view—never uploaded to GitHub.
+          </p>
+          <label class="btn btn-primary" style="cursor: pointer;">
+            📥 Import Local Paper Pack (.json)
+            <input type="file" id="paper-pack-file-input" accept=".json,application/json" style="display: none;" onchange="PlannerDB.importPaperPackJSON(event)">
           </label>
         </div>
 
@@ -1154,7 +1559,7 @@
           <div style="margin-bottom: 1.25rem; padding: 1rem; background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-sm);">
             <div class="flex-between flex-wrap" style="gap: 0.5rem; margin-bottom: 0.35rem;">
               <label style="font-size: 0.85rem; font-weight: 700;">App Version &amp; Offline Cache:</label>
-              <span class="badge badge-primary" id="setting-version-badge">v2.5.1</span>
+              <span class="badge badge-primary" id="setting-version-badge">v2.6.0</span>
             </div>
             <p class="text-muted" id="setting-cache-status" style="font-size: 0.75rem; margin-bottom: 0.35rem;">Active SW Cache: checking...</p>
             <p class="text-muted" style="font-size: 0.75rem; margin-bottom: 0.6rem;">Clears only cached app files and fetches the latest version. Your streaks, XP, cards, and logs stay untouched.</p>
@@ -1186,7 +1591,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.5.1';
+    const APP_VERSION = 'v2.6.0';
 
     function getLocalDateStr(date = new Date()) {
       const y = date.getFullYear();
@@ -1213,7 +1618,8 @@
       last_streak_date: null,
       enforce_typing_gate: true,
       last_stage2_mode: null,
-      pending_student_plan: null
+      pending_student_plan: null,
+      last_planner_xp_date: null
     };
 
     const SEED_STRATEGIES = [
@@ -2449,6 +2855,78 @@
         default_slot4: "Resolution: Enduring initial teasing from friends; discovering the newcomer's unique strengths; learning that inclusion requires active courage.",
         pivotal_scene_prompt: "Develop the Turning Point (3-4 sentences): Show the group's mocking whispers, your internal dilemma between fitting in and doing what is right, and your decisive physical step.",
         suggested_phrase_ids: ["phr-017", "phr-018", "phr-022"]
+      },
+      {
+        id: "prm-007",
+        title: "Losing Something Precious",
+        theme: "Honesty & Care",
+        prompt_type: "Picture-Based",
+        pictures: [
+          { id: "pic1", label: "Picture 1: Silver Locket", detail: "A tarnished silver locket with a cracked clasp lying beneath a bus stop bench." },
+          { id: "pic2", label: "Picture 2: Crowded Bus Stop", detail: "Commuters rushing onto an arriving evening bus while a younger girl searches frantically nearby." },
+          { id: "pic3", label: "Picture 3: Lost & Found Box", detail: "A school Lost & Found counter or police post window with a grateful owner waiting." }
+        ],
+        situation_context: "You find a valuable silver locket right before your bus arrives, while a younger student nearby is visibly frantic looking for something she dropped.",
+        default_slot1: "Rushing to the bus stop after CCA with pocket money in hand, eager to get home before dinner.",
+        default_slot2: "Spotting a silver locket glinting under the bench just as a younger girl retraces her steps in tears.",
+        default_slot3: "The Turning Point: The bus pulls up—boarding means keeping a pretty trinket and getting home on time; returning it means missing the bus and getting scolded by Mum.",
+        default_slot4: "Resolution: Letting the bus leave without you, handing the locket back, and facing Mum's reprimand with quiet pride.",
+        pivotal_scene_prompt: "Develop the Turning Point (3-4 sentences): Show the bus doors hissing open, your fingers tightening around the locket, and the moment you step away from the queue.",
+        suggested_phrase_ids: ["phr-001", "phr-005", "phr-012"]
+      },
+      {
+        id: "prm-008",
+        title: "Kicking a Bad Habit",
+        theme: "Self-Discipline",
+        prompt_type: "Picture-Based",
+        pictures: [
+          { id: "pic1", label: "Picture 1: Midnight Tablet Screen", detail: "A glowing gaming screen beside a digital clock reading 12:45 AM in a dark bedroom." },
+          { id: "pic2", label: "Picture 2: Red-Circled Test Paper", detail: "A Mathematics paper covered in red crosses and a disappointed note at the top corner." },
+          { id: "pic3", label: "Picture 3: Weekly Study Timetable", detail: "A hand-drawn schedule pinned above a tidy desk with a tablet locked inside a drawer." }
+        ],
+        situation_context: "Late-night gaming has wrecked your focus and test scores, and your parent gives you one final chance to prove you can manage yourself before confiscating your device.",
+        default_slot1: "Quiet midnight bedroom illuminated by the blue glow of a tablet screen while everyone else is asleep.",
+        default_slot2: "Yawning through a crucial weighted assessment and staring in shock at the dismal marks returned two days later.",
+        default_slot3: "The Turning Point: Night arrives again and your friends ping an urgent tournament invite—clicking 'Join' is effortless, while locking the tablet away feels lonely and dull.",
+        default_slot4: "Resolution: Handing the charging cable to Dad voluntarily; grinding through two weeks of focused revision to earn back both marks and trust.",
+        pivotal_scene_prompt: "Develop the Turning Point (3-4 sentences): Show the tempting notification lighting up the screen, the itch in your thumb, and the deliberate action of shutting it down.",
+        suggested_phrase_ids: ["phr-002", "phr-013", "phr-016"]
+      },
+      {
+        id: "prm-009",
+        title: "An Act of Courage",
+        theme: "Moral Courage",
+        prompt_type: "Picture-Based",
+        pictures: [
+          { id: "pic1", label: "Picture 1: Dropped Groceries on Wet Steps", detail: "Oranges and milk cartons rolling down rain-slicked HDB void deck steps beside an elderly auntie." },
+          { id: "pic2", label: "Picture 2: Bystanders Looking Away", detail: "Several older students snickering or staring at their phones under the sheltered walkway." },
+          { id: "pic3", label: "Picture 3: Bandaged Hand / Helping Arm", detail: "A student kneeling in the drizzle to gather items despite muddying a white school uniform." }
+        ],
+        situation_context: "During a heavy downpour, an elderly resident slips on the wet steps and spills her groceries while older youths laugh from the sheltered corridor.",
+        default_slot1: "Torrential afternoon rain drumming on the void deck roof; hurrying home in clean white uniform before tuition.",
+        default_slot2: "A sharp cry as an elderly neighbour loses her footing on the slick steps and groceries scatter into puddles.",
+        default_slot3: "The Turning Point: Stepping out means soaking your uniform, risking ridicule from the older boys, and being late for tuition; walking past keeps you dry and invisible.",
+        default_slot4: "Resolution: Squelching through the puddles to help her up; discovering the ridicule fades the moment you refuse to flinch.",
+        pivotal_scene_prompt: "Develop the Turning Point (3-4 sentences): Show the mocking stares from the corridor, your hesitation at the edge of the shelter, and stepping into the rain.",
+        suggested_phrase_ids: ["phr-003", "phr-007", "phr-018"]
+      },
+      {
+        id: "prm-010",
+        title: "An Unforgettable Mistake",
+        theme: "Accountability",
+        prompt_type: "Picture-Based",
+        pictures: [
+          { id: "pic1", label: "Picture 1: Shattered Clay Trophy", detail: "A prized hand-painted CCA trophy lying in pieces beside a stray basketball on the shelf." },
+          { id: "pic2", label: "Picture 2: Empty Art Room", detail: "Sunlight slanting across an empty art room minutes before dismissal bell rings." },
+          { id: "pic3", label: "Picture 3: Glue Bottle vs Teacher's Door", detail: "A tube of superglue in one hand while staring at the staffroom door down the corridor." }
+        ],
+        situation_context: "Fooling around with a ball in the art room breaks your senior's competition sculpture; you try a hasty glue fix before realizing hiding it will ruin the team's submission.",
+        default_slot1: "Carefree bouncing of a basketball inside the off-limits art room after CCA dismissal.",
+        default_slot2: "One wild rebound clips the display shelf; the fragile clay sculpture crashes into jagged fragments.",
+        default_slot3: "The Turning Point: Grabbing superglue to disguise the crack until Monday versus knocking on Mrs Lim's staffroom door right now and risking suspension from the team.",
+        default_slot4: "Resolution: Confessing before dismissal, helping rebuild the base over the weekend, and learning that cover-ups always cost more than the original blunder.",
+        pivotal_scene_prompt: "Develop the Turning Point (3-4 sentences): Show the clumsy glue smear failing, footsteps echoing outside, and your trembling hand raising to knock on the staffroom door.",
+        suggested_phrase_ids: ["phr-004", "phr-006", "phr-008"]
       }
     ];
 
@@ -2539,7 +3017,8 @@
           !existingConfig ||
           typeof existingConfig.enforce_typing_gate === 'undefined' ||
           typeof existingConfig.last_stage2_mode === 'undefined' ||
-          typeof existingConfig.pending_student_plan === 'undefined';
+          typeof existingConfig.pending_student_plan === 'undefined' ||
+          typeof existingConfig.last_planner_xp_date === 'undefined';
 
         if (missingStrategies.length === 0 && missingPhrases.length === 0 && promptsToUpsert.length === 0 && !needsConfigPatch) {
           return;
@@ -2629,16 +3108,22 @@
         const prompts = await this.getAll('prompts');
         const config = (await this.get('config', 'settings')) || DEFAULT_CONFIG;
         const session_logs = await this.getAll('session_logs');
+        const prewrite_plans = (typeof PlannerDB !== 'undefined' && PlannerDB.instance)
+          ? await PlannerDB.getAll('prewrite_plans') : [];
+        const paper_packs = (typeof PlannerDB !== 'undefined' && PlannerDB.instance)
+          ? await PlannerDB.getAll('paper_packs') : [];
 
         const backupData = {
-          schema_version: '2.1.0',
+          schema_version: '2.6.0',
           app_identifier: 'compo-helper-english',
           exported_at: new Date().toISOString(),
           config,
           strategies,
           phrases,
           prompts,
-          session_logs
+          session_logs,
+          prewrite_plans,
+          paper_packs
         };
 
         const jsonStr = JSON.stringify(backupData, null, 2);
@@ -2692,6 +3177,17 @@
             tx.oncomplete = r;
             tx.onerror = rej;
           });
+
+          if (typeof PlannerDB !== 'undefined' && PlannerDB.instance) {
+            if (Array.isArray(data.prewrite_plans)) {
+              await PlannerDB.clear('prewrite_plans');
+              for (const pl of data.prewrite_plans) await PlannerDB.put('prewrite_plans', pl);
+            }
+            if (Array.isArray(data.paper_packs)) {
+              await PlannerDB.clear('paper_packs');
+              for (const pp of data.paper_packs) await PlannerDB.put('paper_packs', pp);
+            }
+          }
 
           alert('Backup successfully restored!');
           location.reload();
@@ -2762,6 +3258,163 @@
         } finally {
           event.target.value = '';
         }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 2B. ISOLATED PRE-WRITE PLANNER DB (`CompoHelperPlannerDB` v1)
+     * Kept separate from `CompoHelperEnglishDB` v2 so v2.5.1 rollback stays 100% lossless.
+     * =========================================================================
+     */
+    const PlannerDB = {
+      dbName: 'CompoHelperPlannerDB',
+      version: 1,
+      instance: null,
+
+      async init() {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open(this.dbName, this.version);
+
+          request.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('prewrite_plans')) {
+              const store = db.createObjectStore('prewrite_plans', { keyPath: 'id' });
+              store.createIndex('by_created_at', 'created_at', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('paper_packs')) {
+              const store = db.createObjectStore('paper_packs', { keyPath: 'id' });
+              store.createIndex('by_source', 'school', { unique: false });
+            }
+          };
+
+          request.onsuccess = (e) => {
+            this.instance = e.target.result;
+            resolve(this.instance);
+          };
+
+          request.onerror = (e) => {
+            console.error('PlannerDB init error:', e.target.error);
+            reject(e.target.error);
+          };
+        });
+      },
+
+      async getAll(storeName) {
+        return new Promise((resolve, reject) => {
+          const tx = this.instance.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async get(storeName, key) {
+        return new Promise((resolve, reject) => {
+          const tx = this.instance.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async put(storeName, item) {
+        return new Promise((resolve, reject) => {
+          const tx = this.instance.transaction(storeName, 'readwrite');
+          const req = tx.objectStore(storeName).put(item);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async delete(storeName, key) {
+        return new Promise((resolve, reject) => {
+          const tx = this.instance.transaction(storeName, 'readwrite');
+          const req = tx.objectStore(storeName).delete(key);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async clear(storeName) {
+        return new Promise((resolve, reject) => {
+          const tx = this.instance.transaction(storeName, 'readwrite');
+          const req = tx.objectStore(storeName).clear();
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      applyPaperPackData(data) {
+        if (!data || data.packFormat !== 'compo-paper-pack') {
+          throw new Error('Not a Compo Paper Pack (expected packFormat: "compo-paper-pack").');
+        }
+        if (!Array.isArray(data.papers) || data.papers.length === 0) {
+          throw new Error('Paper Pack contains no papers array entries.');
+        }
+        const today = getLocalDateStr();
+        const normalized = [];
+        for (const p of data.papers) {
+          if (!p || !p.id || !p.title) continue;
+          const pics = Array.isArray(p.pictures) && p.pictures.length > 0
+            ? p.pictures.slice(0, 3).map((pic, i) => ({
+                id: pic.id || `pic${i + 1}`,
+                label: pic.label || `Picture ${i + 1}`
+              }))
+            : [
+                { id: 'pic1', label: 'Picture 1' },
+                { id: 'pic2', label: 'Picture 2' },
+                { id: 'pic3', label: 'Picture 3' }
+              ];
+          normalized.push({
+            id: String(p.id),
+            school: String(p.school || 'Past Paper'),
+            year: p.year || '',
+            exam: String(p.exam || 'P5 Paper 1'),
+            title: String(p.title),
+            theme_hint: String(p.theme_hint || ''),
+            image_data_url: typeof p.image_data_url === 'string' ? p.image_data_url : null,
+            pictures: pics,
+            imported_at: today
+          });
+        }
+        if (normalized.length === 0) {
+          throw new Error('No valid paper records found (each paper needs id and title).');
+        }
+        return normalized;
+      },
+
+      async importPaperPackJSON(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          const papers = this.applyPaperPackData(data);
+          for (const p of papers) {
+            await this.put('paper_packs', p);
+          }
+          alert(`Imported ${papers.length} private 3-pic past paper(s) into local storage!`);
+          if (typeof Planner !== 'undefined' && Planner.refreshDataManagerStats) {
+            await Planner.refreshDataManagerStats();
+          }
+        } catch (err) {
+          alert('Paper Pack import rejected (existing data untouched): ' + err.message);
+        } finally {
+          event.target.value = '';
+        }
+      },
+
+      async stripAllPlanPhotos() {
+        const plans = await this.getAll('prewrite_plans');
+        let stripped = 0;
+        for (const pl of plans) {
+          if (pl.image_data_url) {
+            await this.put('prewrite_plans', { ...pl, image_data_url: null });
+            stripped++;
+          }
+        }
+        return stripped;
       }
     };
 
@@ -3265,6 +3918,830 @@
 
     /**
      * =========================================================================
+     * 5B. LIVE 5-MIN PRE-WRITE COMPANION ENGINE (v2.6.0)
+     * =========================================================================
+     */
+    const Planner = {
+      STARTER_VERBS: [
+        'Confess despite punishment',
+        'Speak up against friends',
+        'Sacrifice own comfort',
+        'Return item when unseen',
+        'Own up to reckless mistake',
+        'Stand by excluded classmate'
+      ],
+      ROLE_LABELS: {
+        triggers_problem: 'Triggers the Problem',
+        escalates_conflict: 'Escalates Conflict',
+        drives_climax: 'Drives Climax Choice'
+      },
+      PACING_SEGMENTS: [
+        { label: 'Intro (5m)', duration: 300 },
+        { label: 'Build-up (10m)', duration: 600 },
+        { label: 'Climax (20m!)', duration: 1200 },
+        { label: 'Resolution (5m)', duration: 300 },
+        { label: 'Check & Edit (5m)', duration: 300 }
+      ],
+      state: {
+        editingId: null,
+        inputTab: 'camera',
+        sourceType: 'camera',
+        sourceRefId: null,
+        imageDataUrl: null,
+        pinnedPhrases: [],
+        allPhrasesCache: [],
+        promptsCache: [],
+        paperPacksCache: [],
+        wizardRemainingSec: 300,
+        wizardElapsedSec: 0,
+        wizardTimerId: null,
+        currentPlan: null,
+        pacingRemainingSec: 2700,
+        pacingRunning: false,
+        pacingTimerId: null
+      },
+
+      escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      },
+
+      countWords(str) {
+        return String(str || '').trim().split(/\s+/).filter(Boolean).length;
+      },
+
+      evaluatePlotDoctor(beats) {
+        const warnings = [];
+        const hook = String(beats?.hook || '').trim();
+        const res = String(beats?.resolution || '').trim();
+        if (/\b(bright and sunny|sunny morning|sunny day|birds were chirping|chirping birds|alarm (clock )?rang|woke up early)\b/i.test(hook)) {
+          warnings.push('Opening cliché detected (weather / alarm clock). Start in-scene with action or tension instead.');
+        }
+        if (/\b(honesty is the best policy|learnt my lesson|learned my lesson|all a dream|never do (it|that) again|crime does not pay)\b/i.test(res)) {
+          warnings.push('Ending cliché detected (proverb / "learnt my lesson"). Show an earned behavioural change or consequence.');
+        }
+        const labels = {
+          hook: 'Para 1 Hook',
+          buildup: 'Para 2–3 Build-up',
+          climax: 'Para 4 Climax',
+          resolution: 'Para 5 Resolution'
+        };
+        for (const [k, label] of Object.entries(labels)) {
+          const wc = this.countWords(beats?.[k]);
+          if (wc > 22) {
+            warnings.push(`${label} has ${wc} words (>22) — keep bullets pencil-short so you save energy for foolscap.`);
+          }
+        }
+        return warnings;
+      },
+
+      evaluateGate(draft) {
+        const titleOk = String(draft?.title || '').trim().length >= 2;
+        const pics = Array.isArray(draft?.pictures) ? draft.pictures : [];
+        const selectedWithRole = pics.filter(p => p.selected && p.role);
+        const selectedWithoutRole = pics.filter(p => p.selected && !p.role);
+        const picsOk = titleOk && selectedWithRole.length >= 1 && selectedWithoutRole.length === 0;
+        const themeOk = this.countWords(draft?.theme_proof_verb) >= 2;
+        const dilemmaOk =
+          this.countWords(draft?.dilemma_easy) >= 2 &&
+          this.countWords(draft?.dilemma_right) >= 2 &&
+          this.countWords(draft?.dilemma_cost) >= 3;
+        const b = draft?.beats || {};
+        const beatsOk =
+          this.countWords(b.hook) >= 3 &&
+          this.countWords(b.buildup) >= 3 &&
+          this.countWords(b.climax) >= 4 &&
+          this.countWords(b.resolution) >= 3;
+
+        const missing = [];
+        if (!titleOk) missing.push('Add composition title');
+        if (selectedWithRole.length === 0) missing.push('Pick 1–2 pictures & assign a causal role');
+        if (selectedWithoutRole.length > 0) missing.push('Assign a causal role to every checked picture');
+        if (!themeOk) missing.push('Enter Theme-Proof Action (≥2 words)');
+        if (!dilemmaOk) missing.push('Complete Dilemma Fork (Easy ≥2w, Right ≥2w, Cost ≥3w)');
+        if (!beatsOk) missing.push('Fill all 4 micro-bullets (Hook ≥3w, Build-up ≥3w, Climax ≥4w, Resolution ≥3w)');
+
+        return {
+          valid: picsOk && themeOk && dilemmaOk && beatsOk,
+          checks: { pics: picsOk, theme: themeOk, dilemma: dilemmaOk, beats: beatsOk },
+          missing
+        };
+      },
+
+      rankPhrases(phrases, titleText, themeText) {
+        const contextWords = `${titleText || ''} ${themeText || ''}`
+          .toLowerCase()
+          .split(/[^a-z0-9]+/)
+          .filter(w => w.length > 3);
+        const scored = (phrases || []).map(p => {
+          let score = (p.srs_box || 1) <= 2 ? 3 : 0;
+          const tagsStr = (p.theme_tags || []).join(' ').toLowerCase();
+          const bodyStr = `${p.phrase || ''} ${p.meaning || ''}`.toLowerCase();
+          for (const w of contextWords) {
+            if (tagsStr.includes(w)) score += 4;
+            if (bodyStr.includes(w)) score += 2;
+          }
+          return { p, score, box: p.srs_box || 1 };
+        });
+        scored.sort((a, b) => (b.score - a.score) || (a.box - b.box));
+        return scored.slice(0, 8).map(x => x.p);
+      },
+
+      async compressImageFile(file) {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('Could not read selected image file.'));
+          reader.readAsDataURL(file);
+        });
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = () => reject(new Error('Unsupported or corrupted image file.'));
+          el.src = dataUrl;
+        });
+
+        const encode = (maxW, q) => {
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          let out = canvas.toDataURL('image/webp', q);
+          if (!out.startsWith('data:image/webp')) {
+            out = canvas.toDataURL('image/jpeg', q);
+          }
+          return out;
+        };
+
+        let out = encode(1000, 0.72);
+        const approxBytes = (url) => Math.round((url.length - url.indexOf(',') - 1) * 0.75);
+        if (approxBytes(out) > 180 * 1024) out = encode(900, 0.52);
+        if (approxBytes(out) > 180 * 1024) out = encode(760, 0.42);
+        return { dataUrl: out, kb: Math.round(approxBytes(out) / 1024) };
+      },
+
+      async open() {
+        const [phrases, prompts, paperPacks] = await Promise.all([
+          DB.getAll('phrases'),
+          DB.getAll('prompts'),
+          PlannerDB.getAll('paper_packs')
+        ]);
+        this.state.allPhrasesCache = phrases;
+        this.state.promptsCache = prompts;
+        this.state.paperPacksCache = paperPacks;
+
+        this.renderStarterChips();
+        this.populateBankSelect();
+        this.showSubView('wizard');
+        if (!this.state.editingId && !this.state.currentPlan) {
+          this.resetWizardForm();
+        } else {
+          this.renderAmmoSuggestions();
+          this.updateLiveGateAndDoctor();
+        }
+        this.startWizardTimer();
+      },
+
+      showSubView(which) {
+        document.getElementById('planner-wizard-wrap').classList.toggle('hidden', which !== 'wizard');
+        document.getElementById('planner-blueprint-wrap').classList.toggle('hidden', which !== 'blueprint');
+        document.getElementById('planner-history-wrap').classList.toggle('hidden', which !== 'history');
+      },
+
+      startWizardTimer() {
+        clearInterval(this.state.wizardTimerId);
+        this.renderWizardTimer();
+        this.state.wizardTimerId = setInterval(() => {
+          this.state.wizardElapsedSec++;
+          if (this.state.wizardRemainingSec > 0) this.state.wizardRemainingSec--;
+          this.renderWizardTimer();
+        }, 1000);
+      },
+
+      stopWizardTimer() {
+        clearInterval(this.state.wizardTimerId);
+        this.state.wizardTimerId = null;
+      },
+
+      renderWizardTimer() {
+        const el = document.getElementById('pl-timer');
+        if (!el) return;
+        const sec = Math.max(0, this.state.wizardRemainingSec);
+        el.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+        el.className = sec <= 30 ? 'timer-badge timer-danger' : sec <= 60 ? 'timer-badge timer-warning' : 'timer-badge';
+      },
+
+      switchInputTab(tab) {
+        this.state.inputTab = tab;
+        if (tab === 'labels') this.state.sourceType = 'labels';
+        else if (tab === 'camera') this.state.sourceType = 'camera';
+        ['camera', 'labels', 'bank'].forEach(t => {
+          document.getElementById(`pl-tab-${t}`).classList.toggle('active', t === tab);
+          document.getElementById(`pl-panel-${t}`).classList.toggle('hidden', t !== tab);
+        });
+      },
+
+      renderStarterChips() {
+        const box = document.getElementById('pl-theme-starter-chips');
+        if (!box) return;
+        box.innerHTML = '';
+        this.STARTER_VERBS.forEach(v => {
+          const c = document.createElement('div');
+          c.className = 'chip';
+          c.textContent = `+ ${v}`;
+          c.onclick = () => {
+            document.getElementById('pl-theme-verb').value = v;
+            this.onInputChanged();
+          };
+          box.appendChild(c);
+        });
+      },
+
+      populateBankSelect() {
+        const sel = document.getElementById('pl-bank-select');
+        if (!sel) return;
+        let html = '<option value="">-- Select a 3-pic prompt or imported paper --</option>';
+        if (this.state.paperPacksCache.length > 0) {
+          html += `<optgroup label="Imported Local Past Papers (${this.state.paperPacksCache.length})">`;
+          this.state.paperPacksCache.forEach(pp => {
+            html += `<option value="pack:${this.escapeHtml(pp.id)}">${this.escapeHtml(pp.school)} ${this.escapeHtml(pp.year)} — ${this.escapeHtml(pp.title)}</option>`;
+          });
+          html += '</optgroup>';
+        }
+        html += `<optgroup label="Built-in P5 Safe Prompts (${this.state.promptsCache.length})">`;
+        this.state.promptsCache.forEach(pr => {
+          html += `<option value="seed:${this.escapeHtml(pr.id)}">${this.escapeHtml(pr.title)} (${this.escapeHtml(pr.theme)})</option>`;
+        });
+        html += '</optgroup>';
+        sel.innerHTML = html;
+      },
+
+      selectBankPrompt(val) {
+        const preview = document.getElementById('pl-bank-preview');
+        if (!val) {
+          preview.classList.add('hidden');
+          preview.innerHTML = '';
+          return;
+        }
+        const [kind, id] = val.split(':');
+        if (kind === 'pack') {
+          const pp = this.state.paperPacksCache.find(x => x.id === id);
+          if (!pp) return;
+          this.state.sourceType = 'paper_pack';
+          this.state.sourceRefId = pp.id;
+          this.state.imageDataUrl = pp.image_data_url || null;
+          document.getElementById('pl-title').value = pp.title;
+          (pp.pictures || []).slice(0, 3).forEach((pic, i) => {
+            document.getElementById(`pl-pic-lbl-${i}`).value = pic.label || `Picture ${i + 1}`;
+          });
+          preview.classList.remove('hidden');
+          preview.innerHTML = `<strong>${this.escapeHtml(pp.school)} (${this.escapeHtml(pp.year)})</strong> — ${this.escapeHtml(pp.exam)}${pp.image_data_url ? `<div class="mt-1"><img src="${pp.image_data_url}" style="max-width:100%;max-height:220px;border-radius:6px;"></div>` : ''}`;
+        } else {
+          const pr = this.state.promptsCache.find(x => x.id === id);
+          if (!pr) return;
+          this.state.sourceType = 'seed';
+          this.state.sourceRefId = pr.id;
+          this.state.imageDataUrl = null;
+          document.getElementById('pl-title').value = pr.title;
+          const pics = pr.pictures || [];
+          for (let i = 0; i < 3; i++) {
+            document.getElementById(`pl-pic-lbl-${i}`).value = pics[i]?.label || `Picture ${i + 1}`;
+          }
+          preview.classList.remove('hidden');
+          preview.innerHTML = `<div><strong>Theme:</strong> ${this.escapeHtml(pr.theme)}</div><ul style="margin:0.35rem 0 0 1.1rem;">${pics.map(p => `<li><strong>${this.escapeHtml(p.label)}:</strong> ${this.escapeHtml(p.detail || '')}</li>`).join('')}</ul>`;
+        }
+        this.onInputChanged();
+      },
+
+      async handlePhotoUpload(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        try {
+          const { dataUrl, kb } = await this.compressImageFile(file);
+          this.state.imageDataUrl = dataUrl;
+          this.state.sourceType = 'camera';
+          this.state.sourceRefId = null;
+          document.getElementById('pl-photo-preview').src = dataUrl;
+          document.getElementById('pl-photo-preview-wrap').classList.remove('hidden');
+          document.getElementById('btn-pl-remove-photo').classList.remove('hidden');
+          document.getElementById('pl-photo-meta').textContent = `Compressed locally: ${kb} KB WebP/JPEG`;
+        } catch (err) {
+          alert('Could not process image: ' + err.message);
+        } finally {
+          event.target.value = '';
+        }
+      },
+
+      clearPhoto() {
+        this.state.imageDataUrl = null;
+        document.getElementById('pl-photo-preview').src = '';
+        document.getElementById('pl-photo-preview-wrap').classList.add('hidden');
+        document.getElementById('btn-pl-remove-photo').classList.add('hidden');
+        document.getElementById('pl-photo-meta').textContent = 'Compressed locally on device (WebP ≤150 KB). Never uploaded.';
+      },
+
+      onPicToggle(idx) {
+        const chk = document.getElementById(`pl-pic-chk-${idx}`);
+        const sel = document.getElementById(`pl-pic-role-${idx}`);
+        const card = document.getElementById(`pl-pic-card-${idx}`);
+        const checkedCount = [0, 1, 2].filter(i => document.getElementById(`pl-pic-chk-${i}`).checked).length;
+        if (chk.checked && checkedCount > 2) {
+          chk.checked = false;
+          card.classList.add('shake-warn');
+          setTimeout(() => card.classList.remove('shake-warn'), 350);
+          alert('Pick 1 or 2 focal pictures only so your story stays tight.');
+          return;
+        }
+        sel.disabled = !chk.checked;
+        if (!chk.checked) sel.value = '';
+        card.classList.toggle('selected', chk.checked);
+        this.onInputChanged();
+      },
+
+      collectDraftFromForm() {
+        const pictures = [0, 1, 2].map(i => ({
+          id: `pic${i + 1}`,
+          label: document.getElementById(`pl-pic-lbl-${i}`).value.trim() || `Picture ${i + 1}`,
+          selected: document.getElementById(`pl-pic-chk-${i}`).checked,
+          role: document.getElementById(`pl-pic-role-${i}`).value
+        }));
+        return {
+          title: document.getElementById('pl-title').value.trim(),
+          pictures,
+          theme_proof_verb: document.getElementById('pl-theme-verb').value.trim(),
+          dilemma_easy: document.getElementById('pl-dilemma-easy').value.trim(),
+          dilemma_right: document.getElementById('pl-dilemma-right').value.trim(),
+          dilemma_cost: document.getElementById('pl-dilemma-cost').value.trim(),
+          beats: {
+            hook: document.getElementById('pl-beat-hook').value.trim(),
+            buildup: document.getElementById('pl-beat-buildup').value.trim(),
+            climax: document.getElementById('pl-beat-climax').value.trim(),
+            resolution: document.getElementById('pl-beat-resolution').value.trim()
+          }
+        };
+      },
+
+      onInputChanged() {
+        this.renderAmmoSuggestions();
+        this.updateLiveGateAndDoctor();
+      },
+
+      updateLiveGateAndDoctor() {
+        const draft = this.collectDraftFromForm();
+        const gate = this.evaluateGate(draft);
+        const warnings = this.evaluatePlotDoctor(draft.beats);
+
+        ['hook', 'buildup', 'climax', 'resolution'].forEach(k => {
+          const el = document.getElementById(`pl-wc-${k}`);
+          if (el) el.textContent = `${this.countWords(draft.beats[k])} words`;
+        });
+
+        const pdBox = document.getElementById('pl-plot-doctor');
+        const pdList = document.getElementById('pl-plot-doctor-list');
+        if (warnings.length > 0) {
+          pdList.innerHTML = warnings.map(w => `<li>${this.escapeHtml(w)}</li>`).join('');
+          pdBox.classList.remove('hidden');
+        } else {
+          pdList.innerHTML = '';
+          pdBox.classList.add('hidden');
+        }
+
+        const pills = document.getElementById('pl-gate-pills');
+        pills.innerHTML = [
+          { ok: gate.checks.pics, label: '1. Title + Pic Role' },
+          { ok: gate.checks.theme, label: '2. Theme Verb' },
+          { ok: gate.checks.dilemma, label: '3. Dilemma + Cost' },
+          { ok: gate.checks.beats, label: '4. 4 Micro-Bullets' }
+        ].map(p => `<span class="gate-pill ${p.ok ? 'ok' : ''}">${p.ok ? '✓' : '○'} ${p.label}</span>`).join('');
+
+        document.getElementById('pl-gate-hint').textContent = gate.valid
+          ? 'Ready! Lock your plan to open the 1-Screen Writing Blueprint.'
+          : `Next: ${gate.missing[0]}`;
+        document.getElementById('btn-lock-plan').disabled = !gate.valid;
+      },
+
+      renderAmmoSuggestions() {
+        const titleText = document.getElementById('pl-title')?.value || '';
+        const themeText = document.getElementById('pl-theme-verb')?.value || '';
+        const top = this.rankPhrases(this.state.allPhrasesCache, titleText, themeText);
+        const sugBox = document.getElementById('pl-ammo-suggestions');
+        const pinnedIds = new Set(this.state.pinnedPhrases.map(p => p.id));
+
+        sugBox.innerHTML = '';
+        top.forEach(p => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `ammo-chip ${pinnedIds.has(p.id) ? 'pinned' : ''}`;
+          chip.textContent = `${pinnedIds.has(p.id) ? '✓' : '+'} ${p.phrase} [B${p.srs_box || 1}]`;
+          chip.title = `${p.meaning} | Avoid: ${p.anti_pattern}`;
+          chip.onclick = () => this.togglePinPhrase(p);
+          sugBox.appendChild(chip);
+        });
+
+        document.getElementById('pl-ammo-count').textContent = `${this.state.pinnedPhrases.length} / 3 pinned`;
+        const pinnedWrap = document.getElementById('pl-ammo-pinned');
+        pinnedWrap.innerHTML = this.state.pinnedPhrases.map((pp, idx) => `
+          <div class="flex-between flex-wrap" style="gap:0.5rem;background:var(--surface-card);border:1px solid var(--border);border-radius:6px;padding:0.45rem 0.65rem;font-size:0.82rem;">
+            <span><strong>${this.escapeHtml(pp.phrase)}</strong></span>
+            <div class="flex-row">
+              <select onchange="Planner.setPinnedBeat(${idx}, this.value)" style="width:auto;min-height:32px;padding:0.2rem 0.45rem;font-size:0.78rem;">
+                <option value="Build-up" ${pp.target_beat === 'Build-up' ? 'selected' : ''}>Use in Build-up</option>
+                <option value="Climax" ${pp.target_beat === 'Climax' ? 'selected' : ''}>Use in Climax</option>
+                <option value="Resolution" ${pp.target_beat === 'Resolution' ? 'selected' : ''}>Use in Resolution</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" style="min-height:30px;padding:0.2rem 0.5rem;" onclick="Planner.removePinnedPhrase(${idx})">✕</button>
+            </div>
+          </div>
+        `).join('');
+      },
+
+      togglePinPhrase(phraseObj) {
+        const idx = this.state.pinnedPhrases.findIndex(x => x.id === phraseObj.id);
+        if (idx >= 0) {
+          this.state.pinnedPhrases.splice(idx, 1);
+        } else {
+          if (this.state.pinnedPhrases.length >= 3) {
+            alert('Max 3 pinned phrases so you actually deploy them cleanly.');
+            return;
+          }
+          const defaultSlot = (phraseObj.suitable_slots && phraseObj.suitable_slots[0]) || 'Climax';
+          this.state.pinnedPhrases.push({
+            id: phraseObj.id,
+            phrase: phraseObj.phrase,
+            target_beat: ['Build-up', 'Climax', 'Resolution'].includes(defaultSlot) ? defaultSlot : 'Climax',
+            used: false
+          });
+        }
+        this.renderAmmoSuggestions();
+      },
+
+      setPinnedBeat(idx, val) {
+        if (this.state.pinnedPhrases[idx]) this.state.pinnedPhrases[idx].target_beat = val;
+      },
+
+      removePinnedPhrase(idx) {
+        this.state.pinnedPhrases.splice(idx, 1);
+        this.renderAmmoSuggestions();
+      },
+
+      resetWizardForm() {
+        this.state.editingId = null;
+        this.state.sourceRefId = null;
+        this.state.pinnedPhrases = [];
+        this.state.wizardRemainingSec = 300;
+        this.state.wizardElapsedSec = 0;
+        this.clearPhoto();
+        document.getElementById('pl-title').value = '';
+        document.getElementById('pl-bank-select').value = '';
+        document.getElementById('pl-bank-preview').classList.add('hidden');
+        for (let i = 0; i < 3; i++) {
+          document.getElementById(`pl-pic-chk-${i}`).checked = false;
+          document.getElementById(`pl-pic-lbl-${i}`).value = '';
+          const sel = document.getElementById(`pl-pic-role-${i}`);
+          sel.value = '';
+          sel.disabled = true;
+          document.getElementById(`pl-pic-card-${i}`).classList.remove('selected');
+        }
+        ['pl-theme-verb', 'pl-dilemma-easy', 'pl-dilemma-right', 'pl-dilemma-cost',
+         'pl-beat-hook', 'pl-beat-buildup', 'pl-beat-climax', 'pl-beat-resolution'].forEach(id => {
+          document.getElementById(id).value = '';
+        });
+        this.switchInputTab('camera');
+        this.renderAmmoSuggestions();
+        this.updateLiveGateAndDoctor();
+      },
+
+      async lockAndSavePlan() {
+        const draft = this.collectDraftFromForm();
+        const gate = this.evaluateGate(draft);
+        if (!gate.valid) return;
+
+        this.stopWizardTimer();
+        const now = new Date();
+        const today = getLocalDateStr(now);
+        const plan = {
+          id: this.state.editingId || `plan-${today.replace(/-/g, '')}-${String(now.getTime()).slice(-6)}`,
+          created_at: now.toISOString(),
+          date: today,
+          source_type: this.state.sourceType,
+          source_ref_id: this.state.sourceRefId,
+          title: draft.title,
+          image_data_url: this.state.imageDataUrl || null,
+          pictures: draft.pictures,
+          theme_proof_verb: draft.theme_proof_verb,
+          dilemma_easy: draft.dilemma_easy,
+          dilemma_right: draft.dilemma_right,
+          dilemma_cost: draft.dilemma_cost,
+          beats: draft.beats,
+          pinned_phrases: this.state.pinnedPhrases.map(p => ({ ...p })),
+          planning_seconds: this.state.wizardElapsedSec,
+          plot_doctor_warnings: this.evaluatePlotDoctor(draft.beats)
+        };
+
+        await PlannerDB.put('prewrite_plans', plan);
+        this.state.currentPlan = plan;
+        this.state.editingId = plan.id;
+
+        // Decoupled from SRS streak: award +25 XP max once per local calendar day
+        if (UI.config.last_planner_xp_date !== today) {
+          UI.config.total_xp = (UI.config.total_xp || 0) + 25;
+          UI.config.last_planner_xp_date = today;
+          await DB.put('config', { ...UI.config, key: 'settings' });
+          UI.updateGamificationHeader();
+          UI.triggerXpToast(25);
+        }
+
+        this.renderBlueprint(plan);
+      },
+
+      renderBlueprint(plan) {
+        this.state.currentPlan = plan;
+        this.stopWizardTimer();
+        this.resetPacingTimer();
+        this.showSubView('blueprint');
+
+        const mins = Math.floor((plan.planning_seconds || 0) / 60);
+        const secs = (plan.planning_seconds || 0) % 60;
+        document.getElementById('bp-meta-badge').textContent = `${plan.date} • Planned in ${mins}m ${secs}s`;
+        document.getElementById('bp-title').textContent = plan.title;
+
+        const photoWrap = document.getElementById('bp-photo-wrap');
+        const photoImg = document.getElementById('bp-photo-img');
+        if (plan.image_data_url) {
+          photoImg.src = plan.image_data_url;
+          photoImg.classList.remove('expanded');
+          photoWrap.classList.remove('hidden');
+        } else {
+          photoImg.src = '';
+          photoWrap.classList.add('hidden');
+        }
+
+        const selPics = (plan.pictures || []).filter(p => p.selected);
+        document.getElementById('bp-pics-roles').innerHTML =
+          `<strong>Pictures &amp; Roles:</strong> ` +
+          selPics.map(p => `<span class="badge badge-primary" style="margin:0.15rem;">${this.escapeHtml(p.label)} → ${this.escapeHtml(this.ROLE_LABELS[p.role] || p.role)}</span>`).join(' ');
+
+        document.getElementById('bp-dilemma-strip').innerHTML =
+          `<div><strong>Theme-Proof Action:</strong> ${this.escapeHtml(plan.theme_proof_verb)}</div>` +
+          `<div style="margin-top:0.25rem;"><strong>Dilemma Fork:</strong> <em>${this.escapeHtml(plan.dilemma_easy)}</em> vs. <strong>${this.escapeHtml(plan.dilemma_right)}</strong> — <span style="color:#fcd34d;">Cost: ${this.escapeHtml(plan.dilemma_cost)}</span></div>`;
+
+        const beatList = [
+          { label: '1. Hook (Intro)', text: plan.beats.hook },
+          { label: '2. Build-up', text: plan.beats.buildup },
+          { label: '3. Slow-Mo Climax', text: plan.beats.climax },
+          { label: '4. Resolution', text: plan.beats.resolution }
+        ];
+        document.getElementById('bp-beats').innerHTML = beatList.map(b => `
+          <div class="blueprint-beat">
+            <div style="font-size:0.75rem;font-weight:800;color:var(--primary-light);">${b.label}</div>
+            <div style="font-size:0.9rem;">${this.escapeHtml(b.text)}</div>
+          </div>
+        `).join('');
+
+        const phrWrap = document.getElementById('bp-phrases-wrap');
+        const phrBox = document.getElementById('bp-phrases');
+        const pinned = plan.pinned_phrases || [];
+        if (pinned.length > 0) {
+          phrWrap.classList.remove('hidden');
+          phrBox.innerHTML = pinned.map((pp, idx) => `
+            <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.86rem;cursor:pointer;">
+              <input type="checkbox" ${pp.used ? 'checked' : ''} onchange="Planner.toggleBlueprintPhraseUsed(${idx})" style="width:17px;height:17px;accent-color:var(--success);">
+              <span style="${pp.used ? 'text-decoration:line-through;opacity:0.65;' : ''}"><strong>${this.escapeHtml(pp.phrase)}</strong> <span class="badge badge-tag">${this.escapeHtml(pp.target_beat)}</span></span>
+            </label>
+          `).join('');
+        } else {
+          phrWrap.classList.add('hidden');
+          phrBox.innerHTML = '';
+        }
+      },
+
+      async toggleBlueprintPhraseUsed(idx) {
+        const plan = this.state.currentPlan;
+        if (!plan || !plan.pinned_phrases?.[idx]) return;
+        plan.pinned_phrases[idx].used = !plan.pinned_phrases[idx].used;
+        await PlannerDB.put('prewrite_plans', plan);
+        this.renderBlueprint(plan);
+      },
+
+      togglePacingTimer() {
+        const btn = document.getElementById('btn-bp-pacing-toggle');
+        if (this.state.pacingRunning) {
+          clearInterval(this.state.pacingTimerId);
+          this.state.pacingTimerId = null;
+          this.state.pacingRunning = false;
+          btn.textContent = '▶ Resume';
+          return;
+        }
+        this.state.pacingRunning = true;
+        btn.textContent = '⏸ Pause';
+        this.renderPacingUI();
+        this.state.pacingTimerId = setInterval(() => {
+          if (this.state.pacingRemainingSec > 0) {
+            this.state.pacingRemainingSec--;
+            this.renderPacingUI();
+          } else {
+            clearInterval(this.state.pacingTimerId);
+            this.state.pacingTimerId = null;
+            this.state.pacingRunning = false;
+            btn.textContent = '✔ Done';
+            document.getElementById('bp-pacing-stage').textContent = 'Time up! Pens down and final punctuation check.';
+          }
+        }, 1000);
+      },
+
+      resetPacingTimer() {
+        clearInterval(this.state.pacingTimerId);
+        this.state.pacingTimerId = null;
+        this.state.pacingRunning = false;
+        this.state.pacingRemainingSec = 2700;
+        const btn = document.getElementById('btn-bp-pacing-toggle');
+        if (btn) btn.textContent = '▶ Start';
+        this.renderPacingUI();
+      },
+
+      renderPacingUI() {
+        const clock = document.getElementById('bp-pacing-clock');
+        const stageEl = document.getElementById('bp-pacing-stage');
+        const segs = document.querySelectorAll('#bp-pacing-bar .pacing-seg');
+        if (!clock || !stageEl) return;
+
+        const rem = this.state.pacingRemainingSec;
+        clock.textContent = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+        clock.className = rem <= 300 ? 'timer-badge timer-danger' : rem <= 600 ? 'timer-badge timer-warning' : 'timer-badge';
+
+        const elapsed = 2700 - rem;
+        let acc = 0;
+        let activeIdx = 0;
+        for (let i = 0; i < this.PACING_SEGMENTS.length; i++) {
+          acc += this.PACING_SEGMENTS[i].duration;
+          if (elapsed < acc || i === this.PACING_SEGMENTS.length - 1) {
+            activeIdx = i;
+            break;
+          }
+        }
+        segs.forEach((el, i) => {
+          el.classList.toggle('done', rem === 0 || i < activeIdx);
+          el.classList.toggle('active', this.state.pacingRunning && rem > 0 && i === activeIdx);
+        });
+        if (this.state.pacingRunning) {
+          stageEl.textContent = `Current Phase: ${this.PACING_SEGMENTS[activeIdx].label}`;
+        } else if (rem === 2700) {
+          stageEl.textContent = 'Ready — tap Start when pen hits paper (5m plan already done!).';
+        }
+      },
+
+      editCurrentPlan() {
+        const plan = this.state.currentPlan;
+        if (!plan) return;
+        this.resetPacingTimer();
+        this.state.editingId = plan.id;
+        this.state.sourceType = plan.source_type || 'labels';
+        this.state.sourceRefId = plan.source_ref_id || null;
+        this.state.imageDataUrl = plan.image_data_url || null;
+        this.state.pinnedPhrases = (plan.pinned_phrases || []).map(p => ({ ...p }));
+
+        document.getElementById('pl-title').value = plan.title || '';
+        if (plan.image_data_url) {
+          document.getElementById('pl-photo-preview').src = plan.image_data_url;
+          document.getElementById('pl-photo-preview-wrap').classList.remove('hidden');
+          document.getElementById('btn-pl-remove-photo').classList.remove('hidden');
+        } else {
+          this.clearPhoto();
+        }
+        (plan.pictures || []).slice(0, 3).forEach((p, i) => {
+          document.getElementById(`pl-pic-chk-${i}`).checked = Boolean(p.selected);
+          document.getElementById(`pl-pic-lbl-${i}`).value = p.label || '';
+          const sel = document.getElementById(`pl-pic-role-${i}`);
+          sel.disabled = !p.selected;
+          sel.value = p.role || '';
+          document.getElementById(`pl-pic-card-${i}`).classList.toggle('selected', Boolean(p.selected));
+        });
+        document.getElementById('pl-theme-verb').value = plan.theme_proof_verb || '';
+        document.getElementById('pl-dilemma-easy').value = plan.dilemma_easy || '';
+        document.getElementById('pl-dilemma-right').value = plan.dilemma_right || '';
+        document.getElementById('pl-dilemma-cost').value = plan.dilemma_cost || '';
+        document.getElementById('pl-beat-hook').value = plan.beats?.hook || '';
+        document.getElementById('pl-beat-buildup').value = plan.beats?.buildup || '';
+        document.getElementById('pl-beat-climax').value = plan.beats?.climax || '';
+        document.getElementById('pl-beat-resolution').value = plan.beats?.resolution || '';
+
+        this.showSubView('wizard');
+        this.renderAmmoSuggestions();
+        this.updateLiveGateAndDoctor();
+        this.startWizardTimer();
+      },
+
+      startNewPlan() {
+        this.resetPacingTimer();
+        this.state.currentPlan = null;
+        this.resetWizardForm();
+        this.showSubView('wizard');
+        this.startWizardTimer();
+      },
+
+      backToWizard() {
+        if (this.state.currentPlan) {
+          this.renderBlueprint(this.state.currentPlan);
+        } else {
+          this.showSubView('wizard');
+          this.startWizardTimer();
+        }
+      },
+
+      async copyForCompoTutor() {
+        const p = this.state.currentPlan;
+        if (!p) return;
+        const pics = (p.pictures || []).filter(x => x.selected).map(x => `${x.label} (${this.ROLE_LABELS[x.role] || x.role})`).join('; ');
+        const phrases = (p.pinned_phrases || []).map(x => `${x.phrase} [${x.target_beat}]`).join(', ') || 'None';
+        const md = `## Pre-Write Plan: ${p.title} (${p.date})
+- **Pictures & Roles:** ${pics}
+- **Theme-Proof Action:** ${p.theme_proof_verb}
+- **Dilemma Fork:** ${p.dilemma_easy} vs. ${p.dilemma_right} (Cost: ${p.dilemma_cost})
+- **1. Hook:** ${p.beats.hook}
+- **2. Build-up:** ${p.beats.buildup}
+- **3. Slow-Mo Climax:** ${p.beats.climax}
+- **4. Resolution:** ${p.beats.resolution}
+- **Target SRS Phrases:** ${phrases}`;
+        try {
+          await navigator.clipboard.writeText(md);
+          alert('Plan copied to clipboard! Paste into Compo-Tutor alongside your finished essay.');
+        } catch {
+          prompt('Copy your plan below:', md);
+        }
+      },
+
+      downloadCurrentPlanJSON() {
+        const p = this.state.currentPlan;
+        if (!p) return;
+        const blob = new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${p.id}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+
+      async showHistory() {
+        this.stopWizardTimer();
+        this.resetPacingTimer();
+        this.showSubView('history');
+        const list = document.getElementById('pl-history-list');
+        const plans = await PlannerDB.getAll('prewrite_plans');
+        plans.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+        if (plans.length === 0) {
+          list.innerHTML = '<p class="text-muted">No saved pre-write plans yet. Build your first 5-minute plan!</p>';
+          return;
+        }
+        list.innerHTML = plans.map(pl => `
+          <div class="plan-history-item">
+            <div>
+              <div style="font-weight:700;">${this.escapeHtml(pl.title)}</div>
+              <div class="text-muted" style="font-size:0.78rem;">${this.escapeHtml(pl.date)} • ${pl.image_data_url ? '📷 Photo attached' : '📝 Text plan'} • ${(pl.pinned_phrases || []).length} phrases</div>
+            </div>
+            <div class="flex-row">
+              <button type="button" class="btn btn-primary btn-sm" onclick="Planner.openPlanById('${this.escapeHtml(pl.id)}')">Open</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="Planner.deletePlanById('${this.escapeHtml(pl.id)}')">Delete</button>
+            </div>
+          </div>
+        `).join('');
+      },
+
+      async openPlanById(id) {
+        const plan = await PlannerDB.get('prewrite_plans', id);
+        if (plan) this.renderBlueprint(plan);
+      },
+
+      async deletePlanById(id) {
+        if (!confirm('Delete this saved pre-write plan?')) return;
+        await PlannerDB.delete('prewrite_plans', id);
+        if (this.state.currentPlan?.id === id) this.state.currentPlan = null;
+        await this.showHistory();
+      },
+
+      async stripAllPhotosUI() {
+        if (!confirm('Remove stored photos from all saved plans? Your text plot beats and phrases stay intact.')) return;
+        const count = await PlannerDB.stripAllPlanPhotos();
+        if (this.state.currentPlan) this.state.currentPlan.image_data_url = null;
+        alert(`Stripped photos from ${count} plan(s).`);
+        await this.showHistory();
+      },
+
+      async refreshDataManagerStats() {
+        const el = document.getElementById('data-paper-pack-count');
+        if (!el || !PlannerDB.instance) return;
+        const packs = await PlannerDB.getAll('paper_packs');
+        el.textContent = `${packs.length} local paper${packs.length === 1 ? '' : 's'}`;
+      }
+    };
+
+    /**
+     * =========================================================================
      * 6. UI CONTROLLER & SINGLE-PAGE STATE MACHINE
      * =========================================================================
      */
@@ -3353,6 +4830,10 @@
       },
 
       showView(viewName) {
+        if (viewName !== 'planner' && typeof Planner !== 'undefined') {
+          Planner.stopWizardTimer();
+          Planner.resetPacingTimer();
+        }
         document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
         const target = document.getElementById(`view-${viewName}`);
         if (target) {
@@ -3366,6 +4847,10 @@
           this.renderPhraseBank();
         } else if (viewName === 'settings') {
           this.renderSettings();
+        } else if (viewName === 'planner' && typeof Planner !== 'undefined') {
+          Planner.open();
+        } else if (viewName === 'manager' && typeof Planner !== 'undefined') {
+          Planner.refreshDataManagerStats();
         }
       },
 
@@ -4450,6 +5935,7 @@ ${sessionLog.stage2_pivotal_scene_text || '(No drafted scene entered)'}`;
     window.addEventListener('DOMContentLoaded', async () => {
       try {
         await DB.init();
+        await PlannerDB.init();
         await UI.init();
       } catch (err) {
         console.error('Initialization error:', err);

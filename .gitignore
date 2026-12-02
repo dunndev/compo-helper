@@ -1,0 +1,10 @@
+# Private / copyrighted past-paper PDFs & generated local packs (never push publicly)
+*.pdf
+compo-paper-pack*.json
+tools/input/
+tools/output/
+
+# Local Python environments & bytecode
+.venv/
+__pycache__/
+*.pyc

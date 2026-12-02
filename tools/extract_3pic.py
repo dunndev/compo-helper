@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""
+Local P5 Paper 1 (Continuous Writing) 3-Picture Extractor for CompoHelper.
+
+Reads user-downloaded PDFs from a local folder, locates the Continuous Writing
+page (or uses --page N), trims outer whitespace borders, compresses to WebP
+(<= max_kb), and writes a private CompoPaperPackV1 JSON file for local import
+into CompoHelper (Settings/Data -> Import Local Paper Pack).
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import io
+import json
+import re
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+
+def score_continuous_writing_page(text: str) -> int:
+    """Heuristically score a PDF page's likelihood of being the 3-picture Continuous Writing prompt."""
+    if not text:
+        return 0
+    lower = text.lower()
+    score = 0
+    if "continuous writing" in lower:
+        score += 5
+    if "at least 150 words" in lower:
+        score += 5
+    if "write a composition" in lower:
+        score += 4
+    if "one or more of these pictures" in lower or "based on the pictures" in lower:
+        score += 4
+    if "pictures" in lower or "picture" in lower:
+        score += 2
+    if "situational writing" in lower:
+        score -= 6
+    if "comprehension" in lower or "grammar mcq" in lower:
+        score -= 6
+    return score
+
+
+def parse_paper_metadata(pdf_path: Path, page_text: str) -> dict[str, Any]:
+    """Derive school, year, exam label, and topic title from filename and extracted page text."""
+    stem = pdf_path.stem
+    clean_stem = re.sub(r"[_-]+", " ", stem).strip()
+
+    year_match = re.search(r"\b(20\d{2})\b", f"{clean_stem} {page_text}")
+    year: Any = int(year_match.group(1)) if year_match else ""
+
+    school_part = re.sub(r"\b(20\d{2}|p5|p6|english|paper\s*1|eoy|sa1|sa2|wa\d*|prelim)\b", "", clean_stem, flags=re.I)
+    school = re.sub(r"\s+", " ", school_part).strip(" -_") or "Past Paper"
+
+    exam = "P5 Paper 1"
+    for tag in ("EOY", "SA2", "SA1", "WA3", "WA2", "WA1", "Prelim"):
+        if re.search(rf"\b{tag}\b", clean_stem, re.I):
+            exam = f"P5 {tag.upper()} Paper 1"
+            break
+
+    title = ""
+    topic_match = re.search(
+        r"write a composition of at least 150 words about\s+([^\.\n\r]+)",
+        page_text or "",
+        flags=re.I,
+    )
+    if topic_match:
+        title = re.sub(r"\s+", " ", topic_match.group(1)).strip(" .:\"'")
+    if not title:
+        title = clean_stem[:80] or "Composition Prompt"
+
+    slug = re.sub(r"[^a-z0-9]+", "-", stem.lower()).strip("-") or "paper"
+    return {
+        "id": f"pp-{slug}",
+        "school": school,
+        "year": year,
+        "exam": exam,
+        "title": title,
+        "theme_hint": "",
+    }
+
+
+def _trim_whitespace(pil_img: Any, pad: int = 18) -> Any:
+    """Trim outer near-white scanner margins while preserving a safe padding border."""
+    from PIL import ImageChops
+
+    rgb = pil_img.convert("RGB")
+    bg = rgb.copy()
+    bg.paste((255, 255, 255), (0, 0, rgb.width, rgb.height))
+    diff = ImageChops.difference(rgb, bg)
+    diff = ImageChops.add(diff, diff, 2.0, -25)
+    bbox = diff.getbbox()
+    if not bbox:
+        return rgb
+    left = max(0, bbox[0] - pad)
+    top = max(0, bbox[1] - pad)
+    right = min(rgb.width, bbox[2] + pad)
+    bottom = min(rgb.height, bbox[3] + pad)
+    if (right - left) < 120 or (bottom - top) < 120:
+        return rgb
+    return rgb.crop((left, top, right, bottom))
+
+
+def encode_webp_data_url(pil_img: Any, max_width: int = 1000, quality: int = 75, max_kb: int = 180) -> tuple[str, int]:
+    """Resize and adaptively compress an image to a WebP data URL within max_kb."""
+    from PIL import Image
+
+    img = pil_img.convert("RGB")
+    target_bytes = max_kb * 1024
+
+    def _encode(w_limit: int, q: int) -> bytes:
+        work = img
+        if work.width > w_limit:
+            ratio = w_limit / float(work.width)
+            work = work.resize((w_limit, max(1, int(work.height * ratio))), Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        work.save(buf, format="WEBP", quality=q, method=6)
+        return buf.getvalue()
+
+    raw = _encode(max_width, quality)
+    for w_limit, q in ((max_width, 60), (max_width, 48), (800, 42), (720, 34)):
+        if len(raw) <= target_bytes:
+            break
+        raw = _encode(w_limit, q)
+
+    b64 = base64.b64encode(raw).decode("ascii")
+    return f"data:image/webp;base64,{b64}", len(raw)
+
+
+def extract_pdfs(
+    input_dir: Path,
+    output_path: Path,
+    explicit_page: int | None,
+    crop_mode: str,
+    max_width: int,
+    quality: int,
+    max_kb: int,
+    dpi: int,
+) -> int:
+    """Process all PDFs in input_dir and emit a CompoPaperPackV1 JSON bundle."""
+    try:
+        import fitz  # PyMuPDF
+        from PIL import Image
+    except ImportError as exc:
+        print(
+            f"Missing dependency ({exc}). Install locally with:\n  pip install pymupdf pillow",
+            file=sys.stderr,
+        )
+        return 2
+
+    pdf_files = sorted(input_dir.glob("*.pdf"))
+    if not pdf_files:
+        print(f"No .pdf files found in {input_dir}", file=sys.stderr)
+        return 1
+
+    papers: list[dict[str, Any]] = []
+    skipped: list[str] = []
+
+    for pdf_path in pdf_files:
+        doc = fitz.open(pdf_path)
+        try:
+            if len(doc) == 0:
+                skipped.append(f"{pdf_path.name} (empty PDF)")
+                continue
+
+            chosen_idx: int | None = None
+            chosen_text = ""
+
+            if explicit_page is not None:
+                idx = explicit_page - 1
+                if 0 <= idx < len(doc):
+                    chosen_idx = idx
+                    chosen_text = doc[idx].get_text("text") or ""
+                else:
+                    skipped.append(f"{pdf_path.name} (--page {explicit_page} out of range 1..{len(doc)})")
+                    continue
+            else:
+                best_score = -999
+                best_idx = 0
+                best_text = ""
+                total_chars = 0
+                for idx in range(len(doc)):
+                    txt = doc[idx].get_text("text") or ""
+                    total_chars += len(txt.strip())
+                    sc = score_continuous_writing_page(txt)
+                    if sc > best_score:
+                        best_score = sc
+                        best_idx = idx
+                        best_text = txt
+
+                if best_score < 4:
+                    reason = "scanned/no selectable text" if total_chars < 40 else f"low match score ({best_score})"
+                    skipped.append(f"{pdf_path.name} ({reason} — rerun with --page N)")
+                    continue
+                chosen_idx = best_idx
+                chosen_text = best_text
+
+            pix = doc[chosen_idx].get_pixmap(dpi=dpi, alpha=False)
+            pil_img = Image.open(io.BytesIO(pix.tobytes("png")))
+            if crop_mode == "auto":
+                pil_img = _trim_whitespace(pil_img)
+
+            data_url, byte_len = encode_webp_data_url(
+                pil_img, max_width=max_width, quality=quality, max_kb=max_kb
+            )
+            meta = parse_paper_metadata(pdf_path, chosen_text)
+            papers.append(
+                {
+                    **meta,
+                    "image_data_url": data_url,
+                    "pictures": [
+                        {"id": "pic1", "label": "Picture 1"},
+                        {"id": "pic2", "label": "Picture 2"},
+                        {"id": "pic3", "label": "Picture 3"},
+                    ],
+                    "source_page": chosen_idx + 1,
+                    "size_kb": round(byte_len / 1024, 1),
+                }
+            )
+            print(f"OK  {pdf_path.name} (p.{chosen_idx + 1}) -> {byte_len // 1024} KB | {meta['title']}")
+        finally:
+            doc.close()
+
+    pack = {
+        "packFormat": "compo-paper-pack",
+        "packVersion": "1.0",
+        "generatedAt": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
+        "papers": papers,
+    }
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(pack, indent=2), encoding="utf-8")
+
+    print(f"\nExtracted {len(papers)}/{len(pdf_files)} paper(s) -> {output_path}")
+    if skipped:
+        print("Skipped (re-run with explicit --page N if scanned):")
+        for item in skipped:
+            print(f"  - {item}")
+    return 0
+
+
+def build_arg_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Extract P5 Paper 1 Continuous Writing 3-pic pages from local PDFs into CompoPaperPackV1 JSON."
+    )
+    parser.add_argument("--input-dir", required=True, type=Path, help="Folder containing downloaded Paper 1 PDFs")
+    parser.add_argument("--output", default=Path("compo-paper-pack.json"), type=Path, help="Output JSON pack path")
+    parser.add_argument("--page", type=int, default=None, help="Explicit 1-based page number override for scanned PDFs")
+    parser.add_argument("--crop-mode", choices=["auto", "full"], default="auto", help="Trim outer whitespace (auto) or keep full page")
+    parser.add_argument("--max-width", type=int, default=1000, help="Max image width in px (default: 1000)")
+    parser.add_argument("--quality", type=int, default=75, help="Initial WebP quality (default: 75)")
+    parser.add_argument("--max-kb", type=int, default=180, help="Target max WebP size per paper in KB (default: 180)")
+    parser.add_argument("--dpi", type=int, default=150, help="Render DPI for PDF page rasterization (default: 150)")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_arg_parser()
+    args = parser.parse_args(argv)
+    if not args.input_dir.exists() or not args.input_dir.is_dir():
+        print(f"Input directory does not exist: {args.input_dir}", file=sys.stderr)
+        return 1
+    return extract_pdfs(
+        input_dir=args.input_dir,
+        output_path=args.output,
+        explicit_page=args.page,
+        crop_mode=args.crop_mode,
+        max_width=args.max_width,
+        quality=args.quality,
+        max_kb=args.max_kb,
+        dpi=args.dpi,
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

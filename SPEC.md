@@ -694,3 +694,147 @@ flowchart TD
 | :--- | :--- | :--- | :--- |
 | **Overwriting Child's Existing 2-Week Streak/Boxes on Upgrade** | Technical | Critical | `syncSeedsNonDestructive()` MUST preserve all existing `strategies`, `phrases`, `session_logs`, `total_xp`, and `current_streak` in `CompoHelperEnglishDB`, only appending missing `LANG-01..08` IDs and patching missing `pictures[]` arrays onto `prm-001..006`. |
 | **Small-Screen Typing Fatigue on 8-Word Gate** | UX | Medium | Threshold kept tight (`8 words` = 1 short sentence) with an explicit parent toggle (`Enforce 8-Word Scratchpad Gate`) in the Data/Settings panel. |
+
+
+---
+
+## 13. Version 2.6.0 Upgrade Specification — Live 5-Min Pre-Write Companion & Local 3-Pic Extractor
+
+> **Status:** Phase 3 Implemented & Audited (`v2.6.0`) — `v2.5.1-stable` rollback snapshot preserved in `archive/v2.5.1/` and git tag `v2.5.1-stable`  
+> **Phase 0 Triage:** **Medium+** (adds standalone Pre-Write Companion view, isolated IndexedDB `CompoHelperPlannerDB` v1 stores with client-side WebP compression, 4 additional copyright-safe seed prompts, SRS Phrase Loadout integration, and a local Python Paper-1 PDF extractor).
+
+### 13.1 Overview
+The **Live 5-Min Pre-Write Companion** (`📝 Plan` top-level view) eliminates "hit-and-miss" P5 Continuous Writing scores caused by zero pre-writing planning. Accessible directly before a child writes on physical foolscap paper (without gating behind Stage 1 SRS drills), it enforces a repeatable 3–5 minute exam-margin habit: load a 3-picture stimulus (via Android camera snap, 3 quick text labels, built-in copyright-safe prompts, or locally imported past-paper packs), lock a Picture-to-Theme causal verb, resolve a costly Dilemma Fork, jot 4 pencil-short plot bullets, and pin up to 3 Box 1–2 SRS phrases. Passing the strict 4-part habit gate unlocks a clean **1-Screen Writing Blueprint** with an optional 50-minute MOE exam pacing bar and 1-click Compo-Tutor clipboard export.
+
+### 13.2 Tech Stack Decisions (Locked from Phase 1)
+- **App Core:** Single-file vanilla HTML/CSS/JS in `index.html` + `sw.js` (network-first PWA, zero CDN, zero SaaS, Windows PC + Android Chrome compatible).
+- **Local Persistence:** Keep `CompoHelperEnglishDB` permanently at **IndexedDB v2** untouched (`strategies`, `phrases`, `prompts`, `config`, `session_logs`) and isolate `prewrite_plans` and `paper_packs` inside a separate **`CompoHelperPlannerDB` v1** database so rolling back to `v2.5.1-stable` never throws an IndexedDB `VersionError`.
+- **Client-Side Image Compression:** HTML5 `<canvas>` downscaling (`maxWidth: 1000px`, `image/webp` at `0.72` quality with `image/jpeg` fallback; target `<= 150 KB` per image) stored strictly in local IndexedDB.
+- **Batch Past-Paper Extractor (PC Companion):** Standalone local Python 3 CLI (`tools/extract_3pic.py`) using FOSS `pymupdf` (`fitz`) + `Pillow` to crop user-downloaded Paper 1 PDFs into a private `CompoPaperPackV1` JSON file imported locally via `⚙️ Data`. `.gitignore` blocks `*.pdf` and `compo-paper-pack*.json` from public GitHub commits.
+
+### 13.3 Data Schema
+
+#### A. `CompoHelperPlannerDB` v1 Object Store: `prewrite_plans` (`keyPath: "id"`, index: `by_created_at`)
+```json
+{
+  "id": "plan-20261202-173512",
+  "created_at": "2026-12-02T17:35:12+08:00",
+  "date": "2026-12-02",
+  "source_type": "camera | labels | seed | paper_pack",
+  "source_ref_id": "prm-007",
+  "title": "Losing Something Precious",
+  "image_data_url": "data:image/webp;base64,...",
+  "pictures": [
+    { "id": "pic1", "label": "Broken silver locket", "selected": true, "role": "triggers_problem" },
+    { "id": "pic2", "label": "Crowded bus stop", "selected": false, "role": "" },
+    { "id": "pic3", "label": "Lost & Found box", "selected": true, "role": "drives_climax" }
+  ],
+  "theme_proof_verb": "Return the locket despite wanting to keep the reward money",
+  "dilemma_easy": "Pocket the locket silently and walk home",
+  "dilemma_right": "Turn it in and wait for the crying owner",
+  "dilemma_cost": "Miss the last bus and get scolded by Mum for being late",
+  "beats": {
+    "hook": "Rushing to bus stop after CCA, clutching new pocket money",
+    "buildup": "Spot silver locket under bench; see younger girl searching in tears",
+    "climax": "Bus arrives; torn between boarding on time vs running back to return it",
+    "resolution": "Miss bus, face Mum's scolding, but pride replaces guilt"
+  },
+  "pinned_phrases": [
+    { "id": "phr-001", "phrase": "torn between...", "target_beat": "Climax", "used": false }
+  ],
+  "planning_seconds": 245,
+  "plot_doctor_warnings": []
+}
+```
+
+#### B. `CompoHelperPlannerDB` v1 Object Store: `paper_packs` (`keyPath: "id"`, index: `by_source`) & `CompoPaperPackV1` JSON Import Format
+```json
+{
+  "packFormat": "compo-paper-pack",
+  "packVersion": "1.0",
+  "generatedAt": "2026-12-02T23:00:00+08:00",
+  "papers": [
+    {
+      "id": "pp-nanyang-2024-eoy",
+      "school": "Nanyang Primary",
+      "year": 2024,
+      "exam": "P5 EOY Paper 1",
+      "title": "Learning Something Important",
+      "theme_hint": "Responsibility",
+      "image_data_url": "data:image/webp;base64,...",
+      "pictures": [
+        { "id": "pic1", "label": "Picture 1" },
+        { "id": "pic2", "label": "Picture 2" },
+        { "id": "pic3", "label": "Picture 3" }
+      ],
+      "imported_at": "2026-12-02"
+    }
+  ]
+}
+```
+
+#### C. `config` Store Extension (Non-Destructive Patch)
+- `last_planner_xp_date: null` (`string | null`, local `YYYY-MM-DD`) — guards the optional `+25 XP` planner bonus to once per local day without ever modifying `current_streak`, `last_streak_date`, or `session_logs`.
+
+#### D. Backup Compatibility (`schema_version: "2.6.0"`)
+- `DB.exportBackupJSON()` exports `prewrite_plans` and `paper_packs` alongside the existing 5 stores.
+- `DB.importBackupJSON()` restores `prewrite_plans` and `paper_packs` when present and cleanly defaults to empty arrays when importing older `2.1.0` backups.
+
+### 13.4 Core Workflow & Deterministic Rules
+1. **Top-Nav Entry (`📝 Plan`):** Opens `#view-planner` directly from anywhere (zero Stage 1 prerequisite) with a `05:00` soft planning stopwatch/countdown (warns at `01:00` and `00:30`, never blocks saving).
+2. **Step 1 — Stimulus Intake (3 Tabs):**
+   - **📷 Snap / Upload Paper:** `<input type="file" accept="image/*" capture="environment">` → client-side `<canvas>` compress to `<= 1000px` WebP (`<= 150 KB` target) + Title + 3 optional labels + check 1–2 pics + causal role (`Triggers Problem` | `Escalates Conflict` | `Drives Climax Choice`).
+   - **✏️ 3 Quick Labels:** Title + 3 short picture labels + check 1–2 pics + causal role (zero image needed).
+   - **📚 Prompt Bank & Local Papers:** Lists the 10 built-in copyright-safe prompts (`prm-001`–`prm-006` + 4 new seeds `prm-007`–`prm-010`: *Losing Something Precious*, *Kicking a Bad Habit*, *An Act of Courage*, *An Unforgettable Mistake*) plus any privately imported `paper_packs` (rendering their cropped 3-pic image).
+3. **Step 2 — Theme Lock & Dilemma Fork:**
+   - **Theme-Proof Action** (`>= 2 words`) + 6 one-tap P5 starter chips.
+   - **Dilemma Fork:** `Easy/Selfish Choice` (`>= 2 words`), `Right/Brave Choice` (`>= 2 words`), `Real Cost / Risk` (`>= 3 words`).
+4. **Step 3 — 4 Pencil-Short Micro-Bullets + Plot Doctor Warnings:**
+   - Inputs: `Hook` (`>= 3 words`), `Build-up` (`>= 3 words`), `Slow-Mo Climax` (`>= 4 words`), `Resolution` (`>= 3 words`).
+   - **Plot Doctor (Deterministic Regex/Rules — non-blocking amber alerts):**
+     - Flags opening clichés (`bright and sunny`, `sunny morning`, `birds were chirping`, `alarm rang`, `woke up early`).
+     - Flags ending clichés (`honesty is the best policy`, `learnt my lesson`, `learned my lesson`, `all a dream`, `never do it again`).
+     - Flags overly verbose bullets (`> 22 words` in any single beat → *"Keep it pencil-short—save writing energy for foolscap."*).
+5. **Step 4 — 3-Phrase SRS Ammo Loadout:**
+   - Ranks `DB.getAll('phrases')` by theme/title keyword match and prioritizes `srs_box <= 2` (active learning pool); displays top 8 chips so the student can pin up to **3 phrases** tagged to a target beat (`Build-up` | `Climax` | `Resolution`).
+6. **Strict 4-Part Gate → 1-Screen Writing Blueprint:**
+   - **Lock Plan & Open Blueprint** enables ONLY when: (1) Title (`>= 2 chars`) + `>= 1` picture checked with causal role, (2) Theme-Proof Action `>= 2 words`, (3) Dilemma Fork (`>= 2` / `>= 2` / `>= 3` words), and (4) 4 Micro-Bullets (`>= 3` / `>= 3` / `>= 4` / `>= 3` words).
+   - **1-Screen Blueprint View:** Compact high-contrast card (expandable 3-pic image thumbnail, Selected Pics + Roles, Dilemma Fork strip, 4 Beats, 3 Pinned SRS Phrases with check-off boxes while writing on paper).
+   - **Optional 50-Min Exam Pacing Bar** (Start / Pause / Reset; off until tapped): visual timeline segmented into `Intro (5m)` → `Build-up (10m)` → `Climax (20m)` → `Resolution (5m)` → `Check & Edit (5m)` (45 min writing + 5 min planning = 50 min MOE Paper 1).
+   - **Exports & History:** `📋 Copy for Compo-Tutor` (structured Markdown clipboard export), `💾 Download Plan JSON`, `📜 Past Plans` drawer with per-plan reload/delete and a 1-click `🧹 Strip Stored Photos (Keep Text Plans)` cleanup button to keep IndexedDB lean.
+
+### 13.5 Acceptance Criteria (`PW-AC-01` – `PW-AC-10`)
+1. **PW-AC-01 (Lossless Rollback & Isolated `CompoHelperPlannerDB` v1):** `CompoHelperEnglishDB` remains at version 2 untouched; `PlannerDB` initializes `CompoHelperPlannerDB` v1 (`prewrite_plans`, `paper_packs`) and `syncSeedsNonDestructive()` patches `last_planner_xp_date` in `config` while preserving 100% of existing `strategies`, `phrases`, `prompts`, `session_logs`, `total_xp`, and `current_streak` (zero `VersionError` if rolled back to `v2.5.1-stable`).
+2. **PW-AC-02 (Zero-Gate Navigation):** Clicking `📝 Plan` in the top header opens `#view-planner` immediately regardless of whether Stage 1 SRS cards are due or completed.
+3. **PW-AC-03 (All 3 Stimulus Modes & Client-Side Compression):** Uploading a large photo (> 1 MB) via Camera/File Snap compresses it via `<canvas>` to `<= 1000px` width WebP/JPEG (`<= 200 KB` data URL), and both `3 Quick Labels` and `Prompt Bank / Local Papers` populate selectable 3-pic checkboxes + causal role dropdowns.
+4. **PW-AC-04 (Strict 4-Part Habit Gate):** `Lock Plan & Open Blueprint` remains `disabled` if any single gate requirement fails (missing title, 0 pics with role, theme verb `< 2` words, dilemma fields `< 2/2/3` words, or beats `< 3/3/4/3` words) and enables immediately once all 4 pass.
+5. **PW-AC-05 (Deterministic Plot Doctor Alerts):** Typing `"It was a bright and sunny morning"` in Hook or `"I learnt my lesson"` in Resolution triggers specific amber warning messages without blocking Blueprint unlock; typing `> 22` words in a beat triggers the pencil-short warning.
+6. **PW-AC-06 (SRS Ammo Loadout Integration):** Phrase suggestions query live `phrases` from IndexedDB, prioritize `srs_box <= 2` and theme matches, allow pinning up to 3 phrases with target beats, and render checkable boxes on the Blueprint.
+7. **PW-AC-07 (1-Screen Blueprint, Optional Pacing Bar & Compo-Tutor Copy):** Locking a plan persists it to `prewrite_plans`, renders the Blueprint view, toggles the optional 45-min writing pacing bar cleanly (Start/Pause/Reset), and copies structured Markdown to clipboard via `📋 Copy for Compo-Tutor`.
+8. **PW-AC-08 (SRS Streak Decoupling):** Locking a plan never mutates `current_streak`, `last_streak_date`, or `session_logs`; it awards `+25 XP` at most once per local calendar day (`last_planner_xp_date`).
+9. **PW-AC-09 (Local Python PDF Extractor & Private Pack Import):** Running `python tools/extract_3pic.py --input-dir <dir> --output pack.json` on Paper 1 PDFs produces valid `CompoPaperPackV1` JSON with compressed WebP images (`<= 200 KB` each); importing it in `⚙️ Data → 📥 Import Local Paper Pack` upserts into `paper_packs` without touching existing data; invalid JSON rejects cleanly.
+10. **PW-AC-10 (Backup Round-Trip & Storage Hygiene):** `DB.exportBackupJSON()` includes `prewrite_plans` and `paper_packs`; importing an older `2.1.0` backup succeeds without error; `Strip Stored Photos` removes `image_data_url` from saved plans while preserving text beats.
+
+### 13.6 Explicit Non-Goals (Scope Circuit Breakers — v2.6.0)
+- **No full essay drafting inside Compo Helper:** Actual composition writing remains on physical foolscap paper; marking/feedback remains in `compo-tutor`.
+- **No AI / LLM API calls:** All Plot Doctor checks and phrase matching are 100% deterministic local JS rules (zero SaaS, works offline).
+- **No automated scraping of `sgtestpaper.com`:** Users download PDFs manually; `tools/extract_3pic.py` operates strictly on local files, and `.gitignore` excludes `*.pdf` and `compo-paper-pack*.json`.
+- **No coupling to daily SRS streak:** Skipping a live essay plan never breaks the 15-minute daily SRS streak.
+
+### 13.7 Atomic Implementation Plan (Phase 3 Execution Order)
+1. **`[M]` `PlannerDB` (`CompoHelperPlannerDB` v1), 4 Safe Prompt Seeds & Backup Compatibility (`index.html`):** Keep `DB.version = 2` untouched, add `PlannerDB` (`prewrite_plans` and `paper_packs` stores), append `prm-007`–`prm-010` via `syncSeedsNonDestructive()`, add `last_planner_xp_date` to `DEFAULT_CONFIG`, and update `exportBackupJSON()` / `importBackupJSON()` + `importPaperPackJSON()` in `⚙️ Data`. *Testable:* Reload existing DB → verify `CompoHelperEnglishDB` stays v2, `CompoHelperPlannerDB` v1 stores exist, and existing streak/XP/cards are intact.
+2. **`[M]` Pre-Write Planner Wizard UI & Image Compressor (`index.html`):** Add `📝 Plan` header nav button, `#view-planner` layout (5-min soft timer, 3 stimulus tabs including `<canvas>` WebP compressor, Theme-Proof + Dilemma Fork, 4 Micro-Bullets + Plot Doctor rules, 3-Phrase SRS Ammo Loadout, and strict 4-part gate). *Testable:* Gate stays locked until all 4 parts pass; large image compresses `< 200 KB`; Plot Doctor triggers on clichés.
+3. **`[M]` 1-Screen Blueprint, Optional Pacing Bar & Plan History (`index.html`):** Build Blueprint display (expandable image, beats, checkable pinned phrases, Start/Pause/Reset exam pacing bar, `Copy for Compo-Tutor`, JSON export, Past Plans drawer + `Strip Stored Photos`, once-daily `+25 XP` decoupled from streak). *Testable:* Save plan → reload page → re-open from Past Plans; verify `current_streak` and `session_logs` untouched.
+4. **`[M]` Local Python 3-Pic Extractor & Repo Hygiene (`tools/extract_3pic.py`, `tools/README.md`, `.gitignore`):** Build CLI using `pymupdf` + `Pillow` (auto-detects Continuous Writing page + `--page` override + WebP compression + `CompoPaperPackV1` output) and add `.gitignore` rules for `*.pdf` and `compo-paper-pack*.json`. *Testable:* Run script on sample PDF / synthetic test PDF → validate JSON schema + import cleanly into Compo Helper `⚙️ Data`.
+5. **`[S]` Version Bump, SW Cache & Phase 4 Verification (`index.html`, `sw.js`):** Bump `APP_VERSION` and `CACHE_NAME` to `v2.6.0`, run `node` syntax validation + Python CLI test + full `PW-AC-01`–`PW-AC-10` audit.
+
+### 13.8 Risks & Mitigations
+| Risk | Category | Impact | Mitigation |
+| :--- | :--- | :--- | :--- |
+| **Rollback to `v2.5.1-stable` fails due to DB version mismatch** | Technical | Critical | Keep `CompoHelperEnglishDB` permanently at v2; isolate planner stores in `CompoHelperPlannerDB` v1 and freeze `v2.5.1-stable` git tag + `archive/v2.5.1/`. |
+| **Android photo bloat slows JSON backups / quota** | UX / Storage | Medium | Mandatory `<canvas>` downscale (`maxWidth: 1000`, WebP `0.72` / JPEG fallback, ~60–150 KB) + 1-click `Strip Stored Photos` utility. |
+| **Scanned image-only PDFs fail text heuristic in `extract_3pic.py`** | Technical | Medium | Provide explicit `--page <N>` CLI override and clear warning listing skipped files needing `--page`. |
+| **Accidental public commit of copyrighted school PDFs/packs** | Legal | High | Add `*.pdf`, `compo-paper-pack*.json`, and `tools/input/` to `.gitignore`; keep private packs strictly in device IndexedDB. |
+| **App-crutch dependency in real exam hall** | Pedagogical | Medium | Plot Doctor warns on verbose bullets (`> 22 words`), keeping the workflow 1-to-1 with 3-minute pencil exam-margin notes. |
+
+*Phase 3 Implementation & Phase 4 Verification completed for `v2.6.0`.*
