@@ -1151,6 +1151,12 @@
             </div>
           </div>
 
+          <div style="margin-bottom: 1.25rem; padding: 1rem; background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-sm);">
+            <label style="font-size: 0.85rem; font-weight: 700; display: block; margin-bottom: 0.35rem;">App Updates (Offline Cache):</label>
+            <p class="text-muted" style="font-size: 0.75rem; margin-bottom: 0.6rem;">Clears only cached app files and fetches the latest version. Your streaks, XP, cards, and logs stay untouched.</p>
+            <button class="btn btn-secondary btn-sm" onclick="UI.forceRefreshAppShell()">🔄 Refresh App Cache (Keeps Data)</button>
+          </div>
+
           <div class="alert-box alert-danger mt-3">
             <div class="alert-title">⚠️ Danger Zone</div>
             <p style="font-size: 0.85rem; margin-bottom: 0.5rem;">Reset database to default P5 transition seed content. This replaces your current review state.</p>
@@ -1176,6 +1182,13 @@
   </div>
 
   <script>
+    function getLocalDateStr(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
     /**
      * =========================================================================
      * 1. SEED DATASET (Upper Primary P5 Transition)
@@ -1217,7 +1230,7 @@
         anti_pattern_warning: "Do not turn teachers into instant praise-machines. Real consequences exist, and honest choices are hard.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1241,7 +1254,7 @@
         anti_pattern_warning: "Never have a supporting character say: 'Chloe, cheating is against the rules!' Children handle peer dilemmas with secrecy and emotional friction.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1263,7 +1276,7 @@
         anti_pattern_warning: "Avoid rushing: 'I walked to the office, knocked, and went in.' The tension lives in the hesitation.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1287,7 +1300,7 @@
         anti_pattern_warning: "Do not use supporting characters as walking proverbs. Give them natural cadence and believable curiosity.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1310,7 +1323,7 @@
         anti_pattern_warning: "Idiom dumping receives zero bonus marks in Upper Primary. Precise verbs and authentic physical details always outscore clichés.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1333,7 +1346,7 @@
         anti_pattern_warning: "Avoid ignoring the victim: 'I dropped the soup and said sorry and he said it's okay.' Conflicts take time to settle.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1355,7 +1368,7 @@
         anti_pattern_warning: "Do not have events occur without causal consequence. Every action must trigger a heavier complication.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1378,7 +1391,7 @@
         anti_pattern_warning: "Do not resolve the conflict in half a sentence: 'He wanted to win but decided to be honest.' Let the ambition fight the conscience.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1400,7 +1413,7 @@
         anti_pattern_warning: "Never end with: 'Ryan was an honest boy who always did the right thing.' The cost of the action demonstrates the theme.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1424,7 +1437,7 @@
         anti_pattern_warning: "Do not write 'Suddenly I went into the room.' Transitions establish atmosphere and emotional gravity.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1447,7 +1460,7 @@
         anti_pattern_warning: "Never write 'He was in a state of extreme panic'. Show the physical struggle.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1470,7 +1483,7 @@
         anti_pattern_warning: "Do not treat characters as simple switches who automatically forgive whenever someone says 'sorry'. Deep wounds take realistic time to heal.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1495,7 +1508,7 @@
         anti_pattern_warning: "Never end a conflict scene with instant smiles and proverb slogans. Rebuilding trust takes realistic effort.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1518,7 +1531,7 @@
         anti_pattern_warning: "Avoid sunny day / chirping birds clichés. Match the opening tone to the core conflict of the theme.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1541,7 +1554,7 @@
         anti_pattern_warning: "Avoid turning adult characters into proverb dispensers. Real authority commands respect through quiet firmness and direct accountability.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1564,7 +1577,7 @@
         anti_pattern_warning: "Do not make accomplices purely malicious or completely indifferent. Real children act out of insecurity and peer pressure.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1587,7 +1600,7 @@
         anti_pattern_warning: "Avoid instant celebrations that ignore the opponent's feelings: 'I won and jumped for joy and didn't care.' P5 writing values empathy.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1609,7 +1622,7 @@
         anti_pattern_warning: "Do not rush through: 'I saw the letter, took it, and put it in my bag.' Build suspense before the reveal.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1631,7 +1644,7 @@
         anti_pattern_warning: "Do not have accusations appear out of nowhere. Ground the rising tension in logical social escalation.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1654,7 +1667,7 @@
         anti_pattern_warning: "Never make the decision effortless: 'Marcus was a responsible boy who immediately rejected the game.' Tension requires emotional temptation.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1676,7 +1689,7 @@
         anti_pattern_warning: "Do not write: 'He returned it and felt super proud of himself.' Real honesty often feels painful in the moment.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1700,7 +1713,7 @@
         anti_pattern_warning: "Avoid abrupt encounters: 'Suddenly I saw Darren and shouted at him.' Establish the movement and spatial tension first.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1723,7 +1736,7 @@
         anti_pattern_warning: "Never write: 'She was guilty and couldn't eat.' Show the physical symptoms of anxiety.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1746,7 +1759,7 @@
         anti_pattern_warning: "Avoid shallow reasons: 'He forged it because he wanted to play games.' Upper Primary demands deeper motives.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1769,7 +1782,7 @@
         anti_pattern_warning: "Never switch to present tense to make an action scene feel 'more exciting'—MOE markers penalize it as a tense error.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1792,7 +1805,7 @@
         anti_pattern_warning: "Do not overuse 'had' for normal forward sequence events—only use it when looking backward in time.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1815,7 +1828,7 @@
         anti_pattern_warning: "Avoid writing 'he asked angrily.' after a comma with a period inside the quote.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1838,7 +1851,7 @@
         anti_pattern_warning: "Never string 3+ independent actions together with commas in a rush to finish a paragraph.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1861,7 +1874,7 @@
         anti_pattern_warning: "Never match the verb to the nearest noun blindly.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1883,7 +1896,7 @@
         anti_pattern_warning: "Never place an object or another character right after an '-ing' opener unless they are doing that action.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1905,7 +1918,7 @@
         anti_pattern_warning: "Avoid leaving 'will' or 'can' unshifted after past reporting verbs like 'said', 'warned', or 'promised'.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1927,7 +1940,7 @@
         anti_pattern_warning: "NEVER use 'Firstly', 'Secondly', 'Moreover', or 'In conclusion' inside Continuous Writing narratives.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1946,7 +1959,7 @@
         anti_pattern: "DO NOT use for trivial choices (e.g. choosing between chicken rice or noodles). DO NOT pair with immediate effortless action.",
         srs_box: 2,
         srs_interval: 3.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 1,
         lapses: 0
@@ -1962,7 +1975,7 @@
         anti_pattern: "DO NOT use when the character is genuinely cold from weather. Use only for psychological panic.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1978,7 +1991,7 @@
         anti_pattern: "DO NOT use during normal study time or routine quiet moments.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -1994,7 +2007,7 @@
         anti_pattern: "DO NOT use if the character is simply surprised by an animal or weather.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2010,7 +2023,7 @@
         anti_pattern: "DO NOT use for routine actions like picking up a pencil to write notes.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2026,7 +2039,7 @@
         anti_pattern: "DO NOT use for physical objects or tiredness from sports.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2042,7 +2055,7 @@
         anti_pattern: "DO NOT use for minor tasks like raising a hand to answer an easy math question.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2058,7 +2071,7 @@
         anti_pattern: "DO NOT use when eating or drinking food.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2074,7 +2087,7 @@
         anti_pattern: "DO NOT use in casual, humorous conversations.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2090,7 +2103,7 @@
         anti_pattern: "DO NOT use during calm, restful scenes.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2106,7 +2119,7 @@
         anti_pattern: "DO NOT pair with comedic or indifferent reactions.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2122,7 +2135,7 @@
         anti_pattern: "DO NOT use if the character plans to lie or escape punishment.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2139,7 +2152,7 @@
         anti_pattern: "DO NOT use for trivial mistakes like dropping an eraser or spilling water.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2155,7 +2168,7 @@
         anti_pattern: "DO NOT use when a character is physically choking on food or liquid.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2171,7 +2184,7 @@
         anti_pattern: "DO NOT pair with loud, casual, or comedic banter.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2187,7 +2200,7 @@
         anti_pattern: "DO NOT use for minor or easily correctable inconveniences.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2203,7 +2216,7 @@
         anti_pattern: "DO NOT use if the character immediately acts without thought or empathy.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2219,7 +2232,7 @@
         anti_pattern: "DO NOT use for routine, non-threatening daily tasks.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2235,7 +2248,7 @@
         anti_pattern: "DO NOT use in a noisy, crowded environment such as a bustling canteen.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2251,7 +2264,7 @@
         anti_pattern: "DO NOT use if the character is genuinely innocent or defiant.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2267,7 +2280,7 @@
         anti_pattern: "DO NOT pair with sarcastic, nonchalant, or defiant remarks.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2283,7 +2296,7 @@
         anti_pattern: "DO NOT use for non-ethical choices such as choosing a snack.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2299,7 +2312,7 @@
         anti_pattern: "DO NOT use when a character is genuinely joyful or amused.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2315,7 +2328,7 @@
         anti_pattern: "DO NOT use for routine, everyday occurrences.",
         srs_box: 1,
         srs_interval: 1.0,
-        due_date: new Date().toISOString().split('T')[0],
+        due_date: getLocalDateStr(),
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
@@ -2626,7 +2639,7 @@
         const blob = new Blob([jsonStr], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        const dateStr = new Date().toISOString().split('T')[0];
+        const dateStr = getLocalDateStr();
         a.href = url;
         a.download = `compo-helper-backup-${dateStr}.json`;
         a.click();
@@ -2689,7 +2702,7 @@
           throw new Error('Drill Pack contains neither strategies nor phrases arrays.');
         }
 
-        const today = new Date().toISOString().split('T')[0];
+        const today = getLocalDateStr();
         let stratCount = 0;
         let phrCount = 0;
 
@@ -2792,7 +2805,7 @@
 
         const nextDate = new Date();
         nextDate.setDate(nextDate.getDate() + intervalDays);
-        const dueDate = nextDate.toISOString().split('T')[0];
+        const dueDate = getLocalDateStr(nextDate);
 
         return {
           newBox,
@@ -2806,7 +2819,7 @@
        * Prioritizes imported personal errors from Compo-Tutor and enforces today's completion cap.
        */
       async buildDailyQueue(config) {
-        const today = new Date().toISOString().split('T')[0];
+        const today = getLocalDateStr();
         const [rawStrategies, rawPhrases, sessionLogs] = await Promise.all([
           DB.getAll('strategies'),
           DB.getAll('phrases'),
@@ -3070,7 +3083,7 @@
             return;
           }
 
-          const today = new Date().toISOString().split('T')[0];
+          const today = getLocalDateStr();
           let imported = 0;
 
           for (let i = 1; i < rows.length; i++) {
@@ -3131,7 +3144,7 @@
             return;
           }
 
-          const today = new Date().toISOString().split('T')[0];
+          const today = getLocalDateStr();
           let imported = 0;
 
           for (let i = 1; i < rows.length; i++) {
@@ -3372,7 +3385,7 @@
         document.getElementById('dash-xp-bar-fill').style.width = `${rank.percent}%`;
 
         // Check if today's session has already been completed
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = getLocalDateStr();
         const sessionLogs = await DB.getAll('session_logs');
         const todayLog = sessionLogs.find(l => l.date === todayStr && l.completed);
 
@@ -3684,7 +3697,7 @@
         cleanCard.srs_box = sched.newBox;
         cleanCard.srs_interval = sched.intervalDays;
         cleanCard.due_date = sched.dueDate;
-        cleanCard.last_reviewed = new Date().toISOString().split('T')[0];
+        cleanCard.last_reviewed = getLocalDateStr();
         cleanCard.total_reviews = (cleanCard.total_reviews || 0) + 1;
         if (rating === 1) cleanCard.lapses = (cleanCard.lapses || 0) + 1;
 
@@ -3967,12 +3980,12 @@
         this.session.active = false;
         this.session.stage = 3;
 
-        const dateStr = new Date().toISOString().split('T')[0];
+        const dateStr = getLocalDateStr();
 
         // 1. Streak Calculation
         const yesterday = new Date();
         yesterday.setDate(yesterday.getDate() - 1);
-        const yestStr = yesterday.toISOString().split('T')[0];
+        const yestStr = getLocalDateStr(yesterday);
 
         if (this.config.last_streak_date === yestStr) {
           this.config.current_streak = (this.config.current_streak || 0) + 1;
@@ -4175,6 +4188,22 @@ ${sessionLog.stage2_pivotal_scene_text || '(No drafted scene entered)'}`;
         await DB.put('config', { ...this.config, key: 'settings' });
       },
 
+      async forceRefreshAppShell() {
+        try {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(r => r.unregister()));
+          }
+        } catch (err) {
+          console.warn('Cache refresh warning:', err);
+        }
+        window.location.reload();
+      },
+
       /**
        * Keyboard Shortcuts
        */
@@ -4328,7 +4357,7 @@ ${sessionLog.stage2_pivotal_scene_text || '(No drafted scene entered)'}`;
           anti_pattern_warning: document.getElementById('m-strat-antipattern').value.trim() || 'Use purposefully.',
           srs_box: 1,
           srs_interval: 1.0,
-          due_date: new Date().toISOString().split('T')[0],
+          due_date: getLocalDateStr(),
           last_reviewed: null,
           total_reviews: 0,
           lapses: 0
@@ -4360,7 +4389,7 @@ ${sessionLog.stage2_pivotal_scene_text || '(No drafted scene entered)'}`;
           anti_pattern: document.getElementById('m-phr-anti').value.trim() || 'Use purposefully.',
           srs_box: 1,
           srs_interval: 1.0,
-          due_date: new Date().toISOString().split('T')[0],
+          due_date: getLocalDateStr(),
           last_reviewed: null,
           total_reviews: 0,
           lapses: 0
@@ -4379,7 +4408,16 @@ ${sessionLog.stage2_pivotal_scene_text || '(No drafted scene entered)'}`;
      */
     if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!hadController || refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
       });
     }
 
