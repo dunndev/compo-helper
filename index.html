@@ -662,7 +662,7 @@
       <div class="brand-icon">✍️</div>
       <div>
         <div class="brand-title">CompoHelper English</div>
-        <div class="brand-subtitle">80/20 Upper Primary Routine (P5)</div>
+        <div class="brand-subtitle">80/20 Upper Primary Routine (P5) • <span id="hdr-app-version">v2.5.1</span></div>
       </div>
     </a>
 
@@ -1152,7 +1152,11 @@
           </div>
 
           <div style="margin-bottom: 1.25rem; padding: 1rem; background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-sm);">
-            <label style="font-size: 0.85rem; font-weight: 700; display: block; margin-bottom: 0.35rem;">App Updates (Offline Cache):</label>
+            <div class="flex-between flex-wrap" style="gap: 0.5rem; margin-bottom: 0.35rem;">
+              <label style="font-size: 0.85rem; font-weight: 700;">App Version &amp; Offline Cache:</label>
+              <span class="badge badge-primary" id="setting-version-badge">v2.5.1</span>
+            </div>
+            <p class="text-muted" id="setting-cache-status" style="font-size: 0.75rem; margin-bottom: 0.35rem;">Active SW Cache: checking...</p>
             <p class="text-muted" style="font-size: 0.75rem; margin-bottom: 0.6rem;">Clears only cached app files and fetches the latest version. Your streaks, XP, cards, and logs stay untouched.</p>
             <button class="btn btn-secondary btn-sm" onclick="UI.forceRefreshAppShell()">🔄 Refresh App Cache (Keeps Data)</button>
           </div>
@@ -1182,6 +1186,8 @@
   </div>
 
   <script>
+    const APP_VERSION = 'v2.5.1';
+
     function getLocalDateStr(date = new Date()) {
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -3340,6 +3346,8 @@
         this.config = { ...DEFAULT_CONFIG, ...(savedConfig || {}) };
         TTS.init();
         this.setupKeyboardListeners();
+        const hdrVer = document.getElementById('hdr-app-version');
+        if (hdrVer) hdrVer.textContent = APP_VERSION;
         this.updateGamificationHeader();
         this.renderDashboard();
       },
@@ -4171,6 +4179,23 @@ ${sessionLog.stage2_pivotal_scene_text || '(No drafted scene entered)'}`;
         const gateChk = document.getElementById('setting-typing-gate');
         if (gateChk) gateChk.checked = this.config.enforce_typing_gate !== false;
         TTS.populateSettingsVoiceSelect();
+        const verBadge = document.getElementById('setting-version-badge');
+        if (verBadge) verBadge.textContent = APP_VERSION;
+        const cacheEl = document.getElementById('setting-cache-status');
+        if (cacheEl) {
+          if ('caches' in window) {
+            try {
+              const keys = await caches.keys();
+              cacheEl.textContent = keys.length
+                ? `Active SW Cache: ${keys.join(', ')}`
+                : 'Active SW Cache: none (live network / uncached)';
+            } catch {
+              cacheEl.textContent = 'Active SW Cache: unavailable';
+            }
+          } else {
+            cacheEl.textContent = 'Active SW Cache: not used (local file / unsupported)';
+          }
+        }
       },
 
       async saveSettings() {

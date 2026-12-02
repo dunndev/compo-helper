@@ -1,5 +1,5 @@
 // Service Worker for CompoHelper English
-const CACHE_NAME = 'compo-helper-v2.5';
+const CACHE_NAME = 'compo-helper-v2.5.1';
 const ASSETS = [
   './',
   './index.html',
