@@ -68,6 +68,12 @@ def find_sgtestpaper_prompt_page(doc: Any) -> tuple[int, str] | None:
     return None
 
 
+def make_paper_id(pdf_path: Path) -> str:
+    """Return deterministic ID for a PDF filename stem."""
+    slug = re.sub(r"[^a-z0-9]+", "-", pdf_path.stem.lower()).strip("-") or "paper"
+    return f"pp-{slug}"
+
+
 def parse_paper_metadata(pdf_path: Path, page_text: str, title_override: str = "") -> dict[str, Any]:
     """Derive school, year, exam label, and topic title from filename and extracted page text."""
     stem = pdf_path.stem
@@ -102,9 +108,8 @@ def parse_paper_metadata(pdf_path: Path, page_text: str, title_override: str = "
     if not title:
         title = clean_stem[:80] or "Composition Prompt"
 
-    slug = re.sub(r"[^a-z0-9]+", "-", stem.lower()).strip("-") or "paper"
     return {
-        "id": f"pp-{slug}",
+        "id": make_paper_id(pdf_path),
         "school": school,
         "year": year,
         "exam": exam,
@@ -169,8 +174,11 @@ def extract_pdfs(
     quality: int,
     max_kb: int,
     dpi: int,
+    single_file: str | None = None,
+    force: bool = False,
+    overwrite: bool = False,
 ) -> int:
-    """Process all PDFs in input_dir and emit a CompoPaperPackV1 JSON bundle."""
+    """Process PDFs in input_dir and merge-upsert into a CompoPaperPackV1 JSON bundle."""
     try:
         import pymupdf as fitz  # PyMuPDF
         from PIL import Image
@@ -181,19 +189,51 @@ def extract_pdfs(
         )
         return 2
 
-    pdf_files = sorted(input_dir.glob("*.pdf"))
-    if not pdf_files:
-        print(f"No .pdf files found in {input_dir}", file=sys.stderr)
-        return 1
+    merged: dict[str, dict[str, Any]] = {}
+    if output_path.exists() and not overwrite:
+        try:
+            existing = json.loads(output_path.read_text(encoding="utf-8"))
+            if not isinstance(existing, dict) or not isinstance(existing.get("papers"), list):
+                raise ValueError("missing 'papers' array")
+            for item in existing["papers"]:
+                if isinstance(item, dict) and item.get("id"):
+                    merged[str(item["id"])] = item
+        except Exception as exc:
+            print(
+                f"Existing pack {output_path} could not be parsed ({exc}). Refusing to overwrite; pass --overwrite to rebuild.",
+                file=sys.stderr,
+            )
+            return 1
 
-    papers: list[dict[str, Any]] = []
-    skipped: list[str] = []
+    if single_file:
+        cand = input_dir / single_file
+        target = cand if cand.exists() else Path(single_file)
+        if not target.exists() or not target.is_file():
+            print(f"Target PDF not found: {single_file}", file=sys.stderr)
+            return 1
+        pdf_files = [target]
+    else:
+        pdf_files = sorted(input_dir.glob("*.pdf"))
+        if not pdf_files:
+            print(f"No .pdf files found in {input_dir}", file=sys.stderr)
+            return 1
+
+    allow_reextract = force or (explicit_page is not None) or (single_file is not None)
+    extracted_count = 0
+    already_count = 0
+    skipped: list[tuple[str, str]] = []
 
     for pdf_path in pdf_files:
+        pid = make_paper_id(pdf_path)
+        if pid in merged and not allow_reextract:
+            already_count += 1
+            print(f"KEEP {pdf_path.name} (already in pack)")
+            continue
+
         doc = fitz.open(pdf_path)
         try:
             if len(doc) == 0:
-                skipped.append(f"{pdf_path.name} (empty PDF)")
+                skipped.append((pdf_path.name, "empty PDF"))
                 continue
 
             chosen_idx: int | None = None
@@ -206,7 +246,7 @@ def extract_pdfs(
                     chosen_idx = idx
                     chosen_text = doc[idx].get_text("text") or ""
                 else:
-                    skipped.append(f"{pdf_path.name} (--page {explicit_page} out of range 1..{len(doc)})")
+                    skipped.append((pdf_path.name, f"--page {explicit_page} out of range 1..{len(doc)}"))
                     continue
             else:
                 sg_match = find_sgtestpaper_prompt_page(doc)
@@ -229,7 +269,7 @@ def extract_pdfs(
 
                     if best_score < 4:
                         reason = "scanned/no selectable text" if total_chars < 40 else f"low match score ({best_score})"
-                        skipped.append(f"{pdf_path.name} ({reason} — rerun with --page N)")
+                        skipped.append((pdf_path.name, reason))
                         continue
                     chosen_idx = best_idx
                     chosen_text = best_text
@@ -243,20 +283,19 @@ def extract_pdfs(
                 pil_img, max_width=max_width, quality=quality, max_kb=max_kb
             )
             meta = parse_paper_metadata(pdf_path, chosen_text, title_override=title_override)
-            papers.append(
-                {
-                    **meta,
-                    "image_data_url": data_url,
-                    "pictures": [
-                        {"id": "pic1", "label": "Picture 1"},
-                        {"id": "pic2", "label": "Picture 2"},
-                        {"id": "pic3", "label": "Picture 3"},
-                    ],
-                    "source_page": chosen_idx + 1,
-                    "size_kb": round(byte_len / 1024, 1),
-                }
-            )
-            print(f"OK  {pdf_path.name} (p.{chosen_idx + 1}) -> {byte_len // 1024} KB | {meta['title']}")
+            merged[meta["id"]] = {
+                **meta,
+                "image_data_url": data_url,
+                "pictures": [
+                    {"id": "pic1", "label": "Picture 1"},
+                    {"id": "pic2", "label": "Picture 2"},
+                    {"id": "pic3", "label": "Picture 3"},
+                ],
+                "source_page": chosen_idx + 1,
+                "size_kb": round(byte_len / 1024, 1),
+            }
+            extracted_count += 1
+            print(f"OK   {pdf_path.name} (p.{chosen_idx + 1}) -> {byte_len // 1024} KB | {meta['title']}")
         finally:
             doc.close()
 
@@ -264,26 +303,32 @@ def extract_pdfs(
         "packFormat": "compo-paper-pack",
         "packVersion": "1.0",
         "generatedAt": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "papers": papers,
+        "papers": list(merged.values()),
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(pack, indent=2), encoding="utf-8")
 
-    print(f"\nExtracted {len(papers)}/{len(pdf_files)} paper(s) -> {output_path}")
+    print(
+        f"\nSummary: +{extracted_count} added/updated, {already_count} already in pack, "
+        f"{len(skipped)} skipped | Total in pack: {len(merged)} -> {output_path}"
+    )
     if skipped:
-        print("Skipped (re-run with explicit --page N if scanned):")
-        for item in skipped:
-            print(f"  - {item}")
+        print("Skipped (fix a single file without touching others):")
+        for fname, reason in skipped:
+            print(f'  - {fname} ({reason}) -> .\\tools\\run_extract.bat --file "{fname}" --page N')
     return 0
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Extract P5 Paper 1 Continuous Writing 3-pic pages from local PDFs into CompoPaperPackV1 JSON."
+        description="Extract P5 Paper 1 Continuous Writing 3-pic pages from local PDFs into cumulative CompoPaperPackV1 JSON."
     )
     parser.add_argument("--input-dir", required=True, type=Path, help="Folder containing downloaded Paper 1 PDFs")
     parser.add_argument("--output", default=Path("compo-paper-pack.json"), type=Path, help="Output JSON pack path")
+    parser.add_argument("--file", dest="single_file", default=None, help="Extract only this PDF filename and merge into --output")
     parser.add_argument("--page", type=int, default=None, help="Explicit 1-based page number override for scanned PDFs")
+    parser.add_argument("--force", action="store_true", help="Re-extract PDFs even if already present in --output")
+    parser.add_argument("--overwrite", action="store_true", help="Discard existing --output pack and rebuild from scratch")
     parser.add_argument("--crop-mode", choices=["auto", "full"], default="auto", help="Trim outer whitespace (auto) or keep full page")
     parser.add_argument("--max-width", type=int, default=1000, help="Max image width in px (default: 1000)")
     parser.add_argument("--quality", type=int, default=75, help="Initial WebP quality (default: 75)")
@@ -307,6 +352,9 @@ def main(argv: list[str] | None = None) -> int:
         quality=args.quality,
         max_kb=args.max_kb,
         dpi=args.dpi,
+        single_file=args.single_file,
+        force=args.force,
+        overwrite=args.overwrite,
     )
 
 
