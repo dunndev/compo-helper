@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CompoHelper English - 80/20 Upper Primary Composition Routine</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1e293b">
@@ -730,6 +730,55 @@
       max-height: none;
       cursor: zoom-out;
     }
+    .paper-preview-img {
+      display: block;
+      max-width: 100%;
+      max-height: 560px;
+      width: auto;
+      height: auto;
+      background: #ffffff;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      cursor: zoom-in;
+      margin: 0.45rem auto 0;
+    }
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(2, 6, 23, 0.94);
+      display: flex;
+      flex-direction: column;
+      padding: 0.75rem;
+    }
+    .lightbox-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.25rem 0.75rem;
+      flex-shrink: 0;
+    }
+    .lightbox-stage {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-bottom: 1.5rem;
+    }
+    .lightbox-img {
+      max-width: 100%;
+      width: min(100%, 960px);
+      height: auto;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+    }
+    .lightbox-img.zoomed {
+      max-width: none;
+      width: 1400px;
+    }
     .blueprint-beat {
       border-left: 3px solid var(--primary);
       padding: 0.45rem 0.75rem;
@@ -799,7 +848,7 @@
       <div class="brand-icon">✍️</div>
       <div>
         <div class="brand-title">CompoHelper English</div>
-        <div class="brand-subtitle">80/20 Upper Primary Routine (P5) • <span id="hdr-app-version">v2.6.1</span></div>
+        <div class="brand-subtitle">80/20 Upper Primary Routine (P5) • <span id="hdr-app-version">v2.6.2</span></div>
       </div>
     </a>
 
@@ -1178,7 +1227,11 @@
               <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-pl-remove-photo" onclick="Planner.clearPhoto()">✕ Remove Photo</button>
             </div>
             <div id="pl-photo-preview-wrap" class="hidden mt-1">
-              <img id="pl-photo-preview" alt="3-Picture Stimulus Preview" style="max-width: 100%; max-height: 260px; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+              <div class="flex-between flex-wrap" style="gap: 0.4rem;">
+                <span class="text-muted" style="font-size: 0.75rem;">Tap image for full-screen view</span>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.openLightbox()">🔍 Full Size</button>
+              </div>
+              <img id="pl-photo-preview" class="paper-preview-img" alt="3-Picture Stimulus Preview" onclick="Planner.openLightbox()">
             </div>
           </div>
 
@@ -1332,8 +1385,11 @@
 
         <div class="blueprint-card">
           <div id="bp-photo-wrap" class="hidden" style="margin-bottom: 0.85rem;">
-            <img id="bp-photo-img" class="blueprint-thumb" alt="3-Picture Stimulus" title="Tap to zoom" onclick="this.classList.toggle('expanded')">
-            <div class="text-muted" style="font-size: 0.72rem; margin-top: 0.2rem;">Tap image to zoom in/out while writing on paper.</div>
+            <div class="flex-between flex-wrap" style="gap: 0.4rem;">
+              <span class="text-muted" style="font-size: 0.74rem;">Tap image for full-screen paper view</span>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.openLightbox()">🔍 Full Size</button>
+            </div>
+            <img id="bp-photo-img" class="paper-preview-img" style="max-height: 360px;" alt="3-Picture Stimulus" title="Tap for full-screen view" onclick="Planner.openLightbox(this.src)">
           </div>
 
           <div id="bp-pics-roles" style="margin-bottom: 0.75rem; font-size: 0.86rem;"></div>
@@ -1561,7 +1617,7 @@
           <div style="margin-bottom: 1.25rem; padding: 1rem; background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-sm);">
             <div class="flex-between flex-wrap" style="gap: 0.5rem; margin-bottom: 0.35rem;">
               <label style="font-size: 0.85rem; font-weight: 700;">App Version &amp; Offline Cache:</label>
-              <span class="badge badge-primary" id="setting-version-badge">v2.6.1</span>
+              <span class="badge badge-primary" id="setting-version-badge">v2.6.2</span>
             </div>
             <p class="text-muted" id="setting-cache-status" style="font-size: 0.75rem; margin-bottom: 0.35rem;">Active SW Cache: checking...</p>
             <p class="text-muted" style="font-size: 0.75rem; margin-bottom: 0.6rem;">Clears only cached app files and fetches the latest version. Your streaks, XP, cards, and logs stay untouched.</p>
@@ -1592,8 +1648,22 @@
     </div>
   </div>
 
+  <!-- MODAL: FULL-SCREEN 3-PIC PAPER LIGHTBOX -->
+  <div id="modal-img-lightbox" class="lightbox-backdrop hidden" onclick="if (event.target === this) Planner.closeLightbox()">
+    <div class="lightbox-bar">
+      <span id="lightbox-title" style="font-weight: 700; font-size: 0.9rem; color: #e2e8f0;">3-Picture Paper View</span>
+      <div class="flex-row">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-lightbox-zoom" onclick="Planner.toggleLightboxZoom()">🔍 Zoom 140%</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="Planner.closeLightbox()">✕ Close</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" onclick="if (event.target === this) Planner.closeLightbox()">
+      <img id="lightbox-img" class="lightbox-img" alt="Full-size 3-Picture Paper">
+    </div>
+  </div>
+
   <script>
-    const APP_VERSION = 'v2.6.1';
+    const APP_VERSION = 'v2.6.2';
 
     function getLocalDateStr(date = new Date()) {
       const y = date.getFullYear();
@@ -4225,7 +4295,7 @@
             document.getElementById(`pl-pic-lbl-${i}`).value = pic.label || `Picture ${i + 1}`;
           });
           preview.classList.remove('hidden');
-          preview.innerHTML = `<strong>${this.escapeHtml(pp.school)} (${this.escapeHtml(pp.year)})</strong> — ${this.escapeHtml(pp.exam)}${pp.image_data_url ? `<div class="mt-1"><img src="${pp.image_data_url}" style="max-width:100%;max-height:220px;border-radius:6px;"></div>` : ''}`;
+          preview.innerHTML = `<div class="flex-between flex-wrap" style="gap:0.5rem;"><div><strong>${this.escapeHtml(pp.school)} (${this.escapeHtml(pp.year)})</strong> — ${this.escapeHtml(pp.exam)}</div>${pp.image_data_url ? '<button type="button" class="btn btn-primary btn-sm" onclick="Planner.openLightbox()">🔍 Full Size</button>' : ''}</div>${pp.image_data_url ? `<img src="${pp.image_data_url}" class="paper-preview-img" alt="3-Picture Prompt" title="Tap for full-screen view" onclick="Planner.openLightbox()"><div class="text-muted text-center" style="font-size:0.74rem;margin-top:0.25rem;">Tap image or click Full Size to inspect all 3 pictures clearly.</div>` : ''}`;
         } else {
           const pr = this.state.promptsCache.find(x => x.id === id);
           if (!pr) return;
@@ -4764,6 +4834,35 @@
         if (!el || !PlannerDB.instance) return;
         const packs = await PlannerDB.getAll('paper_packs');
         el.textContent = `${packs.length} local paper${packs.length === 1 ? '' : 's'}`;
+      },
+
+      openLightbox(overrideSrc = null) {
+        const src = overrideSrc || this.state.imageDataUrl || this.state.currentPlan?.image_data_url;
+        if (!src) return;
+        const modal = document.getElementById('modal-img-lightbox');
+        const img = document.getElementById('lightbox-img');
+        const btn = document.getElementById('btn-lightbox-zoom');
+        const titleEl = document.getElementById('lightbox-title');
+        if (!modal || !img) return;
+        img.src = src;
+        img.classList.remove('zoomed');
+        if (btn) btn.textContent = '🔍 Zoom 140%';
+        const currentTitle = document.getElementById('pl-title')?.value?.trim() || this.state.currentPlan?.title || '3-Picture Paper View';
+        if (titleEl) titleEl.textContent = currentTitle;
+        modal.classList.remove('hidden');
+      },
+
+      toggleLightboxZoom() {
+        const img = document.getElementById('lightbox-img');
+        const btn = document.getElementById('btn-lightbox-zoom');
+        if (!img) return;
+        const zoomed = img.classList.toggle('zoomed');
+        if (btn) btn.textContent = zoomed ? '↔ Fit Screen' : '🔍 Zoom 140%';
+      },
+
+      closeLightbox() {
+        const modal = document.getElementById('modal-img-lightbox');
+        if (modal) modal.classList.add('hidden');
       }
     };
 
@@ -5751,6 +5850,9 @@ ${sessionLog.stage2_pivotal_scene_text || '(No drafted scene entered)'}`;
        */
       setupKeyboardListeners() {
         window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && typeof Planner !== 'undefined') {
+            Planner.closeLightbox();
+          }
           if (['TEXTAREA', 'INPUT', 'SELECT'].includes(e.target.tagName)) {
             return;
           }
