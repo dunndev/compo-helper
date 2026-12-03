@@ -1346,7 +1346,6 @@
             <span class="timer-badge" id="pl-timer" title="Optional 5-minute planning timer">05:00</span>
             <button type="button" class="btn btn-secondary btn-sm" id="btn-pl-timer-toggle" onclick="Planner.toggleWizardTimer()">⏱️ 5m Timer</button>
             <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-pl-timer-reset" onclick="Planner.resetWizardTimer()" title="Reset 5-Min Timer">↺</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="Planner.startMahaBodhiDemo()">👀 Maha Bodhi Demo</button>
             <button type="button" class="btn btn-secondary btn-sm" id="btn-pl-history" onclick="Planner.showHistory()">📜 Past Plans</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="UI.showView('dashboard')">← Dashboard</button>
           </div>
@@ -1860,7 +1859,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.7.1';
+    const APP_VERSION = 'v2.7.2';
 
     function getLocalDateStr(date = new Date()) {
       const y = date.getFullYear();
