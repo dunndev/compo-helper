@@ -838,3 +838,12 @@ The **Live 5-Min Pre-Write Companion** (`📝 Plan` top-level view) eliminates "
 | **App-crutch dependency in real exam hall** | Pedagogical | Medium | Plot Doctor warns on verbose bullets (`> 22 words`), keeping the workflow 1-to-1 with 3-minute pencil exam-margin notes. |
 
 *Phase 3 Implementation & Phase 4 Verification completed for `v2.6.0`.*
+
+---
+
+### 13.9 Simplified 3-Step Story Planner & Worked Demo Case (`v2.7.0`)
+- **3-Step Guided Wizard (`#view-planner`):** Replaced the single-page 16-control wall-of-form with a progressive 3-step wizard (`1. Pictures` → `2. Tough Choice` → `3. Story Steps`), compact Recap Strip on Steps 2–3, inline step validation hints next to `← Back` / `Next Step →`, and plain-English kid labels.
+- **Touch-Friendly Picture Cards:** Tapping a picture card selects/deselects it (max 2) and reveals 3 touchable role pills (`Starts the problem` → `triggers_problem`, `Makes it worse` → `escalates_conflict`, `Big turning point` → `drives_climax`), replacing the disabled `<select>` dropdowns.
+- **Merged Step 2 Field:** Merged `Theme-Proof Action` and `Brave / Right Choice` into a single `💪 Brave Action (Proves the Topic)` input (`#pl-theme-verb`), syncing both `theme_proof_verb` and `dilemma_right` in saved `prewrite_plans` records and `Compo-Tutor` exports for 100% backward compatibility.
+- **Collapsed Optional Tools:** Tucked the 3-phrase picker inside an expandable `<details>` toggle on Step 3 (without `[B1]` jargon) and collapsed the optional 45-minute writing pacing bar on the Blueprint view until tapped.
+- **Maha Bodhi 2025 Interactive Demo (`"Making an improvement"`):** Added `👀 Maha Bodhi Demo` / `👀 See Example` CTA that populates all 3 steps with a complete worked example, per-step coaching tips, and a non-destructive Blueprint preview (`is_demo: true`, never persisted to `prewrite_plans` or mutating daily XP). Uses the locally imported Maha Bodhi paper scan (`pp-p5-english-eoy-2025-mahabodhi-compo`) when present in `CompoHelperPlannerDB.paper_packs`, and falls back to a copyright-safe 3-card text description otherwise.

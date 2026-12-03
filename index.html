@@ -601,7 +601,7 @@
     .hidden { display: none !important; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: auto; }
 
-    /* 3-Picture Stimulus Cards (Stage 2 Plan Sprint) */
+    /* 3-Picture Stimulus Cards (Stage 2 Plan Sprint & Story Planner) */
     .pic-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -615,12 +615,18 @@
       padding: 0.85rem;
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
-      transition: border-color 0.15s, background 0.15s;
+      gap: 0.5rem;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    }
+    .pic-card.interactive {
+      cursor: pointer;
+    }
+    .pic-card.interactive:hover {
+      border-color: var(--border-light);
     }
     .pic-card.selected {
       border-color: var(--primary);
-      background: rgba(59, 130, 246, 0.12);
+      background: rgba(59, 130, 246, 0.14);
     }
     .pic-role-select {
       width: 100%;
@@ -632,6 +638,34 @@
       font-size: 0.82rem;
       min-height: 36px;
     }
+    .pic-role-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-top: 0.15rem;
+    }
+    .pic-role-pill {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.42rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .pic-role-pill:hover {
+      border-color: var(--primary-light);
+      color: var(--text);
+    }
+    .pic-role-pill.active {
+      background: var(--primary);
+      border-color: var(--primary-light);
+      color: #fff;
+    }
     .shake-warn {
       animation: shake 0.3s ease;
     }
@@ -641,28 +675,149 @@
       75% { transform: translateX(4px); }
     }
 
-    /* Live Pre-Write Companion (v2.6.0) */
-    .planner-tabs {
+    /* Simplified 3-Step Story Planner & Demo Mode (v2.7.0) */
+    .wizard-stepper {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 0.5rem;
       margin: 0.75rem 0 1rem;
     }
-    .planner-tab {
+    .wizard-step-btn {
       background: var(--surface-card);
       border: 1.5px solid var(--border);
       color: var(--text-muted);
       border-radius: var(--radius-sm);
-      padding: 0.55rem 0.6rem;
-      font-size: 0.82rem;
+      padding: 0.6rem 0.65rem;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
       transition: all 0.15s ease;
     }
-    .planner-tab.active {
-      background: rgba(59, 130, 246, 0.18);
+    .wizard-step-btn.active {
+      background: rgba(59, 130, 246, 0.2);
       border-color: var(--primary);
+      color: #fff;
+    }
+    .wizard-step-btn.done {
+      background: var(--success-surface);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+    .wizard-step-btn.locked {
+      opacity: 0.55;
+    }
+    .demo-empty-cta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px dashed rgba(96, 165, 250, 0.5);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.9rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.84rem;
+    }
+    .demo-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.95rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.84rem;
+    }
+    .demo-tip-box {
+      background: rgba(59, 130, 246, 0.12);
+      border-left: 3px solid var(--primary-light);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.83rem;
+      color: #dbeafe;
+    }
+    .demo-pic-fallback-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+    .demo-pic-fallback-card {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem;
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+    .wizard-recap-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.85rem;
+      margin-bottom: 0.9rem;
+      font-size: 0.82rem;
+    }
+    .wizard-panel {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .wizard-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.9rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+    .optional-phrases-details {
+      margin-top: 0.9rem;
+      background: rgba(139, 92, 246, 0.08);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+    }
+    .optional-phrases-details summary {
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #ddd6fe;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .optional-phrases-details summary::-webkit-details-marker {
+      display: none;
+    }
+    .pacing-details {
+      margin-top: 1rem;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 0.95rem;
+    }
+    .pacing-details summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 800;
       color: var(--text);
     }
     .dilemma-grid {
@@ -670,27 +825,17 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 0.75rem;
       margin-top: 0.5rem;
+      align-items: stretch;
     }
-    .gate-pills {
+    .dilemma-grid > div {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.45rem;
-      margin-bottom: 0.65rem;
+      flex-direction: column;
     }
-    .gate-pill {
-      padding: 0.25rem 0.65rem;
-      border-radius: 9999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      border: 1px solid var(--border);
-      background: var(--surface-card);
-      color: var(--text-muted);
-    }
-    .gate-pill.ok {
-      background: var(--success-surface);
-      border-color: rgba(16, 185, 129, 0.5);
-      color: #6ee7b7;
+    .dilemma-grid textarea {
+      margin-top: auto;
+      min-height: 84px;
+      line-height: 1.45;
+      resize: vertical;
     }
     .ammo-chip {
       display: inline-flex;
@@ -832,8 +977,10 @@
       .btn-lg { width: 100%; }
       .leitner-grid { grid-template-columns: repeat(3, 1fr); }
       .pic-grid { grid-template-columns: 1fr; }
-      .planner-tabs { grid-template-columns: 1fr; }
+      .wizard-stepper { grid-template-columns: 1fr; }
+      .demo-pic-fallback-grid { grid-template-columns: 1fr; }
       .dilemma-grid { grid-template-columns: 1fr; }
+      .wizard-footer { flex-direction: column; align-items: stretch; }
       .rating-grid { display: flex; flex-direction: column; width: 100%; gap: 0.5rem; }
       .rank-hero { flex-direction: column; align-items: stretch; }
       .rank-progress-wrap { max-width: 100%; }
@@ -1186,54 +1333,73 @@
       </div>
     </section>
 
-    <!-- VIEW 4B: LIVE 5-MIN PRE-WRITE COMPANION -->
+    <!-- VIEW 4B: SIMPLIFIED 3-STEP STORY PLANNER -->
     <section id="view-planner" class="view hidden">
-      <!-- Sub-view A: Guided 4-Part Pre-Write Wizard -->
+      <!-- Sub-view A: Guided 3-Step Pre-Write Wizard -->
       <div id="planner-wizard-wrap" class="card">
         <div class="card-header">
           <div>
-            <h2 style="font-size: 1.35rem; font-weight: 800;">📝 5-Min Live Pre-Write Companion</h2>
-            <p class="text-muted" style="font-size: 0.85rem;">Lock your pictures, dilemma, and 4 pencil-short beats BEFORE writing on foolscap paper.</p>
+            <h2 style="font-size: 1.35rem; font-weight: 800;">📝 Story Planner</h2>
+            <p class="text-muted" style="font-size: 0.85rem;">Plan your story in 3 quick steps before writing on paper.</p>
           </div>
-          <div class="flex-row flex-wrap">
-            <span class="timer-badge" id="pl-timer" title="5-Minute Soft Planning Target">05:00</span>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-pl-timer-toggle" onclick="Planner.toggleWizardTimer()">▶ Start 5m</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.resetWizardTimer()" title="Reset 5-Min Timer">↺</button>
-            <button class="btn btn-secondary btn-sm" id="btn-pl-history" onclick="Planner.showHistory()">📜 Past Plans</button>
-            <button class="btn btn-secondary btn-sm" onclick="UI.showView('dashboard')">← Dashboard</button>
+          <div class="flex-row flex-wrap" style="gap: 0.45rem;">
+            <span class="timer-badge" id="pl-timer" title="Optional 5-minute planning timer">05:00</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-pl-timer-toggle" onclick="Planner.toggleWizardTimer()">⏱️ 5m Timer</button>
+            <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-pl-timer-reset" onclick="Planner.resetWizardTimer()" title="Reset 5-Min Timer">↺</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="Planner.startMahaBodhiDemo()">👀 Maha Bodhi Demo</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-pl-history" onclick="Planner.showHistory()">📜 Past Plans</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="UI.showView('dashboard')">← Dashboard</button>
           </div>
         </div>
 
-        <!-- Step 1: 3-Pic Stimulus Intake -->
-        <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.1rem;">
-          <div class="flex-between flex-wrap" style="gap: 0.5rem;">
-            <div style="font-size: 0.9rem; font-weight: 800; color: var(--primary-light);">1. Load 3-Picture Stimulus &amp; Assign Causal Role</div>
-            <span class="badge badge-level-4" style="font-size: 0.7rem;">Pick 1–2 Pics (No Touch-and-Go!)</span>
+        <!-- Blank-State Helper Callout -->
+        <div id="pl-empty-demo-cta" class="demo-empty-cta">
+          <span>Not sure how to start? Walk through a worked example: <strong>Maha Bodhi 2025 — "Making an improvement"</strong></span>
+          <button type="button" class="btn btn-primary btn-sm" onclick="Planner.startMahaBodhiDemo()">👀 See Example</button>
+        </div>
+
+        <!-- Active Demo Banner -->
+        <div id="pl-demo-banner" class="demo-banner hidden">
+          <div>
+            <strong>🎓 Guided Example: Maha Bodhi 2025 — "Making an improvement"</strong>
+            <div class="text-muted" style="font-size: 0.78rem;">Click Next Step to see how each part fits together, or jump straight to the final plan.</div>
+          </div>
+          <div class="flex-row flex-wrap" style="gap: 0.45rem;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="Planner.jumpToDemoBlueprint()">✨ Jump to Final Plan</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.exitDemoAndReset()">📝 Clear &amp; Plan My Own</button>
+          </div>
+        </div>
+
+        <!-- 3-Step Progress Bar -->
+        <div class="wizard-stepper" id="pl-stepper">
+          <button type="button" class="wizard-step-btn active" id="pl-step-btn-1" onclick="Planner.goToStep(1)">1. Pictures</button>
+          <button type="button" class="wizard-step-btn" id="pl-step-btn-2" onclick="Planner.goToStep(2)">2. Tough Choice</button>
+          <button type="button" class="wizard-step-btn" id="pl-step-btn-3" onclick="Planner.goToStep(3)">3. Story Steps</button>
+        </div>
+
+        <!-- Compact Recap Strip (Steps 2 & 3) -->
+        <div id="pl-recap-strip" class="wizard-recap-strip hidden"></div>
+
+        <!-- STEP 1: Topic & Pictures -->
+        <div id="pl-step-1" class="wizard-panel">
+          <div id="pl-demo-tip-1" class="demo-tip-box hidden"></div>
+
+          <div style="margin-bottom: 0.85rem;">
+            <label for="pl-bank-select" style="font-size: 0.84rem; font-weight: 700; display: block; margin-bottom: 0.35rem;">Pick a practice paper or topic (or use your own worksheet):</label>
+            <div class="flex-row flex-wrap" style="gap: 0.5rem;">
+              <select id="pl-bank-select" onchange="Planner.selectBankPrompt(this.value)" style="flex: 1; min-width: 220px;"></select>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.toggleCameraPanel()">📷 Snap / Upload Photo</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.focusCustomTopic()">✏️ Type Own Topic</button>
+            </div>
           </div>
 
-          <div class="planner-tabs">
-            <button type="button" class="planner-tab active" id="pl-tab-bank" onclick="Planner.switchInputTab('bank')">📚 Prompt Bank &amp; Local Papers</button>
-            <button type="button" class="planner-tab" id="pl-tab-labels" onclick="Planner.switchInputTab('labels')">✏️ 3 Quick Labels</button>
-            <button type="button" class="planner-tab" id="pl-tab-camera" onclick="Planner.switchInputTab('camera')">📷 Snap / Upload Paper</button>
-          </div>
-
-          <div id="pl-panel-bank" style="margin-bottom: 0.85rem;">
-            <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.35rem;">Choose Built-In P5 Prompt or Imported Local Paper:</label>
-            <select id="pl-bank-select" onchange="Planner.selectBankPrompt(this.value)"></select>
-            <div id="pl-bank-preview" class="mt-1 hidden" style="background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.65rem; font-size: 0.8rem;"></div>
-          </div>
-
-          <div id="pl-panel-labels" class="hidden" style="margin-bottom: 0.65rem;">
-            <p class="text-muted" style="font-size: 0.8rem;">Type the composition title and 3 short picture labels from your printed worksheet below.</p>
-          </div>
-
-          <div id="pl-panel-camera" class="hidden" style="margin-bottom: 0.85rem;">
+          <div id="pl-panel-camera" class="hidden" style="background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem; margin-bottom: 0.85rem;">
             <div class="flex-row flex-wrap" style="gap: 0.65rem;">
               <label class="btn btn-primary btn-sm" style="cursor: pointer;">
-                📷 Snap / Pick 3-Pic Photo
+                📷 Choose Photo
                 <input type="file" id="pl-photo-input" accept="image/*" capture="environment" style="display: none;" onchange="Planner.handlePhotoUpload(event)">
               </label>
-              <span class="text-muted" id="pl-photo-meta" style="font-size: 0.78rem;">Compressed locally on device (WebP ≤150 KB). Never uploaded.</span>
+              <span class="text-muted" id="pl-photo-meta" style="font-size: 0.78rem;">Stays on your device only. Never uploaded.</span>
               <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-pl-remove-photo" onclick="Planner.clearPhoto()">✕ Remove Photo</button>
             </div>
             <div id="pl-photo-preview-wrap" class="hidden mt-1">
@@ -1245,135 +1411,162 @@
             </div>
           </div>
 
-          <div style="margin-bottom: 0.75rem;">
-            <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.25rem;">Composition Topic / Title *</label>
-            <input type="text" id="pl-title" oninput="Planner.onInputChanged()" placeholder="e.g. Losing Something Precious / An Act of Honesty">
+          <div id="pl-bank-preview" class="hidden" style="background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem; font-size: 0.82rem; margin-bottom: 0.85rem;"></div>
+
+          <div style="margin-bottom: 0.85rem;">
+            <label for="pl-title" style="font-size: 0.84rem; font-weight: 700; display: block; margin-bottom: 0.25rem;">Composition Topic / Title *</label>
+            <input type="text" id="pl-title" oninput="Planner.onInputChanged()" placeholder="e.g. Making an improvement">
+          </div>
+
+          <div class="flex-between flex-wrap" style="gap: 0.5rem;">
+            <div style="font-size: 0.86rem; font-weight: 800; color: var(--primary-light);">Tap 1 or 2 pictures you will focus on, then pick what each does:</div>
+            <span class="badge badge-level-4" style="font-size: 0.72rem;">Pick 1–2 Pics Only</span>
+          </div>
+
+          <div id="pl-pic-limit-msg" class="alert-box alert-warning hidden" style="margin: 0.6rem 0 0; padding: 0.5rem 0.75rem; font-size: 0.8rem;">
+            Pick only 1 or 2 pictures so your story stays clear and focused! Uncheck one first to swap.
           </div>
 
           <div class="pic-grid" id="pl-pics-grid">
-            <div class="pic-card" id="pl-pic-card-0">
-              <label style="display:flex;align-items:center;gap:0.45rem;font-weight:700;font-size:0.84rem;cursor:pointer;">
-                <input type="checkbox" id="pl-pic-chk-0" onchange="Planner.onPicToggle(0)" style="width:17px;height:17px;accent-color:var(--primary);">
+            <div class="pic-card interactive" id="pl-pic-card-0" onclick="Planner.onPicToggle(0, true)">
+              <label style="display:flex;align-items:center;gap:0.45rem;font-weight:800;font-size:0.86rem;cursor:pointer;" onclick="event.stopPropagation()">
+                <input type="checkbox" id="pl-pic-chk-0" onchange="Planner.onPicToggle(0, false)" style="width:18px;height:18px;accent-color:var(--primary);">
                 <span>Picture 1</span>
               </label>
-              <input type="text" id="pl-pic-lbl-0" oninput="Planner.onInputChanged()" placeholder="Short label (e.g. Broken watch)" style="font-size:0.8rem;padding:0.4rem;">
-              <select class="pic-role-select" id="pl-pic-role-0" onchange="Planner.onInputChanged()" disabled>
-                <option value="">Select causal role...</option>
-                <option value="triggers_problem">Triggers the Problem</option>
-                <option value="escalates_conflict">Escalates Conflict</option>
-                <option value="drives_climax">Drives Climax Choice</option>
-              </select>
+              <input type="text" id="pl-pic-lbl-0" onclick="event.stopPropagation()" oninput="Planner.onInputChanged()" placeholder="What's in Picture 1?" style="font-size:0.8rem;padding:0.42rem;">
+              <div class="pic-role-pills hidden" id="pl-pic-roles-0">
+                <button type="button" class="pic-role-pill" data-role="triggers_problem" onclick="event.stopPropagation(); Planner.selectPicRole(0, 'triggers_problem')">Starts the problem</button>
+                <button type="button" class="pic-role-pill" data-role="escalates_conflict" onclick="event.stopPropagation(); Planner.selectPicRole(0, 'escalates_conflict')">Makes it worse</button>
+                <button type="button" class="pic-role-pill" data-role="drives_climax" onclick="event.stopPropagation(); Planner.selectPicRole(0, 'drives_climax')">Big turning point</button>
+              </div>
             </div>
-            <div class="pic-card" id="pl-pic-card-1">
-              <label style="display:flex;align-items:center;gap:0.45rem;font-weight:700;font-size:0.84rem;cursor:pointer;">
-                <input type="checkbox" id="pl-pic-chk-1" onchange="Planner.onPicToggle(1)" style="width:17px;height:17px;accent-color:var(--primary);">
+
+            <div class="pic-card interactive" id="pl-pic-card-1" onclick="Planner.onPicToggle(1, true)">
+              <label style="display:flex;align-items:center;gap:0.45rem;font-weight:800;font-size:0.86rem;cursor:pointer;" onclick="event.stopPropagation()">
+                <input type="checkbox" id="pl-pic-chk-1" onchange="Planner.onPicToggle(1, false)" style="width:18px;height:18px;accent-color:var(--primary);">
                 <span>Picture 2</span>
               </label>
-              <input type="text" id="pl-pic-lbl-1" oninput="Planner.onInputChanged()" placeholder="Short label (e.g. Crowd watching)" style="font-size:0.8rem;padding:0.4rem;">
-              <select class="pic-role-select" id="pl-pic-role-1" onchange="Planner.onInputChanged()" disabled>
-                <option value="">Select causal role...</option>
-                <option value="triggers_problem">Triggers the Problem</option>
-                <option value="escalates_conflict">Escalates Conflict</option>
-                <option value="drives_climax">Drives Climax Choice</option>
-              </select>
+              <input type="text" id="pl-pic-lbl-1" onclick="event.stopPropagation()" oninput="Planner.onInputChanged()" placeholder="What's in Picture 2?" style="font-size:0.8rem;padding:0.42rem;">
+              <div class="pic-role-pills hidden" id="pl-pic-roles-1">
+                <button type="button" class="pic-role-pill" data-role="triggers_problem" onclick="event.stopPropagation(); Planner.selectPicRole(1, 'triggers_problem')">Starts the problem</button>
+                <button type="button" class="pic-role-pill" data-role="escalates_conflict" onclick="event.stopPropagation(); Planner.selectPicRole(1, 'escalates_conflict')">Makes it worse</button>
+                <button type="button" class="pic-role-pill" data-role="drives_climax" onclick="event.stopPropagation(); Planner.selectPicRole(1, 'drives_climax')">Big turning point</button>
+              </div>
             </div>
-            <div class="pic-card" id="pl-pic-card-2">
-              <label style="display:flex;align-items:center;gap:0.45rem;font-weight:700;font-size:0.84rem;cursor:pointer;">
-                <input type="checkbox" id="pl-pic-chk-2" onchange="Planner.onPicToggle(2)" style="width:17px;height:17px;accent-color:var(--primary);">
+
+            <div class="pic-card interactive" id="pl-pic-card-2" onclick="Planner.onPicToggle(2, true)">
+              <label style="display:flex;align-items:center;gap:0.45rem;font-weight:800;font-size:0.86rem;cursor:pointer;" onclick="event.stopPropagation()">
+                <input type="checkbox" id="pl-pic-chk-2" onchange="Planner.onPicToggle(2, false)" style="width:18px;height:18px;accent-color:var(--primary);">
                 <span>Picture 3</span>
               </label>
-              <input type="text" id="pl-pic-lbl-2" oninput="Planner.onInputChanged()" placeholder="Short label (e.g. Apology note)" style="font-size:0.8rem;padding:0.4rem;">
-              <select class="pic-role-select" id="pl-pic-role-2" onchange="Planner.onInputChanged()" disabled>
-                <option value="">Select causal role...</option>
-                <option value="triggers_problem">Triggers the Problem</option>
-                <option value="escalates_conflict">Escalates Conflict</option>
-                <option value="drives_climax">Drives Climax Choice</option>
-              </select>
+              <input type="text" id="pl-pic-lbl-2" onclick="event.stopPropagation()" oninput="Planner.onInputChanged()" placeholder="What's in Picture 3?" style="font-size:0.8rem;padding:0.42rem;">
+              <div class="pic-role-pills hidden" id="pl-pic-roles-2">
+                <button type="button" class="pic-role-pill" data-role="triggers_problem" onclick="event.stopPropagation(); Planner.selectPicRole(2, 'triggers_problem')">Starts the problem</button>
+                <button type="button" class="pic-role-pill" data-role="escalates_conflict" onclick="Planner.selectPicRole(2, 'escalates_conflict')">Makes it worse</button>
+                <button type="button" class="pic-role-pill" data-role="drives_climax" onclick="event.stopPropagation(); Planner.selectPicRole(2, 'drives_climax')">Big turning point</button>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Step 2: Theme Lock & Dilemma Fork -->
-        <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.1rem;">
-          <div style="font-size: 0.9rem; font-weight: 800; color: var(--primary-light); margin-bottom: 0.5rem;">2. Theme Lock &amp; Dilemma Fork (Kill "Instant Saint" Plots)</div>
-          <div>
-            <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.25rem;">Theme-Proof Action (What exact action proves the topic? ≥ 2 words)</label>
-            <input type="text" id="pl-theme-verb" oninput="Planner.onInputChanged()" placeholder="e.g. Return the locket despite missing the bus">
-            <div class="chip-container mt-1" id="pl-theme-starter-chips"></div>
+        <!-- STEP 2: The Tough Choice -->
+        <div id="pl-step-2" class="wizard-panel hidden">
+          <div id="pl-demo-tip-2" class="demo-tip-box hidden"></div>
+
+          <div style="margin-bottom: 0.75rem;">
+            <h3 style="font-size: 1rem; font-weight: 800; color: var(--primary-light);">Step 2: What is the Tough Choice?</h3>
+            <p class="text-muted" style="font-size: 0.82rem;">Good stories show a real struggle — not a character who instantly does the right thing.</p>
           </div>
 
           <div class="dilemma-grid">
             <div>
-              <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Easy / Selfish Option (≥ 2 words)</label>
-              <input type="text" id="pl-dilemma-easy" oninput="Planner.onInputChanged()" placeholder="e.g. Walk away quietly">
+              <label for="pl-dilemma-easy" style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.35rem;">😈 Easy / Tempting Way (≥ 2w)</label>
+              <textarea id="pl-dilemma-easy" rows="3" oninput="Planner.onInputChanged()" placeholder="e.g. Play one more match and ignore homework"></textarea>
             </div>
             <div>
-              <label style="font-size: 0.78rem; font-weight: 700; color: #6ee7b7; display: block; margin-bottom: 0.25rem;">Brave / Right Choice (≥ 2 words)</label>
-              <input type="text" id="pl-dilemma-right" oninput="Planner.onInputChanged()" placeholder="e.g. Hand it in">
+              <label for="pl-theme-verb" style="font-size: 0.82rem; font-weight: 700; color: #6ee7b7; display: block; margin-bottom: 0.35rem;">💪 Brave Action — Proves Topic (≥ 2w)</label>
+              <textarea id="pl-theme-verb" rows="3" oninput="Planner.onInputChanged()" placeholder="e.g. Switch off the computer and follow a study plan"></textarea>
             </div>
             <div>
-              <label style="font-size: 0.78rem; font-weight: 700; color: #fcd34d; display: block; margin-bottom: 0.25rem;">Real Cost / Risk (≥ 3 words)</label>
-              <input type="text" id="pl-dilemma-cost" oninput="Planner.onInputChanged()" placeholder="e.g. Miss bus and get scolded">
+              <label for="pl-dilemma-cost" style="font-size: 0.82rem; font-weight: 700; color: #fcd34d; display: block; margin-bottom: 0.35rem;">😬 Why It's Hard / Cost (≥ 3w)</label>
+              <textarea id="pl-dilemma-cost" rows="3" oninput="Planner.onInputChanged()" placeholder="e.g. Lose my online rank and stay up finishing work"></textarea>
             </div>
           </div>
         </div>
 
-        <!-- Step 3: 4 Pencil-Short Micro-Bullets + Plot Doctor -->
-        <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.1rem;">
-          <div class="flex-between flex-wrap" style="gap: 0.5rem; margin-bottom: 0.5rem;">
-            <div style="font-size: 0.9rem; font-weight: 800; color: var(--primary-light);">3. 4 Pencil-Short Plot Bullets (Save Energy for Foolscap)</div>
-            <span class="text-muted" style="font-size: 0.78rem;">Keep each beat ≤ 22 words</span>
-          </div>
+        <!-- STEP 3: 4 Short Story Steps -->
+        <div id="pl-step-3" class="wizard-panel hidden">
+          <div id="pl-demo-tip-3" class="demo-tip-box hidden"></div>
 
-          <div style="display: grid; gap: 0.65rem;">
+          <div class="flex-between flex-wrap" style="gap: 0.5rem; margin-bottom: 0.65rem;">
             <div>
-              <div class="flex-between"><label style="font-size: 0.78rem; font-weight: 700;">Para 1 — Hook &amp; Baseline (≥ 3 words)</label><span class="badge badge-tag" id="pl-wc-hook">0 words</span></div>
-              <input type="text" id="pl-beat-hook" oninput="Planner.onInputChanged()" placeholder="Who + where + goal right before trouble (no weather clichés)">
-            </div>
-            <div>
-              <div class="flex-between"><label style="font-size: 0.78rem; font-weight: 700;">Para 2–3 — Build-up &amp; Escalation (≥ 3 words)</label><span class="badge badge-tag" id="pl-wc-buildup">0 words</span></div>
-              <input type="text" id="pl-beat-buildup" oninput="Planner.onInputChanged()" placeholder="How your picture sparks trouble and raises stakes">
-            </div>
-            <div>
-              <div class="flex-between"><label style="font-size: 0.78rem; font-weight: 700; color: #fbbf24;">Para 4 — Slow-Mo Climax &amp; Costly Choice (≥ 4 words)</label><span class="badge badge-level-4" id="pl-wc-climax">0 words</span></div>
-              <input type="text" id="pl-beat-climax" oninput="Planner.onInputChanged()" placeholder="Hesitation + physical tension + decisive costly action">
-            </div>
-            <div>
-              <div class="flex-between"><label style="font-size: 0.78rem; font-weight: 700;">Para 5 — Resolution &amp; Earned Change (≥ 3 words)</label><span class="badge badge-tag" id="pl-wc-resolution">0 words</span></div>
-              <input type="text" id="pl-beat-resolution" oninput="Planner.onInputChanged()" placeholder="Logical fallout + personal shift (no generic proverbs)">
+              <h3 style="font-size: 1rem; font-weight: 800; color: var(--primary-light);">Step 3: 4 Short Story Steps</h3>
+              <p class="text-muted" style="font-size: 0.8rem;">Keep each step short (under 22 words) — save your energy for writing on paper!</p>
             </div>
           </div>
 
-          <div id="pl-plot-doctor" class="alert-box alert-warning hidden" style="margin-top: 0.75rem; margin-bottom: 0;">
-            <div class="alert-title">🩺 Plot Doctor Warnings</div>
+          <div style="display: grid; gap: 0.75rem;">
+            <div>
+              <div class="flex-between"><label for="pl-beat-hook" style="font-size: 0.82rem; font-weight: 700;">1. Start — Who + where + what's going on? (≥ 3 words)</label><span class="badge badge-tag" id="pl-wc-hook">0 words</span></div>
+              <textarea id="pl-beat-hook" rows="2" style="min-height: 58px; line-height: 1.45;" oninput="Planner.onInputChanged()" placeholder="Start right in the scene (skip 'bright and sunny morning')"></textarea>
+            </div>
+            <div>
+              <div class="flex-between"><label for="pl-beat-buildup" style="font-size: 0.82rem; font-weight: 700;">2. Trouble Grows — How your picture causes trouble (≥ 3 words)</label><span class="badge badge-tag" id="pl-wc-buildup">0 words</span></div>
+              <textarea id="pl-beat-buildup" rows="2" style="min-height: 58px; line-height: 1.45;" oninput="Planner.onInputChanged()" placeholder="What went wrong and why did it matter?"></textarea>
+            </div>
+            <div>
+              <div class="flex-between"><label for="pl-beat-climax" style="font-size: 0.82rem; font-weight: 700; color: #fbbf24;">3. Big Moment (Slow-Mo!) — Pause + brave choice (≥ 4 words)</label><span class="badge badge-level-4" id="pl-wc-climax">0 words</span></div>
+              <textarea id="pl-beat-climax" rows="2" style="min-height: 58px; line-height: 1.45;" oninput="Planner.onInputChanged()" placeholder="Show your character hesitating, then making the hard choice"></textarea>
+            </div>
+            <div>
+              <div class="flex-between"><label for="pl-beat-resolution" style="font-size: 0.82rem; font-weight: 700;">4. Ending — What changed at the end? (≥ 3 words)</label><span class="badge badge-tag" id="pl-wc-resolution">0 words</span></div>
+              <textarea id="pl-beat-resolution" rows="2" style="min-height: 58px; line-height: 1.45;" oninput="Planner.onInputChanged()" placeholder="What happened next and how did the character grow?"></textarea>
+            </div>
+          </div>
+
+          <div id="pl-plot-doctor" class="alert-box alert-warning hidden" style="margin-top: 0.8rem; margin-bottom: 0;">
+            <div class="alert-title">💡 Story Tips</div>
             <ul id="pl-plot-doctor-list" style="margin-left: 1.15rem; font-size: 0.82rem;"></ul>
           </div>
+
+          <details class="optional-phrases-details" id="pl-phrases-details">
+            <summary>
+              <span>✨ Add up to 3 Good Phrases (Optional)</span>
+              <span class="badge badge-tag" id="pl-ammo-count">0 / 3 picked</span>
+            </summary>
+            <p class="text-muted" style="font-size: 0.78rem; margin-top: 0.45rem;">Tap up to 3 phrases you want to try using in your composition:</p>
+            <div class="chip-container" id="pl-ammo-suggestions"></div>
+            <div id="pl-ammo-pinned" style="margin-top: 0.6rem; display: grid; gap: 0.45rem;"></div>
+          </details>
         </div>
 
-        <!-- Step 4: 3-Phrase SRS Ammo Loadout -->
-        <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.1rem;">
-          <div class="flex-between flex-wrap" style="gap: 0.5rem;">
-            <div style="font-size: 0.9rem; font-weight: 800; color: var(--accent);">4. Optional 3-Phrase SRS Ammo Loadout (Box 1–2 Priority)</div>
-            <span class="badge badge-tag" id="pl-ammo-count">0 / 3 pinned</span>
+        <!-- Step Navigation Footer -->
+        <div class="wizard-footer" id="pl-wizard-footer">
+          <button type="button" class="btn btn-secondary hidden" id="btn-pl-prev" onclick="Planner.prevStep()">← Back</button>
+          <div class="text-muted" id="pl-step-hint" style="font-size: 0.84rem; font-weight: 600; flex: 1; text-align: center;"></div>
+          <div class="flex-row" style="gap: 0.5rem;">
+            <button type="button" class="btn btn-primary" id="btn-pl-next" onclick="Planner.nextStep()">Next Step →</button>
+            <button type="button" class="btn btn-success hidden" id="btn-lock-plan" onclick="Planner.lockAndSavePlan()">✔ Finish &amp; View Plan</button>
           </div>
-          <p class="text-muted" style="font-size: 0.78rem; margin-top: 0.2rem;">Tap up to 3 phrases from your own Phrase Bank to deploy on foolscap paper:</p>
-          <div class="chip-container" id="pl-ammo-suggestions"></div>
-          <div id="pl-ammo-pinned" style="margin-top: 0.6rem; display: grid; gap: 0.45rem;"></div>
-        </div>
-
-        <!-- Strict 4-Part Gate Footer -->
-        <div class="text-center mt-2">
-          <div class="gate-pills" id="pl-gate-pills"></div>
-          <div class="text-muted" id="pl-gate-hint" style="font-size: 0.82rem; margin-bottom: 0.65rem;"></div>
-          <button type="button" class="btn btn-success btn-lg" id="btn-lock-plan" onclick="Planner.lockAndSavePlan()" disabled>✔ Lock Plan &amp; Open Blueprint</button>
         </div>
       </div>
 
       <!-- Sub-view B: 1-Screen Writing Blueprint -->
       <div id="planner-blueprint-wrap" class="card hidden">
+        <div id="bp-demo-banner" class="demo-banner hidden">
+          <div>
+            <strong>🎓 Demo Preview: Maha Bodhi 2025</strong>
+            <div class="text-muted" style="font-size: 0.78rem;">This example is not saved to Past Plans or XP.</div>
+          </div>
+          <div class="flex-row flex-wrap" style="gap: 0.45rem;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.editCurrentPlan()">← Back to Demo Steps</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="Planner.exitDemoAndReset()">📝 Clear &amp; Plan My Own Story</button>
+          </div>
+        </div>
+
         <div class="card-header">
           <div>
-            <span class="badge badge-level-1" id="bp-meta-badge">Saved Blueprint</span>
+            <span class="badge badge-level-1" id="bp-meta-badge">Saved Plan</span>
             <h2 id="bp-title" style="font-size: 1.45rem; font-weight: 800; margin-top: 0.35rem;">--</h2>
           </div>
           <div class="flex-row flex-wrap">
@@ -1392,41 +1585,45 @@
             <img id="bp-photo-img" class="paper-preview-img" style="max-height: 360px;" alt="3-Picture Stimulus" title="Tap for full-screen view" onclick="Planner.openLightbox(this.src)">
           </div>
 
+          <div id="bp-demo-fallback-wrap" class="hidden" style="margin-bottom: 0.85rem;"></div>
+
           <div id="bp-pics-roles" style="margin-bottom: 0.75rem; font-size: 0.86rem;"></div>
           <div id="bp-dilemma-strip" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: var(--radius-sm); padding: 0.65rem 0.8rem; margin-bottom: 0.85rem; font-size: 0.85rem;"></div>
           <div id="bp-beats"></div>
 
           <div id="bp-phrases-wrap" class="hidden" style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid var(--border);">
-            <div style="font-size: 0.8rem; font-weight: 800; color: #ddd6fe; margin-bottom: 0.45rem;">🎯 Pinned SRS Phrases (Tick off as you write):</div>
+            <div style="font-size: 0.8rem; font-weight: 800; color: #ddd6fe; margin-bottom: 0.45rem;">🎯 Good Phrases to Use (Tick off as you write):</div>
             <div id="bp-phrases" style="display: grid; gap: 0.4rem;"></div>
           </div>
         </div>
 
-        <!-- Optional 45-Min Writing Pacing Bar -->
-        <div id="bp-pacing-box" style="background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.9rem; margin-top: 1rem;">
-          <div class="flex-between flex-wrap" style="gap: 0.5rem;">
-            <div>
-              <div style="font-size: 0.85rem; font-weight: 800;">⏱️ Optional 45-Min Foolscap Pacing Bar (MOE 50-Min Paper 1)</div>
-              <div class="text-muted" id="bp-pacing-stage" style="font-size: 0.78rem;">Ready — tap Start when pen hits paper (5m plan already done!).</div>
+        <!-- Optional 45-Min Writing Pacing Bar (Collapsed by default) -->
+        <details class="pacing-details" id="bp-pacing-details">
+          <summary>⏱️ Optional 45-Min Writing Timer (Tap to open)</summary>
+          <div id="bp-pacing-box" style="margin-top: 0.75rem;">
+            <div class="flex-between flex-wrap" style="gap: 0.5rem;">
+              <div class="text-muted" id="bp-pacing-stage" style="font-size: 0.78rem;">Ready — tap Start when pen hits paper!</div>
+              <div class="flex-row">
+                <span class="timer-badge" id="bp-pacing-clock">45:00</span>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-bp-pacing-toggle" onclick="Planner.togglePacingTimer()">▶ Start</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.resetPacingTimer()">↺ Reset</button>
+              </div>
             </div>
-            <div class="flex-row">
-              <span class="timer-badge" id="bp-pacing-clock">45:00</span>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-bp-pacing-toggle" onclick="Planner.togglePacingTimer()">▶ Start</button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.resetPacingTimer()">↺ Reset</button>
+            <div class="pacing-bar" id="bp-pacing-bar">
+              <div class="pacing-seg" data-seg="0">Start 5m</div>
+              <div class="pacing-seg" data-seg="1">Trouble 10m</div>
+              <div class="pacing-seg" data-seg="2">Big Moment 20m</div>
+              <div class="pacing-seg" data-seg="3">End 5m</div>
+              <div class="pacing-seg" data-seg="4">Check 5m</div>
             </div>
           </div>
-          <div class="pacing-bar" id="bp-pacing-bar">
-            <div class="pacing-seg" data-seg="0">Intro 5m</div>
-            <div class="pacing-seg" data-seg="1">Build-up 10m</div>
-            <div class="pacing-seg" data-seg="2">Climax 20m</div>
-            <div class="pacing-seg" data-seg="3">End 5m</div>
-            <div class="pacing-seg" data-seg="4">Check 5m</div>
-          </div>
-        </div>
+        </details>
 
         <div class="flex-row flex-wrap mt-2" style="gap: 0.65rem;">
-          <button type="button" class="btn btn-primary" onclick="Planner.copyForCompoTutor()">📋 Copy for Compo-Tutor</button>
-          <button type="button" class="btn btn-secondary" onclick="Planner.downloadCurrentPlanJSON()">💾 Download Plan JSON</button>
+          <div id="bp-export-actions" class="flex-row flex-wrap" style="gap: 0.65rem;">
+            <button type="button" class="btn btn-primary" onclick="Planner.copyForCompoTutor()">📋 Copy for Compo-Tutor</button>
+            <button type="button" class="btn btn-secondary" onclick="Planner.downloadCurrentPlanJSON()">💾 Download Plan JSON</button>
+          </div>
           <button type="button" class="btn btn-secondary" onclick="UI.showView('dashboard')">← Dashboard</button>
         </div>
       </div>
@@ -1435,11 +1632,11 @@
       <div id="planner-history-wrap" class="card hidden">
         <div class="card-header">
           <div>
-            <h2 style="font-size: 1.35rem; font-weight: 800;">📜 Saved Pre-Write Plans</h2>
-            <p class="text-muted" style="font-size: 0.85rem;">Stored locally in <code>CompoHelperPlannerDB</code> (decoupled from SRS streak).</p>
+            <h2 style="font-size: 1.35rem; font-weight: 800;">📜 Saved Story Plans</h2>
+            <p class="text-muted" style="font-size: 0.85rem;">Your saved story plans on this device.</p>
           </div>
           <div class="flex-row flex-wrap">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.stripAllPhotosUI()">🧹 Strip Stored Photos (Keep Text Plans)</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.stripAllPhotosUI()">🧹 Remove Saved Photos (Keep Text)</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="Planner.backToWizard()">← Back to Planner</button>
           </div>
         </div>
@@ -1663,7 +1860,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.6.3';
+    const APP_VERSION = 'v2.7.1';
 
     function getLocalDateStr(date = new Date()) {
       const y = date.getFullYear();
@@ -3990,36 +4187,64 @@
 
     /**
      * =========================================================================
-     * 5B. LIVE 5-MIN PRE-WRITE COMPANION ENGINE (v2.6.0)
+     * 5B. SIMPLIFIED 3-STEP STORY PLANNER & WORKED DEMO ENGINE (v2.7.0)
      * =========================================================================
      */
     const Planner = {
-      STARTER_VERBS: [
-        'Confess despite punishment',
-        'Speak up against friends',
-        'Sacrifice own comfort',
-        'Return item when unseen',
-        'Own up to reckless mistake',
-        'Stand by excluded classmate'
-      ],
       ROLE_LABELS: {
-        triggers_problem: 'Triggers the Problem',
-        escalates_conflict: 'Escalates Conflict',
-        drives_climax: 'Drives Climax Choice'
+        triggers_problem: 'Starts the problem',
+        escalates_conflict: 'Makes it worse',
+        drives_climax: 'Big turning point'
       },
       PACING_SEGMENTS: [
-        { label: 'Intro (5m)', duration: 300 },
-        { label: 'Build-up (10m)', duration: 600 },
-        { label: 'Climax (20m!)', duration: 1200 },
-        { label: 'Resolution (5m)', duration: 300 },
+        { label: 'Start (5m)', duration: 300 },
+        { label: 'Trouble (10m)', duration: 600 },
+        { label: 'Big Moment (20m!)', duration: 1200 },
+        { label: 'Ending (5m)', duration: 300 },
         { label: 'Check & Edit (5m)', duration: 300 }
       ],
+      MAHABODHI_DEMO: {
+        schoolPaperId: 'pp-p5-english-eoy-2025-mahabodhi-compo',
+        title: 'Making an improvement',
+        pictures: [
+          { id: 'pic1', label: 'Boy gaming while Mum watches', selected: true, role: 'triggers_problem' },
+          { id: 'pic2', label: 'Clock showing 10:10 pm', selected: true, role: 'drives_climax' },
+          { id: 'pic3', label: 'Messy bedroom floor', selected: false, role: '' }
+        ],
+        fallbackCards: [
+          { num: 'Picture 1', title: 'Boy gaming on computer', detail: 'Boy playing a computer game at his desk while his mother watches from the doorway.' },
+          { num: 'Picture 2', title: 'Clock at 10:10 pm', detail: 'An alarm clock showing 10:10 — late at night before homework is even started.' },
+          { num: 'Picture 3', title: 'Messy bedroom', detail: 'Clothes, shoes, and bags scattered across the floor around the study desk.' }
+        ],
+        dilemma_easy: 'Play one more match and ignore homework',
+        theme_proof_verb: 'Switch off the computer and follow a study plan',
+        dilemma_cost: 'Lose my online rank and stay up finishing work',
+        beats: {
+          hook: 'After failing my spelling test, I promised Mum I would stop gaming on school nights.',
+          buildup: 'Alone in my room, I launched one quick game while my textbook lay open beside me.',
+          climax: 'At 10:10 pm, Mum stood silently at the door; my hand hovered, then I shut the PC down.',
+          resolution: 'I handed Mum my keyboard for two weeks and scored 18/20 on my next test.'
+        },
+        phraseRefs: [
+          { id: 'phr-019', target_beat: 'Build-up' },
+          { id: 'phr-022', target_beat: 'Climax' },
+          { id: 'phr-018', target_beat: 'Climax' }
+        ],
+        tips: {
+          1: 'Tip: Pick only 1 or 2 pictures! Here we picked Picture 1 (starts the problem) and Picture 2 (big turning point), and skipped the messy room so our story stays focused.',
+          2: 'Tip: A great story needs a real struggle. Show the easy tempting choice, the brave action that proves "Making an improvement", and why it is hard to do.',
+          3: 'Tip: Keep each step to one short sentence (under 22 words). Save your extra details and dialogue for when you write on paper!'
+        }
+      },
       state: {
         editingId: null,
+        wizardStep: 1,
+        isDemo: false,
         inputTab: 'bank',
         sourceType: 'seed',
         sourceRefId: null,
         imageDataUrl: null,
+        picRoles: ['', '', ''],
         pinnedPhrases: [],
         allPhrasesCache: [],
         promptsCache: [],
@@ -4032,6 +4257,7 @@
         pacingRunning: false,
         pacingTimerId: null
       },
+      _picLimitMsgTimer: null,
 
       escapeHtml(str) {
         return String(str || '')
@@ -4050,55 +4276,75 @@
         const hook = String(beats?.hook || '').trim();
         const res = String(beats?.resolution || '').trim();
         if (/\b(bright and sunny|sunny morning|sunny day|birds were chirping|chirping birds|alarm (clock )?rang|woke up early)\b/i.test(hook)) {
-          warnings.push('Opening cliché detected (weather / alarm clock). Start in-scene with action or tension instead.');
+          warnings.push('Skip weather or alarm clock openings! Start right in the action instead.');
         }
         if (/\b(honesty is the best policy|learnt my lesson|learned my lesson|all a dream|never do (it|that) again|crime does not pay)\b/i.test(res)) {
-          warnings.push('Ending cliché detected (proverb / "learnt my lesson"). Show an earned behavioural change or consequence.');
+          warnings.push('Skip "learnt my lesson" or proverbs at the end. Show what the character actually did differently!');
         }
         const labels = {
-          hook: 'Para 1 Hook',
-          buildup: 'Para 2–3 Build-up',
-          climax: 'Para 4 Climax',
-          resolution: 'Para 5 Resolution'
+          hook: '1. Start',
+          buildup: '2. Trouble Grows',
+          climax: '3. Big Moment',
+          resolution: '4. Ending'
         };
         for (const [k, label] of Object.entries(labels)) {
           const wc = this.countWords(beats?.[k]);
           if (wc > 22) {
-            warnings.push(`${label} has ${wc} words (>22) — keep bullets pencil-short so you save energy for foolscap.`);
+            warnings.push(`${label} has ${wc} words (over 22) — keep it short so you save energy for writing on paper.`);
           }
         }
         return warnings;
       },
 
-      evaluateGate(draft) {
-        const titleOk = String(draft?.title || '').trim().length >= 2;
-        const pics = Array.isArray(draft?.pictures) ? draft.pictures : [];
-        const selectedWithRole = pics.filter(p => p.selected && p.role);
-        const selectedWithoutRole = pics.filter(p => p.selected && !p.role);
-        const picsOk = titleOk && selectedWithRole.length >= 1 && selectedWithoutRole.length === 0;
-        const themeOk = this.countWords(draft?.theme_proof_verb) >= 2;
-        const dilemmaOk =
-          this.countWords(draft?.dilemma_easy) >= 2 &&
-          this.countWords(draft?.dilemma_right) >= 2 &&
-          this.countWords(draft?.dilemma_cost) >= 3;
+      evaluateStep(step, draft) {
+        if (step === 1) {
+          const titleOk = String(draft?.title || '').trim().length >= 2;
+          const pics = Array.isArray(draft?.pictures) ? draft.pictures : [];
+          const selectedWithRole = pics.filter(p => p.selected && p.role);
+          const selectedWithoutRole = pics.filter(p => p.selected && !p.role);
+          const ok = titleOk && selectedWithRole.length >= 1 && selectedWithoutRole.length === 0;
+          let hint = '✓ Step 1 ready!';
+          if (!titleOk) hint = 'Type or pick a composition topic first.';
+          else if (selectedWithoutRole.length > 0) hint = 'Tap what each chosen picture does (e.g. Starts the problem).';
+          else if (selectedWithRole.length === 0) hint = 'Tap 1 or 2 picture cards and pick what each picture does.';
+          return { ok, hint };
+        }
+        if (step === 2) {
+          const easyOk = this.countWords(draft?.dilemma_easy) >= 2;
+          const braveOk = this.countWords(draft?.theme_proof_verb) >= 2;
+          const costOk = this.countWords(draft?.dilemma_cost) >= 3;
+          const ok = easyOk && braveOk && costOk;
+          let hint = '✓ Step 2 ready!';
+          if (!easyOk) hint = 'Fill in the Easy / Tempting Way (at least 2 words).';
+          else if (!braveOk) hint = 'Fill in the Brave Action that proves the topic (at least 2 words).';
+          else if (!costOk) hint = 'Fill in Why It\'s Hard / the risk (at least 3 words).';
+          return { ok, hint };
+        }
         const b = draft?.beats || {};
-        const beatsOk =
-          this.countWords(b.hook) >= 3 &&
-          this.countWords(b.buildup) >= 3 &&
-          this.countWords(b.climax) >= 4 &&
-          this.countWords(b.resolution) >= 3;
+        const hookOk = this.countWords(b.hook) >= 3;
+        const buildupOk = this.countWords(b.buildup) >= 3;
+        const climaxOk = this.countWords(b.climax) >= 4;
+        const resOk = this.countWords(b.resolution) >= 3;
+        const ok = hookOk && buildupOk && climaxOk && resOk;
+        let hint = this.state.isDemo ? '✓ Demo ready — click to preview the Final Plan Card!' : '✓ Ready! Click Finish to see your plan card.';
+        if (!hookOk) hint = 'Write Step 1 (Start — at least 3 words).';
+        else if (!buildupOk) hint = 'Write Step 2 (Trouble Grows — at least 3 words).';
+        else if (!climaxOk) hint = 'Write Step 3 (Big Moment — at least 4 words).';
+        else if (!resOk) hint = 'Write Step 4 (Ending — at least 3 words).';
+        return { ok, hint };
+      },
 
+      evaluateGate(draft) {
+        const s1 = this.evaluateStep(1, draft);
+        const s2 = this.evaluateStep(2, draft);
+        const s3 = this.evaluateStep(3, draft);
         const missing = [];
-        if (!titleOk) missing.push('Add composition title');
-        if (selectedWithRole.length === 0) missing.push('Pick 1–2 pictures & assign a causal role');
-        if (selectedWithoutRole.length > 0) missing.push('Assign a causal role to every checked picture');
-        if (!themeOk) missing.push('Enter Theme-Proof Action (≥2 words)');
-        if (!dilemmaOk) missing.push('Complete Dilemma Fork (Easy ≥2w, Right ≥2w, Cost ≥3w)');
-        if (!beatsOk) missing.push('Fill all 4 micro-bullets (Hook ≥3w, Build-up ≥3w, Climax ≥4w, Resolution ≥3w)');
-
+        if (!s1.ok) missing.push(s1.hint);
+        if (!s2.ok) missing.push(s2.hint);
+        if (!s3.ok) missing.push(s3.hint);
         return {
-          valid: picsOk && themeOk && dilemmaOk && beatsOk,
-          checks: { pics: picsOk, theme: themeOk, dilemma: dilemmaOk, beats: beatsOk },
+          valid: s1.ok && s2.ok && s3.ok,
+          checks: { step1: s1.ok, step2: s2.ok, step3: s3.ok },
           missing
         };
       },
@@ -4167,14 +4413,13 @@
         this.state.promptsCache = prompts;
         this.state.paperPacksCache = paperPacks;
 
-        this.renderStarterChips();
         this.populateBankSelect();
         this.showSubView('wizard');
-        if (!this.state.editingId && !this.state.currentPlan) {
+        if (!this.state.editingId && !this.state.currentPlan && !this.state.isDemo) {
           this.resetWizardForm();
         } else {
           this.renderAmmoSuggestions();
-          this.updateLiveGateAndDoctor();
+          this.renderWizardStep();
           this.renderWizardTimer();
         }
       },
@@ -4190,6 +4435,8 @@
         this.renderWizardTimer();
         const btn = document.getElementById('btn-pl-timer-toggle');
         if (btn) btn.textContent = '⏸ Pause';
+        const resetBtn = document.getElementById('btn-pl-timer-reset');
+        if (resetBtn) resetBtn.classList.remove('hidden');
         this.state.wizardTimerId = setInterval(() => {
           this.state.wizardElapsedSec++;
           if (this.state.wizardRemainingSec > 0) this.state.wizardRemainingSec--;
@@ -4201,11 +4448,10 @@
         clearInterval(this.state.wizardTimerId);
         this.state.wizardTimerId = null;
         const btn = document.getElementById('btn-pl-timer-toggle');
-        if (btn) {
-          btn.textContent = (this.state.wizardRemainingSec < 300 && this.state.wizardRemainingSec > 0)
-            ? '▶ Resume'
-            : '▶ Start 5m';
-        }
+        const resetBtn = document.getElementById('btn-pl-timer-reset');
+        const activeOrUsed = this.state.wizardRemainingSec < 300 && this.state.wizardRemainingSec > 0;
+        if (btn) btn.textContent = activeOrUsed ? '▶ Resume' : '⏱️ 5m Timer';
+        if (resetBtn) resetBtn.classList.toggle('hidden', this.state.wizardElapsedSec === 0);
       },
 
       toggleWizardTimer() {
@@ -4231,44 +4477,46 @@
         el.className = sec <= 30 ? 'timer-badge timer-danger' : sec <= 60 ? 'timer-badge timer-warning' : 'timer-badge';
       },
 
-      switchInputTab(tab) {
-        this.state.inputTab = tab;
-        if (tab === 'labels') this.state.sourceType = 'labels';
-        else if (tab === 'camera') this.state.sourceType = 'camera';
-        ['camera', 'labels', 'bank'].forEach(t => {
-          document.getElementById(`pl-tab-${t}`).classList.toggle('active', t === tab);
-          document.getElementById(`pl-panel-${t}`).classList.toggle('hidden', t !== tab);
-        });
+      toggleCameraPanel() {
+        const panel = document.getElementById('pl-panel-camera');
+        if (!panel) return;
+        panel.classList.toggle('hidden');
       },
 
-      renderStarterChips() {
-        const box = document.getElementById('pl-theme-starter-chips');
-        if (!box) return;
-        box.innerHTML = '';
-        this.STARTER_VERBS.forEach(v => {
-          const c = document.createElement('div');
-          c.className = 'chip';
-          c.textContent = `+ ${v}`;
-          c.onclick = () => {
-            document.getElementById('pl-theme-verb').value = v;
-            this.onInputChanged();
-          };
-          box.appendChild(c);
-        });
+      focusCustomTopic() {
+        if (this.state.isDemo) {
+          this.exitDemoAndReset();
+        } else {
+          const sel = document.getElementById('pl-bank-select');
+          if (sel) sel.value = '';
+          const preview = document.getElementById('pl-bank-preview');
+          if (preview) {
+            preview.classList.add('hidden');
+            preview.innerHTML = '';
+          }
+          if (this.state.sourceType !== 'camera') {
+            this.state.imageDataUrl = null;
+          }
+          this.state.sourceType = this.state.imageDataUrl ? 'camera' : 'labels';
+          this.state.sourceRefId = null;
+        }
+        const titleEl = document.getElementById('pl-title');
+        if (titleEl) titleEl.focus();
+        this.onInputChanged();
       },
 
       populateBankSelect() {
         const sel = document.getElementById('pl-bank-select');
         if (!sel) return;
-        let html = '<option value="">-- Select a 3-pic prompt or imported paper --</option>';
+        let html = '<option value="">-- Choose a practice paper or topic --</option>';
         if (this.state.paperPacksCache.length > 0) {
-          html += `<optgroup label="Imported Local Past Papers (${this.state.paperPacksCache.length})">`;
+          html += `<optgroup label="My Past Papers (${this.state.paperPacksCache.length})">`;
           this.state.paperPacksCache.forEach(pp => {
             html += `<option value="pack:${this.escapeHtml(pp.id)}">${this.escapeHtml(pp.school)} ${this.escapeHtml(pp.year)} — ${this.escapeHtml(pp.title)}</option>`;
           });
           html += '</optgroup>';
         }
-        html += `<optgroup label="Built-in P5 Safe Prompts (${this.state.promptsCache.length})">`;
+        html += `<optgroup label="Practice Topics (${this.state.promptsCache.length})">`;
         this.state.promptsCache.forEach(pr => {
           html += `<option value="seed:${this.escapeHtml(pr.id)}">${this.escapeHtml(pr.title)} (${this.escapeHtml(pr.theme)})</option>`;
         });
@@ -4276,11 +4524,47 @@
         sel.innerHTML = html;
       },
 
+      renderFallbackDemoCardsHtml() {
+        return `
+          <div class="flex-between flex-wrap" style="gap:0.4rem;">
+            <strong>📄 Maha Bodhi School 2025 (P5 EOY) — "Making an improvement"</strong>
+            <span class="badge badge-tag">3-Picture Guide</span>
+          </div>
+          <div class="demo-pic-fallback-grid">
+            ${this.MAHABODHI_DEMO.fallbackCards.map(c => `
+              <div class="demo-pic-fallback-card">
+                <div style="font-weight:800;color:var(--primary-light);margin-bottom:0.2rem;">${this.escapeHtml(c.num)}: ${this.escapeHtml(c.title)}</div>
+                <div class="text-muted">${this.escapeHtml(c.detail)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      },
+
+      clearDemoFieldsForRealPlan() {
+        this.state.isDemo = false;
+        this.state.pinnedPhrases = [];
+        for (let i = 0; i < 3; i++) {
+          this.setPicCardState(i, false, '', '');
+        }
+        ['pl-theme-verb', 'pl-dilemma-easy', 'pl-dilemma-cost',
+         'pl-beat-hook', 'pl-beat-buildup', 'pl-beat-climax', 'pl-beat-resolution'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        const det = document.getElementById('pl-phrases-details');
+        if (det) det.open = false;
+      },
+
       selectBankPrompt(val) {
+        if (this.state.isDemo) {
+          this.clearDemoFieldsForRealPlan();
+        }
         const preview = document.getElementById('pl-bank-preview');
         if (!val) {
           preview.classList.add('hidden');
           preview.innerHTML = '';
+          this.onInputChanged();
           return;
         }
         const [kind, id] = val.split(':');
@@ -4295,7 +4579,7 @@
             document.getElementById(`pl-pic-lbl-${i}`).value = pic.label || `Picture ${i + 1}`;
           });
           preview.classList.remove('hidden');
-          preview.innerHTML = `<div class="flex-between flex-wrap" style="gap:0.5rem;"><div><strong>${this.escapeHtml(pp.school)} (${this.escapeHtml(pp.year)})</strong> — ${this.escapeHtml(pp.exam)}</div>${pp.image_data_url ? '<button type="button" class="btn btn-primary btn-sm" onclick="Planner.openLightbox()">🔍 Full Size</button>' : ''}</div>${pp.image_data_url ? `<img src="${pp.image_data_url}" class="paper-preview-img" alt="3-Picture Prompt" title="Tap for full-screen view" onclick="Planner.openLightbox()"><div class="text-muted text-center" style="font-size:0.74rem;margin-top:0.25rem;">Tap image or click Full Size to inspect all 3 pictures clearly.</div>` : ''}`;
+          preview.innerHTML = `<div class="flex-between flex-wrap" style="gap:0.5rem;"><div><strong>${this.escapeHtml(pp.school)} (${this.escapeHtml(pp.year)})</strong> — ${this.escapeHtml(pp.exam)}</div>${pp.image_data_url ? '<button type="button" class="btn btn-primary btn-sm" onclick="Planner.openLightbox()">🔍 Full Size</button>' : ''}</div>${pp.image_data_url ? `<img src="${pp.image_data_url}" class="paper-preview-img" alt="3-Picture Prompt" title="Tap for full-screen view" onclick="Planner.openLightbox()"><div class="text-muted text-center" style="font-size:0.74rem;margin-top:0.25rem;">Tap image or click Full Size to see all 3 pictures clearly.</div>` : ''}`;
         } else {
           const pr = this.state.promptsCache.find(x => x.id === id);
           if (!pr) return;
@@ -4316,15 +4600,20 @@
       async handlePhotoUpload(event) {
         const file = event.target.files?.[0];
         if (!file) return;
+        if (this.state.isDemo) {
+          this.clearDemoFieldsForRealPlan();
+        }
         try {
           const { dataUrl, kb } = await this.compressImageFile(file);
           this.state.imageDataUrl = dataUrl;
           this.state.sourceType = 'camera';
           this.state.sourceRefId = null;
+          document.getElementById('pl-panel-camera').classList.remove('hidden');
           document.getElementById('pl-photo-preview').src = dataUrl;
           document.getElementById('pl-photo-preview-wrap').classList.remove('hidden');
           document.getElementById('btn-pl-remove-photo').classList.remove('hidden');
-          document.getElementById('pl-photo-meta').textContent = `Compressed locally: ${kb} KB WebP/JPEG`;
+          document.getElementById('pl-photo-meta').textContent = `Saved on device: ${kb} KB`;
+          this.onInputChanged();
         } catch (err) {
           alert('Could not process image: ' + err.message);
         } finally {
@@ -4334,90 +4623,236 @@
 
       clearPhoto() {
         this.state.imageDataUrl = null;
-        document.getElementById('pl-photo-preview').src = '';
-        document.getElementById('pl-photo-preview-wrap').classList.add('hidden');
-        document.getElementById('btn-pl-remove-photo').classList.add('hidden');
-        document.getElementById('pl-photo-meta').textContent = 'Compressed locally on device (WebP ≤150 KB). Never uploaded.';
+        const previewImg = document.getElementById('pl-photo-preview');
+        if (previewImg) previewImg.src = '';
+        document.getElementById('pl-photo-preview-wrap')?.classList.add('hidden');
+        document.getElementById('btn-pl-remove-photo')?.classList.add('hidden');
+        const meta = document.getElementById('pl-photo-meta');
+        if (meta) meta.textContent = 'Stays on your device only. Never uploaded.';
       },
 
-      onPicToggle(idx) {
+      setPicCardState(idx, selected, label, role) {
         const chk = document.getElementById(`pl-pic-chk-${idx}`);
-        const sel = document.getElementById(`pl-pic-role-${idx}`);
+        const lbl = document.getElementById(`pl-pic-lbl-${idx}`);
         const card = document.getElementById(`pl-pic-card-${idx}`);
-        const checkedCount = [0, 1, 2].filter(i => document.getElementById(`pl-pic-chk-${i}`).checked).length;
-        if (chk.checked && checkedCount > 2) {
+        const rolesBox = document.getElementById(`pl-pic-roles-${idx}`);
+        if (chk) chk.checked = Boolean(selected);
+        if (lbl && label !== undefined) lbl.value = label;
+        this.state.picRoles[idx] = selected ? (role || '') : '';
+        if (card) card.classList.toggle('selected', Boolean(selected));
+        if (rolesBox) {
+          rolesBox.classList.toggle('hidden', !selected);
+          rolesBox.querySelectorAll('.pic-role-pill').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.role === this.state.picRoles[idx]);
+          });
+        }
+      },
+
+      showPicLimitWarning() {
+        const msg = document.getElementById('pl-pic-limit-msg');
+        if (!msg) return;
+        msg.classList.remove('hidden');
+        clearTimeout(this._picLimitMsgTimer);
+        this._picLimitMsgTimer = setTimeout(() => msg.classList.add('hidden'), 3200);
+      },
+
+      onPicToggle(idx, fromCardClick = false) {
+        const chk = document.getElementById(`pl-pic-chk-${idx}`);
+        const card = document.getElementById(`pl-pic-card-${idx}`);
+        if (!chk || !card) return;
+        const nextChecked = fromCardClick ? !chk.checked : chk.checked;
+        const otherCheckedCount = [0, 1, 2].filter(i => i !== idx && document.getElementById(`pl-pic-chk-${i}`).checked).length;
+
+        if (nextChecked && otherCheckedCount >= 2) {
           chk.checked = false;
           card.classList.add('shake-warn');
           setTimeout(() => card.classList.remove('shake-warn'), 350);
-          alert('Pick 1 or 2 focal pictures only so your story stays tight.');
+          this.showPicLimitWarning();
           return;
         }
-        sel.disabled = !chk.checked;
-        if (!chk.checked) sel.value = '';
-        card.classList.toggle('selected', chk.checked);
+        document.getElementById('pl-pic-limit-msg')?.classList.add('hidden');
+        this.setPicCardState(idx, nextChecked, undefined, nextChecked ? this.state.picRoles[idx] : '');
+        this.onInputChanged();
+      },
+
+      selectPicRole(idx, role) {
+        if (!document.getElementById(`pl-pic-chk-${idx}`)?.checked) {
+          this.setPicCardState(idx, true, undefined, role);
+        } else {
+          this.state.picRoles[idx] = role;
+          const rolesBox = document.getElementById(`pl-pic-roles-${idx}`);
+          if (rolesBox) {
+            rolesBox.querySelectorAll('.pic-role-pill').forEach(btn => {
+              btn.classList.toggle('active', btn.dataset.role === role);
+            });
+          }
+        }
         this.onInputChanged();
       },
 
       collectDraftFromForm() {
-        const pictures = [0, 1, 2].map(i => ({
-          id: `pic${i + 1}`,
-          label: document.getElementById(`pl-pic-lbl-${i}`).value.trim() || `Picture ${i + 1}`,
-          selected: document.getElementById(`pl-pic-chk-${i}`).checked,
-          role: document.getElementById(`pl-pic-role-${i}`).value
-        }));
+        const pictures = [0, 1, 2].map(i => {
+          const selected = Boolean(document.getElementById(`pl-pic-chk-${i}`)?.checked);
+          return {
+            id: `pic${i + 1}`,
+            label: document.getElementById(`pl-pic-lbl-${i}`)?.value.trim() || `Picture ${i + 1}`,
+            selected,
+            role: selected ? (this.state.picRoles[i] || '') : ''
+          };
+        });
+        const braveAction = document.getElementById('pl-theme-verb')?.value.trim() || '';
         return {
-          title: document.getElementById('pl-title').value.trim(),
+          title: document.getElementById('pl-title')?.value.trim() || '',
           pictures,
-          theme_proof_verb: document.getElementById('pl-theme-verb').value.trim(),
-          dilemma_easy: document.getElementById('pl-dilemma-easy').value.trim(),
-          dilemma_right: document.getElementById('pl-dilemma-right').value.trim(),
-          dilemma_cost: document.getElementById('pl-dilemma-cost').value.trim(),
+          theme_proof_verb: braveAction,
+          dilemma_easy: document.getElementById('pl-dilemma-easy')?.value.trim() || '',
+          dilemma_right: braveAction,
+          dilemma_cost: document.getElementById('pl-dilemma-cost')?.value.trim() || '',
           beats: {
-            hook: document.getElementById('pl-beat-hook').value.trim(),
-            buildup: document.getElementById('pl-beat-buildup').value.trim(),
-            climax: document.getElementById('pl-beat-climax').value.trim(),
-            resolution: document.getElementById('pl-beat-resolution').value.trim()
+            hook: document.getElementById('pl-beat-hook')?.value.trim() || '',
+            buildup: document.getElementById('pl-beat-buildup')?.value.trim() || '',
+            climax: document.getElementById('pl-beat-climax')?.value.trim() || '',
+            resolution: document.getElementById('pl-beat-resolution')?.value.trim() || ''
           }
         };
       },
 
       onInputChanged() {
         this.renderAmmoSuggestions();
-        this.updateLiveGateAndDoctor();
+        this.renderWizardStep();
       },
 
-      updateLiveGateAndDoctor() {
+      goToStep(step) {
+        const target = Math.max(1, Math.min(3, step));
+        if (target > this.state.wizardStep && !this.state.isDemo) {
+          const draft = this.collectDraftFromForm();
+          for (let s = 1; s < target; s++) {
+            const res = this.evaluateStep(s, draft);
+            if (!res.ok) {
+              this.state.wizardStep = s;
+              this.renderWizardStep();
+              return;
+            }
+          }
+        }
+        this.state.wizardStep = target;
+        this.renderWizardStep();
+      },
+
+      nextStep() {
+        const draft = this.collectDraftFromForm();
+        const cur = this.state.wizardStep;
+        if (!this.state.isDemo) {
+          const res = this.evaluateStep(cur, draft);
+          if (!res.ok) {
+            this.renderWizardStep();
+            return;
+          }
+        }
+        if (cur < 3) {
+          this.state.wizardStep = cur + 1;
+          this.renderWizardStep();
+        }
+      },
+
+      prevStep() {
+        if (this.state.wizardStep > 1) {
+          this.state.wizardStep--;
+          this.renderWizardStep();
+        }
+      },
+
+      renderWizardStep() {
         const draft = this.collectDraftFromForm();
         const gate = this.evaluateGate(draft);
-        const warnings = this.evaluatePlotDoctor(draft.beats);
+        const step = this.state.wizardStep;
+        const stepCheck = this.evaluateStep(step, draft);
 
+        // Toggle step panels
+        [1, 2, 3].forEach(s => {
+          document.getElementById(`pl-step-${s}`)?.classList.toggle('hidden', s !== step);
+          const btn = document.getElementById(`pl-step-btn-${s}`);
+          if (btn) {
+            const sOk = gate.checks[`step${s}`];
+            const unlocked = this.state.isDemo || s === 1 || (s === 2 && gate.checks.step1) || (s === 3 && gate.checks.step1 && gate.checks.step2);
+            btn.classList.toggle('active', s === step);
+            btn.classList.toggle('done', s !== step && sOk);
+            btn.classList.toggle('locked', s !== step && !unlocked);
+          }
+        });
+
+        // Demo banners & coaching tips
+        document.getElementById('pl-demo-banner')?.classList.toggle('hidden', !this.state.isDemo);
+        const showEmptyCta = !this.state.isDemo && !this.state.editingId && !draft.title;
+        document.getElementById('pl-empty-demo-cta')?.classList.toggle('hidden', !showEmptyCta);
+        [1, 2, 3].forEach(s => {
+          const tipEl = document.getElementById(`pl-demo-tip-${s}`);
+          if (!tipEl) return;
+          if (this.state.isDemo) {
+            tipEl.textContent = this.MAHABODHI_DEMO.tips[s];
+            tipEl.classList.remove('hidden');
+          } else {
+            tipEl.classList.add('hidden');
+          }
+        });
+
+        // Recap strip on Steps 2 & 3
+        const recap = document.getElementById('pl-recap-strip');
+        if (recap) {
+          if (step > 1) {
+            const selPics = draft.pictures.filter(p => p.selected);
+            const picsHtml = selPics.map(p => `<span class="badge badge-primary" style="font-size:0.72rem;">${this.escapeHtml(p.label)}${p.role ? ` (${this.escapeHtml(this.ROLE_LABELS[p.role] || p.role)})` : ''}</span>`).join(' ');
+            recap.innerHTML = `
+              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:0.4rem;">
+                <strong>Topic:</strong> <span>${this.escapeHtml(draft.title || 'Untitled')}</span>
+                ${picsHtml}
+              </div>
+              ${this.state.imageDataUrl ? '<button type="button" class="btn btn-secondary btn-sm" onclick="Planner.openLightbox()">🔍 View Paper</button>' : ''}
+            `;
+            recap.classList.remove('hidden');
+          } else {
+            recap.classList.add('hidden');
+          }
+        }
+
+        // Word counts & Story Tips on Step 3
         ['hook', 'buildup', 'climax', 'resolution'].forEach(k => {
           const el = document.getElementById(`pl-wc-${k}`);
           if (el) el.textContent = `${this.countWords(draft.beats[k])} words`;
         });
-
+        const warnings = this.evaluatePlotDoctor(draft.beats);
         const pdBox = document.getElementById('pl-plot-doctor');
         const pdList = document.getElementById('pl-plot-doctor-list');
-        if (warnings.length > 0) {
-          pdList.innerHTML = warnings.map(w => `<li>${this.escapeHtml(w)}</li>`).join('');
-          pdBox.classList.remove('hidden');
-        } else {
-          pdList.innerHTML = '';
-          pdBox.classList.add('hidden');
+        if (pdBox && pdList) {
+          if (warnings.length > 0) {
+            pdList.innerHTML = warnings.map(w => `<li>${this.escapeHtml(w)}</li>`).join('');
+            pdBox.classList.remove('hidden');
+          } else {
+            pdList.innerHTML = '';
+            pdBox.classList.add('hidden');
+          }
         }
 
-        const pills = document.getElementById('pl-gate-pills');
-        pills.innerHTML = [
-          { ok: gate.checks.pics, label: '1. Title + Pic Role' },
-          { ok: gate.checks.theme, label: '2. Theme Verb' },
-          { ok: gate.checks.dilemma, label: '3. Dilemma + Cost' },
-          { ok: gate.checks.beats, label: '4. 4 Micro-Bullets' }
-        ].map(p => `<span class="gate-pill ${p.ok ? 'ok' : ''}">${p.ok ? '✓' : '○'} ${p.label}</span>`).join('');
+        // Footer buttons & inline hint
+        const prevBtn = document.getElementById('btn-pl-prev');
+        const nextBtn = document.getElementById('btn-pl-next');
+        const lockBtn = document.getElementById('btn-lock-plan');
+        const hintEl = document.getElementById('pl-step-hint');
 
-        document.getElementById('pl-gate-hint').textContent = gate.valid
-          ? 'Ready! Lock your plan to open the 1-Screen Writing Blueprint.'
-          : `Next: ${gate.missing[0]}`;
-        document.getElementById('btn-lock-plan').disabled = !gate.valid;
+        if (prevBtn) prevBtn.classList.toggle('hidden', step === 1);
+        if (nextBtn) {
+          nextBtn.classList.toggle('hidden', step === 3);
+          nextBtn.disabled = !this.state.isDemo && !stepCheck.ok;
+        }
+        if (lockBtn) {
+          lockBtn.classList.toggle('hidden', step !== 3);
+          lockBtn.disabled = !this.state.isDemo && !gate.valid;
+          lockBtn.textContent = this.state.isDemo ? '✨ View Demo Plan Card' : '✔ Finish & View Plan';
+        }
+        if (hintEl) {
+          hintEl.textContent = stepCheck.hint;
+          hintEl.style.color = stepCheck.ok ? '#6ee7b7' : 'var(--text-muted)';
+        }
       },
 
       renderAmmoSuggestions() {
@@ -4425,6 +4860,7 @@
         const themeText = document.getElementById('pl-theme-verb')?.value || '';
         const top = this.rankPhrases(this.state.allPhrasesCache, titleText, themeText);
         const sugBox = document.getElementById('pl-ammo-suggestions');
+        if (!sugBox) return;
         const pinnedIds = new Set(this.state.pinnedPhrases.map(p => p.id));
 
         sugBox.innerHTML = '';
@@ -4432,22 +4868,24 @@
           const chip = document.createElement('button');
           chip.type = 'button';
           chip.className = `ammo-chip ${pinnedIds.has(p.id) ? 'pinned' : ''}`;
-          chip.textContent = `${pinnedIds.has(p.id) ? '✓' : '+'} ${p.phrase} [B${p.srs_box || 1}]`;
+          chip.textContent = `${pinnedIds.has(p.id) ? '✓' : '+'} ${p.phrase}`;
           chip.title = `${p.meaning} | Avoid: ${p.anti_pattern}`;
           chip.onclick = () => this.togglePinPhrase(p);
           sugBox.appendChild(chip);
         });
 
-        document.getElementById('pl-ammo-count').textContent = `${this.state.pinnedPhrases.length} / 3 pinned`;
+        const countEl = document.getElementById('pl-ammo-count');
+        if (countEl) countEl.textContent = `${this.state.pinnedPhrases.length} / 3 picked`;
         const pinnedWrap = document.getElementById('pl-ammo-pinned');
+        if (!pinnedWrap) return;
         pinnedWrap.innerHTML = this.state.pinnedPhrases.map((pp, idx) => `
           <div class="flex-between flex-wrap" style="gap:0.5rem;background:var(--surface-card);border:1px solid var(--border);border-radius:6px;padding:0.45rem 0.65rem;font-size:0.82rem;">
             <span><strong>${this.escapeHtml(pp.phrase)}</strong></span>
             <div class="flex-row">
               <select onchange="Planner.setPinnedBeat(${idx}, this.value)" style="width:auto;min-height:32px;padding:0.2rem 0.45rem;font-size:0.78rem;">
-                <option value="Build-up" ${pp.target_beat === 'Build-up' ? 'selected' : ''}>Use in Build-up</option>
-                <option value="Climax" ${pp.target_beat === 'Climax' ? 'selected' : ''}>Use in Climax</option>
-                <option value="Resolution" ${pp.target_beat === 'Resolution' ? 'selected' : ''}>Use in Resolution</option>
+                <option value="Build-up" ${pp.target_beat === 'Build-up' ? 'selected' : ''}>Use in Trouble Grows</option>
+                <option value="Climax" ${pp.target_beat === 'Climax' ? 'selected' : ''}>Use in Big Moment</option>
+                <option value="Resolution" ${pp.target_beat === 'Resolution' ? 'selected' : ''}>Use in Ending</option>
               </select>
               <button type="button" class="btn btn-secondary btn-sm" style="min-height:30px;padding:0.2rem 0.5rem;" onclick="Planner.removePinnedPhrase(${idx})">✕</button>
             </div>
@@ -4461,7 +4899,7 @@
           this.state.pinnedPhrases.splice(idx, 1);
         } else {
           if (this.state.pinnedPhrases.length >= 3) {
-            alert('Max 3 pinned phrases so you actually deploy them cleanly.');
+            alert('Pick up to 3 phrases only so you actually use them well.');
             return;
           }
           const defaultSlot = (phraseObj.suitable_slots && phraseObj.suitable_slots[0]) || 'Climax';
@@ -4484,35 +4922,142 @@
         this.renderAmmoSuggestions();
       },
 
-      resetWizardForm() {
+      resetWizardForm(opts = {}) {
         this.state.editingId = null;
+        this.state.isDemo = false;
+        this.state.wizardStep = 1;
+        this.state.sourceType = 'labels';
         this.state.sourceRefId = null;
         this.state.pinnedPhrases = [];
         this.state.wizardRemainingSec = 300;
         this.state.wizardElapsedSec = 0;
         this.clearPhoto();
-        document.getElementById('pl-title').value = '';
-        document.getElementById('pl-bank-select').value = '';
-        document.getElementById('pl-bank-preview').classList.add('hidden');
-        for (let i = 0; i < 3; i++) {
-          document.getElementById(`pl-pic-chk-${i}`).checked = false;
-          document.getElementById(`pl-pic-lbl-${i}`).value = '';
-          const sel = document.getElementById(`pl-pic-role-${i}`);
-          sel.value = '';
-          sel.disabled = true;
-          document.getElementById(`pl-pic-card-${i}`).classList.remove('selected');
+        document.getElementById('pl-panel-camera')?.classList.add('hidden');
+        document.getElementById('pl-pic-limit-msg')?.classList.add('hidden');
+        const titleEl = document.getElementById('pl-title');
+        if (titleEl) titleEl.value = '';
+        const bankSel = document.getElementById('pl-bank-select');
+        if (bankSel) bankSel.value = '';
+        const preview = document.getElementById('pl-bank-preview');
+        if (preview) {
+          preview.classList.add('hidden');
+          preview.innerHTML = '';
         }
-        ['pl-theme-verb', 'pl-dilemma-easy', 'pl-dilemma-right', 'pl-dilemma-cost',
+        for (let i = 0; i < 3; i++) {
+          this.setPicCardState(i, false, '', '');
+        }
+        ['pl-theme-verb', 'pl-dilemma-easy', 'pl-dilemma-cost',
          'pl-beat-hook', 'pl-beat-buildup', 'pl-beat-climax', 'pl-beat-resolution'].forEach(id => {
-          document.getElementById(id).value = '';
+          const el = document.getElementById(id);
+          if (el) el.value = '';
         });
-        this.switchInputTab('bank');
-        this.resetWizardTimer();
+        const det = document.getElementById('pl-phrases-details');
+        if (det) det.open = false;
+        if (!opts.skipTimerReset) {
+          this.resetWizardTimer();
+        }
+        if (!opts.skipRender) {
+          this.renderAmmoSuggestions();
+          this.renderWizardStep();
+        }
+      },
+
+      startMahaBodhiDemo() {
+        this.resetWizardForm({ skipRender: true });
+        this.state.isDemo = true;
+        this.state.wizardStep = 1;
+        this.showSubView('wizard');
+
+        const demo = this.MAHABODHI_DEMO;
+        const mahaPack = this.state.paperPacksCache.find(
+          pp => pp.id === demo.schoolPaperId || /maha\s*bodhi/i.test(pp.school || '')
+        );
+
+        const sel = document.getElementById('pl-bank-select');
+        const preview = document.getElementById('pl-bank-preview');
+        if (mahaPack && mahaPack.image_data_url) {
+          this.state.sourceType = 'paper_pack';
+          this.state.sourceRefId = mahaPack.id;
+          this.state.imageDataUrl = mahaPack.image_data_url;
+          if (sel) sel.value = `pack:${mahaPack.id}`;
+          if (preview) {
+            preview.classList.remove('hidden');
+            preview.innerHTML = `<div class="flex-between flex-wrap" style="gap:0.5rem;"><div><strong>${this.escapeHtml(mahaPack.school)} (${this.escapeHtml(mahaPack.year)})</strong> — ${this.escapeHtml(mahaPack.exam)}</div><button type="button" class="btn btn-primary btn-sm" onclick="Planner.openLightbox()">🔍 Full Size</button></div><img src="${mahaPack.image_data_url}" class="paper-preview-img" alt="Maha Bodhi 3-Picture Prompt" title="Tap for full-screen view" onclick="Planner.openLightbox()">`;
+          }
+        } else {
+          this.state.sourceType = 'demo';
+          this.state.sourceRefId = 'demo-mahabodhi-2025';
+          this.state.imageDataUrl = null;
+          if (preview) {
+            preview.classList.remove('hidden');
+            preview.innerHTML = this.renderFallbackDemoCardsHtml();
+          }
+        }
+
+        document.getElementById('pl-title').value = demo.title;
+        demo.pictures.forEach((p, i) => {
+          this.setPicCardState(i, p.selected, p.label, p.role);
+        });
+        document.getElementById('pl-dilemma-easy').value = demo.dilemma_easy;
+        document.getElementById('pl-theme-verb').value = demo.theme_proof_verb;
+        document.getElementById('pl-dilemma-cost').value = demo.dilemma_cost;
+        document.getElementById('pl-beat-hook').value = demo.beats.hook;
+        document.getElementById('pl-beat-buildup').value = demo.beats.buildup;
+        document.getElementById('pl-beat-climax').value = demo.beats.climax;
+        document.getElementById('pl-beat-resolution').value = demo.beats.resolution;
+
+        this.state.pinnedPhrases = demo.phraseRefs
+          .map(ref => {
+            const p = this.state.allPhrasesCache.find(x => x.id === ref.id);
+            if (!p) return null;
+            return { id: p.id, phrase: p.phrase, target_beat: ref.target_beat, used: false };
+          })
+          .filter(Boolean);
+
+        const det = document.getElementById('pl-phrases-details');
+        if (det) det.open = true;
+
         this.renderAmmoSuggestions();
-        this.updateLiveGateAndDoctor();
+        this.renderWizardStep();
+      },
+
+      exitDemoAndReset() {
+        this.resetWizardForm();
+        this.showSubView('wizard');
+      },
+
+      buildDemoBlueprintObject() {
+        const draft = this.collectDraftFromForm();
+        return {
+          id: 'demo-mahabodhi-2025',
+          is_demo: true,
+          created_at: new Date().toISOString(),
+          date: getLocalDateStr(),
+          source_type: this.state.sourceType,
+          source_ref_id: this.state.sourceRefId,
+          title: draft.title || this.MAHABODHI_DEMO.title,
+          image_data_url: this.state.imageDataUrl || null,
+          pictures: draft.pictures,
+          theme_proof_verb: draft.theme_proof_verb,
+          dilemma_easy: draft.dilemma_easy,
+          dilemma_right: draft.theme_proof_verb,
+          dilemma_cost: draft.dilemma_cost,
+          beats: draft.beats,
+          pinned_phrases: this.state.pinnedPhrases.map(p => ({ ...p })),
+          planning_seconds: 0
+        };
+      },
+
+      jumpToDemoBlueprint() {
+        if (!this.state.isDemo) return;
+        this.renderBlueprint(this.buildDemoBlueprintObject());
       },
 
       async lockAndSavePlan() {
+        if (this.state.isDemo) {
+          this.renderBlueprint(this.buildDemoBlueprintObject());
+          return;
+        }
         const draft = this.collectDraftFromForm();
         const gate = this.evaluateGate(draft);
         if (!gate.valid) return;
@@ -4531,7 +5076,7 @@
           pictures: draft.pictures,
           theme_proof_verb: draft.theme_proof_verb,
           dilemma_easy: draft.dilemma_easy,
-          dilemma_right: draft.dilemma_right,
+          dilemma_right: draft.theme_proof_verb,
           dilemma_cost: draft.dilemma_cost,
           beats: draft.beats,
           pinned_phrases: this.state.pinnedPhrases.map(p => ({ ...p })),
@@ -4557,42 +5102,69 @@
 
       renderBlueprint(plan) {
         this.state.currentPlan = plan;
+        const isDemo = Boolean(plan?.is_demo);
         this.stopWizardTimer();
         this.resetPacingTimer();
         this.showSubView('blueprint');
 
+        const pacingDet = document.getElementById('bp-pacing-details');
+        if (pacingDet) pacingDet.open = false;
+
+        document.getElementById('bp-demo-banner')?.classList.toggle('hidden', !isDemo);
+        document.getElementById('bp-export-actions')?.classList.toggle('hidden', isDemo);
+
         const mins = Math.floor((plan.planning_seconds || 0) / 60);
         const secs = (plan.planning_seconds || 0) % 60;
-        document.getElementById('bp-meta-badge').textContent = (plan.planning_seconds || 0) > 0
-          ? `${plan.date} • Planned in ${mins}m ${secs}s`
-          : `${plan.date} • Saved Blueprint`;
+        document.getElementById('bp-meta-badge').textContent = isDemo
+          ? 'Maha Bodhi 2025 Demo'
+          : (plan.planning_seconds || 0) > 0
+            ? `${plan.date} • Planned in ${mins}m ${secs}s`
+            : `${plan.date} • Saved Plan`;
         document.getElementById('bp-title').textContent = plan.title;
 
         const photoWrap = document.getElementById('bp-photo-wrap');
         const photoImg = document.getElementById('bp-photo-img');
+        const fallbackWrap = document.getElementById('bp-demo-fallback-wrap');
         if (plan.image_data_url) {
           photoImg.src = plan.image_data_url;
           photoImg.classList.remove('expanded');
           photoWrap.classList.remove('hidden');
+          if (fallbackWrap) {
+            fallbackWrap.innerHTML = '';
+            fallbackWrap.classList.add('hidden');
+          }
         } else {
           photoImg.src = '';
           photoWrap.classList.add('hidden');
+          if (fallbackWrap) {
+            if (isDemo) {
+              fallbackWrap.innerHTML = this.renderFallbackDemoCardsHtml();
+              fallbackWrap.classList.remove('hidden');
+            } else {
+              fallbackWrap.innerHTML = '';
+              fallbackWrap.classList.add('hidden');
+            }
+          }
         }
 
         const selPics = (plan.pictures || []).filter(p => p.selected);
         document.getElementById('bp-pics-roles').innerHTML =
-          `<strong>Pictures &amp; Roles:</strong> ` +
+          `<strong>Chosen Pictures:</strong> ` +
           selPics.map(p => `<span class="badge badge-primary" style="margin:0.15rem;">${this.escapeHtml(p.label)} → ${this.escapeHtml(this.ROLE_LABELS[p.role] || p.role)}</span>`).join(' ');
 
+        const braveText = plan.theme_proof_verb || plan.dilemma_right || '';
+        const hasDistinctLegacyRight = plan.dilemma_right && plan.theme_proof_verb && plan.dilemma_right !== plan.theme_proof_verb;
         document.getElementById('bp-dilemma-strip').innerHTML =
-          `<div><strong>Theme-Proof Action:</strong> ${this.escapeHtml(plan.theme_proof_verb)}</div>` +
-          `<div style="margin-top:0.25rem;"><strong>Dilemma Fork:</strong> <em>${this.escapeHtml(plan.dilemma_easy)}</em> vs. <strong>${this.escapeHtml(plan.dilemma_right)}</strong> — <span style="color:#fcd34d;">Cost: ${this.escapeHtml(plan.dilemma_cost)}</span></div>`;
+          `<div><strong>💪 Brave Action (Proves Topic):</strong> ${this.escapeHtml(braveText)}</div>` +
+          `<div style="margin-top:0.25rem;"><strong>😈 Easy Way:</strong> <em>${this.escapeHtml(plan.dilemma_easy)}</em>` +
+          (hasDistinctLegacyRight ? ` vs. <strong>${this.escapeHtml(plan.dilemma_right)}</strong>` : '') +
+          ` • <span style="color:#fcd34d;"><strong>😬 Cost:</strong> ${this.escapeHtml(plan.dilemma_cost)}</span></div>`;
 
         const beatList = [
-          { label: '1. Hook (Intro)', text: plan.beats.hook },
-          { label: '2. Build-up', text: plan.beats.buildup },
-          { label: '3. Slow-Mo Climax', text: plan.beats.climax },
-          { label: '4. Resolution', text: plan.beats.resolution }
+          { label: '1. Start', text: plan.beats.hook },
+          { label: '2. Trouble Grows', text: plan.beats.buildup },
+          { label: '3. Big Moment (Slow-Mo!)', text: plan.beats.climax },
+          { label: '4. Ending', text: plan.beats.resolution }
         ];
         document.getElementById('bp-beats').innerHTML = beatList.map(b => `
           <div class="blueprint-beat">
@@ -4604,12 +5176,13 @@
         const phrWrap = document.getElementById('bp-phrases-wrap');
         const phrBox = document.getElementById('bp-phrases');
         const pinned = plan.pinned_phrases || [];
+        const beatMap = { 'Build-up': 'Trouble Grows', Climax: 'Big Moment', Resolution: 'Ending' };
         if (pinned.length > 0) {
           phrWrap.classList.remove('hidden');
           phrBox.innerHTML = pinned.map((pp, idx) => `
             <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.86rem;cursor:pointer;">
               <input type="checkbox" ${pp.used ? 'checked' : ''} onchange="Planner.toggleBlueprintPhraseUsed(${idx})" style="width:17px;height:17px;accent-color:var(--success);">
-              <span style="${pp.used ? 'text-decoration:line-through;opacity:0.65;' : ''}"><strong>${this.escapeHtml(pp.phrase)}</strong> <span class="badge badge-tag">${this.escapeHtml(pp.target_beat)}</span></span>
+              <span style="${pp.used ? 'text-decoration:line-through;opacity:0.65;' : ''}"><strong>${this.escapeHtml(pp.phrase)}</strong> <span class="badge badge-tag">${this.escapeHtml(beatMap[pp.target_beat] || pp.target_beat)}</span></span>
             </label>
           `).join('');
         } else {
@@ -4622,7 +5195,9 @@
         const plan = this.state.currentPlan;
         if (!plan || !plan.pinned_phrases?.[idx]) return;
         plan.pinned_phrases[idx].used = !plan.pinned_phrases[idx].used;
-        await PlannerDB.put('prewrite_plans', plan);
+        if (!plan.is_demo) {
+          await PlannerDB.put('prewrite_plans', plan);
+        }
         this.renderBlueprint(plan);
       },
 
@@ -4647,7 +5222,7 @@
             this.state.pacingTimerId = null;
             this.state.pacingRunning = false;
             btn.textContent = '✔ Done';
-            document.getElementById('bp-pacing-stage').textContent = 'Time up! Pens down and final punctuation check.';
+            document.getElementById('bp-pacing-stage').textContent = 'Time up! Pens down and check your punctuation.';
           }
         }, 1000);
       },
@@ -4687,9 +5262,9 @@
           el.classList.toggle('active', this.state.pacingRunning && rem > 0 && i === activeIdx);
         });
         if (this.state.pacingRunning) {
-          stageEl.textContent = `Current Phase: ${this.PACING_SEGMENTS[activeIdx].label}`;
+          stageEl.textContent = `Current Part: ${this.PACING_SEGMENTS[activeIdx].label}`;
         } else if (rem === 2700) {
-          stageEl.textContent = 'Ready — tap Start when pen hits paper (5m plan already done!).';
+          stageEl.textContent = 'Ready — tap Start when pen hits paper!';
         }
       },
 
@@ -4697,40 +5272,53 @@
         const plan = this.state.currentPlan;
         if (!plan) return;
         this.resetPacingTimer();
+        if (plan.is_demo) {
+          this.state.isDemo = true;
+          this.state.wizardStep = 1;
+          this.showSubView('wizard');
+          this.renderAmmoSuggestions();
+          this.renderWizardStep();
+          this.renderWizardTimer();
+          return;
+        }
+
+        this.state.isDemo = false;
         this.state.editingId = plan.id;
+        this.state.wizardStep = 1;
         this.state.sourceType = plan.source_type || 'labels';
         this.state.sourceRefId = plan.source_ref_id || null;
         this.state.imageDataUrl = plan.image_data_url || null;
         this.state.pinnedPhrases = (plan.pinned_phrases || []).map(p => ({ ...p }));
 
         document.getElementById('pl-title').value = plan.title || '';
+        const preview = document.getElementById('pl-bank-preview');
         if (plan.image_data_url) {
           document.getElementById('pl-photo-preview').src = plan.image_data_url;
           document.getElementById('pl-photo-preview-wrap').classList.remove('hidden');
           document.getElementById('btn-pl-remove-photo').classList.remove('hidden');
+          document.getElementById('pl-panel-camera').classList.remove('hidden');
+          if (preview) { preview.classList.add('hidden'); preview.innerHTML = ''; }
         } else {
           this.clearPhoto();
+          document.getElementById('pl-panel-camera').classList.add('hidden');
+          if (preview) { preview.classList.add('hidden'); preview.innerHTML = ''; }
         }
         (plan.pictures || []).slice(0, 3).forEach((p, i) => {
-          document.getElementById(`pl-pic-chk-${i}`).checked = Boolean(p.selected);
-          document.getElementById(`pl-pic-lbl-${i}`).value = p.label || '';
-          const sel = document.getElementById(`pl-pic-role-${i}`);
-          sel.disabled = !p.selected;
-          sel.value = p.role || '';
-          document.getElementById(`pl-pic-card-${i}`).classList.toggle('selected', Boolean(p.selected));
+          this.setPicCardState(i, Boolean(p.selected), p.label || '', p.role || '');
         });
-        document.getElementById('pl-theme-verb').value = plan.theme_proof_verb || '';
+        document.getElementById('pl-theme-verb').value = plan.theme_proof_verb || plan.dilemma_right || '';
         document.getElementById('pl-dilemma-easy').value = plan.dilemma_easy || '';
-        document.getElementById('pl-dilemma-right').value = plan.dilemma_right || '';
         document.getElementById('pl-dilemma-cost').value = plan.dilemma_cost || '';
         document.getElementById('pl-beat-hook').value = plan.beats?.hook || '';
         document.getElementById('pl-beat-buildup').value = plan.beats?.buildup || '';
         document.getElementById('pl-beat-climax').value = plan.beats?.climax || '';
         document.getElementById('pl-beat-resolution').value = plan.beats?.resolution || '';
+        const det = document.getElementById('pl-phrases-details');
+        if (det) det.open = this.state.pinnedPhrases.length > 0;
 
         this.showSubView('wizard');
         this.renderAmmoSuggestions();
-        this.updateLiveGateAndDoctor();
+        this.renderWizardStep();
         this.renderWizardTimer();
       },
 
@@ -4746,19 +5334,21 @@
           this.renderBlueprint(this.state.currentPlan);
         } else {
           this.showSubView('wizard');
+          this.renderWizardStep();
           this.renderWizardTimer();
         }
       },
 
       async copyForCompoTutor() {
         const p = this.state.currentPlan;
-        if (!p) return;
+        if (!p || p.is_demo) return;
         const pics = (p.pictures || []).filter(x => x.selected).map(x => `${x.label} (${this.ROLE_LABELS[x.role] || x.role})`).join('; ');
         const phrases = (p.pinned_phrases || []).map(x => `${x.phrase} [${x.target_beat}]`).join(', ') || 'None';
+        const braveAction = p.theme_proof_verb || p.dilemma_right || '';
         const md = `## Pre-Write Plan: ${p.title} (${p.date})
 - **Pictures & Roles:** ${pics}
-- **Theme-Proof Action:** ${p.theme_proof_verb}
-- **Dilemma Fork:** ${p.dilemma_easy} vs. ${p.dilemma_right} (Cost: ${p.dilemma_cost})
+- **Theme-Proof Action:** ${braveAction}
+- **Dilemma Fork:** ${p.dilemma_easy} vs. ${p.dilemma_right || braveAction} (Cost: ${p.dilemma_cost})
 - **1. Hook:** ${p.beats.hook}
 - **2. Build-up:** ${p.beats.buildup}
 - **3. Slow-Mo Climax:** ${p.beats.climax}
@@ -4774,7 +5364,7 @@
 
       downloadCurrentPlanJSON() {
         const p = this.state.currentPlan;
-        if (!p) return;
+        if (!p || p.is_demo) return;
         const blob = new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -4792,7 +5382,7 @@
         const plans = await PlannerDB.getAll('prewrite_plans');
         plans.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
         if (plans.length === 0) {
-          list.innerHTML = '<p class="text-muted">No saved pre-write plans yet. Build your first 5-minute plan!</p>';
+          list.innerHTML = '<p class="text-muted">No saved story plans yet. Try the Maha Bodhi Demo or make your first plan!</p>';
           return;
         }
         list.innerHTML = plans.map(pl => `
@@ -4815,17 +5405,17 @@
       },
 
       async deletePlanById(id) {
-        if (!confirm('Delete this saved pre-write plan?')) return;
+        if (!confirm('Delete this saved story plan?')) return;
         await PlannerDB.delete('prewrite_plans', id);
         if (this.state.currentPlan?.id === id) this.state.currentPlan = null;
         await this.showHistory();
       },
 
       async stripAllPhotosUI() {
-        if (!confirm('Remove stored photos from all saved plans? Your text plot beats and phrases stay intact.')) return;
+        if (!confirm('Remove stored photos from all saved plans? Your text story steps and phrases stay safe.')) return;
         const count = await PlannerDB.stripAllPlanPhotos();
         if (this.state.currentPlan) this.state.currentPlan.image_data_url = null;
-        alert(`Stripped photos from ${count} plan(s).`);
+        alert(`Removed photos from ${count} plan(s).`);
         await this.showHistory();
       },
 
