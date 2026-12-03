@@ -848,7 +848,7 @@
       <div class="brand-icon">✍️</div>
       <div>
         <div class="brand-title">CompoHelper English</div>
-        <div class="brand-subtitle">80/20 Upper Primary Routine (P5) • <span id="hdr-app-version">v2.6.2</span></div>
+        <div class="brand-subtitle">80/20 Upper Primary Routine (P5) • <span id="hdr-app-version">v2.6.3</span></div>
       </div>
     </a>
 
@@ -1212,12 +1212,22 @@
           </div>
 
           <div class="planner-tabs">
-            <button type="button" class="planner-tab active" id="pl-tab-camera" onclick="Planner.switchInputTab('camera')">📷 Snap / Upload Paper</button>
+            <button type="button" class="planner-tab active" id="pl-tab-bank" onclick="Planner.switchInputTab('bank')">📚 Prompt Bank &amp; Local Papers</button>
             <button type="button" class="planner-tab" id="pl-tab-labels" onclick="Planner.switchInputTab('labels')">✏️ 3 Quick Labels</button>
-            <button type="button" class="planner-tab" id="pl-tab-bank" onclick="Planner.switchInputTab('bank')">📚 Prompt Bank &amp; Local Papers</button>
+            <button type="button" class="planner-tab" id="pl-tab-camera" onclick="Planner.switchInputTab('camera')">📷 Snap / Upload Paper</button>
           </div>
 
-          <div id="pl-panel-camera" style="margin-bottom: 0.85rem;">
+          <div id="pl-panel-bank" style="margin-bottom: 0.85rem;">
+            <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.35rem;">Choose Built-In P5 Prompt or Imported Local Paper:</label>
+            <select id="pl-bank-select" onchange="Planner.selectBankPrompt(this.value)"></select>
+            <div id="pl-bank-preview" class="mt-1 hidden" style="background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.65rem; font-size: 0.8rem;"></div>
+          </div>
+
+          <div id="pl-panel-labels" class="hidden" style="margin-bottom: 0.65rem;">
+            <p class="text-muted" style="font-size: 0.8rem;">Type the composition title and 3 short picture labels from your printed worksheet below.</p>
+          </div>
+
+          <div id="pl-panel-camera" class="hidden" style="margin-bottom: 0.85rem;">
             <div class="flex-row flex-wrap" style="gap: 0.65rem;">
               <label class="btn btn-primary btn-sm" style="cursor: pointer;">
                 📷 Snap / Pick 3-Pic Photo
@@ -1233,16 +1243,6 @@
               </div>
               <img id="pl-photo-preview" class="paper-preview-img" alt="3-Picture Stimulus Preview" onclick="Planner.openLightbox()">
             </div>
-          </div>
-
-          <div id="pl-panel-labels" class="hidden" style="margin-bottom: 0.65rem;">
-            <p class="text-muted" style="font-size: 0.8rem;">Type the composition title and 3 short picture labels from your printed worksheet below.</p>
-          </div>
-
-          <div id="pl-panel-bank" class="hidden" style="margin-bottom: 0.85rem;">
-            <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.35rem;">Choose Built-In P5 Prompt or Imported Local Paper:</label>
-            <select id="pl-bank-select" onchange="Planner.selectBankPrompt(this.value)"></select>
-            <div id="pl-bank-preview" class="mt-1 hidden" style="background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.65rem; font-size: 0.8rem;"></div>
           </div>
 
           <div style="margin-bottom: 0.75rem;">
@@ -1617,7 +1617,7 @@
           <div style="margin-bottom: 1.25rem; padding: 1rem; background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-sm);">
             <div class="flex-between flex-wrap" style="gap: 0.5rem; margin-bottom: 0.35rem;">
               <label style="font-size: 0.85rem; font-weight: 700;">App Version &amp; Offline Cache:</label>
-              <span class="badge badge-primary" id="setting-version-badge">v2.6.2</span>
+              <span class="badge badge-primary" id="setting-version-badge">v2.6.3</span>
             </div>
             <p class="text-muted" id="setting-cache-status" style="font-size: 0.75rem; margin-bottom: 0.35rem;">Active SW Cache: checking...</p>
             <p class="text-muted" style="font-size: 0.75rem; margin-bottom: 0.6rem;">Clears only cached app files and fetches the latest version. Your streaks, XP, cards, and logs stay untouched.</p>
@@ -1663,7 +1663,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.6.2';
+    const APP_VERSION = 'v2.6.3';
 
     function getLocalDateStr(date = new Date()) {
       const y = date.getFullYear();
@@ -4016,8 +4016,8 @@
       ],
       state: {
         editingId: null,
-        inputTab: 'camera',
-        sourceType: 'camera',
+        inputTab: 'bank',
+        sourceType: 'seed',
         sourceRefId: null,
         imageDataUrl: null,
         pinnedPhrases: [],
@@ -4506,7 +4506,7 @@
          'pl-beat-hook', 'pl-beat-buildup', 'pl-beat-climax', 'pl-beat-resolution'].forEach(id => {
           document.getElementById(id).value = '';
         });
-        this.switchInputTab('camera');
+        this.switchInputTab('bank');
         this.resetWizardTimer();
         this.renderAmmoSuggestions();
         this.updateLiveGateAndDoctor();
