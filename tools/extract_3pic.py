@@ -47,11 +47,11 @@ def score_continuous_writing_page(text: str) -> int:
 
 
 def find_sgtestpaper_prompt_page(doc: Any) -> tuple[int, str] | None:
-    """Detect sgtestpaper.com layout where an image-only prompt page precedes 'Model Composition - Continuous Writing'."""
+    """Detect sgtestpaper.com layout where an image-only prompt page precedes a Model Composition page."""
     for k in range(1, len(doc)):
         model_txt = doc[k].get_text("text") or ""
         lower = model_txt.lower()
-        if "model composition" not in lower or "continuous writing" not in lower:
+        if "model composition" not in lower or "situational writing" in lower:
             continue
         prev_page = doc[k - 1]
         prev_txt = (prev_page.get_text("text") or "").strip()
@@ -59,11 +59,22 @@ def find_sgtestpaper_prompt_page(doc: Any) -> tuple[int, str] | None:
             lines = [ln.strip() for ln in model_txt.splitlines() if ln.strip()]
             title_override = ""
             for i, ln in enumerate(lines):
-                if "continuous writing" in ln.lower() and i + 1 < len(lines):
-                    cand = lines[i + 1]
-                    if len(cand) <= 80:
-                        title_override = cand
+                if "model composition" not in ln.lower():
+                    continue
+                # Pattern A: "<Topic> - Model Composition" (e.g. Nanyang)
+                cand_a = re.sub(r"\s*[-–—:]\s*model composition.*$", "", ln, flags=re.I).strip(" -–—:")
+                if cand_a and cand_a.lower() != ln.lower() and len(cand_a) <= 80:
+                    title_override = cand_a
                     break
+                # Pattern B: "Model Composition - <Topic>" (not "Continuous Writing")
+                cand_b = re.sub(r"^model composition\s*[-–—:]\s*", "", ln, flags=re.I).strip(" -–—:")
+                if cand_b and "continuous writing" not in cand_b.lower() and cand_b.lower() != ln.lower() and len(cand_b) <= 80:
+                    title_override = cand_b
+                    break
+                # Pattern C: "Model Composition - Continuous Writing\n<Topic>" (e.g. MahaBodhi, NanHua)
+                if i + 1 < len(lines) and len(lines[i + 1]) <= 80:
+                    title_override = lines[i + 1]
+                break
             return (k - 1, title_override)
     return None
 
@@ -165,6 +176,43 @@ def encode_webp_data_url(pil_img: Any, max_width: int = 1000, quality: int = 75,
     return f"data:image/webp;base64,{b64}", len(raw)
 
 
+def _render_and_store_page(
+    doc: Any,
+    image_cls: Any,
+    pdf_path: Path,
+    chosen_idx: int,
+    chosen_text: str,
+    title_override: str,
+    crop_mode: str,
+    max_width: int,
+    quality: int,
+    max_kb: int,
+    dpi: int,
+) -> tuple[dict[str, Any], int]:
+    """Rasterize chosen PDF page, trim borders, compress to WebP, and return normalized paper dict."""
+    pix = doc[chosen_idx].get_pixmap(dpi=dpi, alpha=False)
+    pil_img = image_cls.open(io.BytesIO(pix.tobytes("png")))
+    if crop_mode == "auto":
+        pil_img = _trim_whitespace(pil_img)
+
+    data_url, byte_len = encode_webp_data_url(
+        pil_img, max_width=max_width, quality=quality, max_kb=max_kb
+    )
+    meta = parse_paper_metadata(pdf_path, chosen_text, title_override=title_override)
+    paper = {
+        **meta,
+        "image_data_url": data_url,
+        "pictures": [
+            {"id": "pic1", "label": "Picture 1"},
+            {"id": "pic2", "label": "Picture 2"},
+            {"id": "pic3", "label": "Picture 3"},
+        ],
+        "source_page": chosen_idx + 1,
+        "size_kb": round(byte_len / 1024, 1),
+    }
+    return paper, byte_len
+
+
 def extract_pdfs(
     input_dir: Path,
     output_path: Path,
@@ -177,6 +225,7 @@ def extract_pdfs(
     single_file: str | None = None,
     force: bool = False,
     overwrite: bool = False,
+    interactive: bool = False,
 ) -> int:
     """Process PDFs in input_dir and merge-upsert into a CompoPaperPackV1 JSON bundle."""
     try:
@@ -221,7 +270,7 @@ def extract_pdfs(
     allow_reextract = force or (explicit_page is not None) or (single_file is not None)
     extracted_count = 0
     already_count = 0
-    skipped: list[tuple[str, str]] = []
+    skipped: list[tuple[Path, str, int]] = []
 
     for pdf_path in pdf_files:
         pid = make_paper_id(pdf_path)
@@ -232,8 +281,9 @@ def extract_pdfs(
 
         doc = fitz.open(pdf_path)
         try:
-            if len(doc) == 0:
-                skipped.append((pdf_path.name, "empty PDF"))
+            page_count = len(doc)
+            if page_count == 0:
+                skipped.append((pdf_path, "empty PDF", 0))
                 continue
 
             chosen_idx: int | None = None
@@ -242,11 +292,11 @@ def extract_pdfs(
 
             if explicit_page is not None:
                 idx = explicit_page - 1
-                if 0 <= idx < len(doc):
+                if 0 <= idx < page_count:
                     chosen_idx = idx
                     chosen_text = doc[idx].get_text("text") or ""
                 else:
-                    skipped.append((pdf_path.name, f"--page {explicit_page} out of range 1..{len(doc)}"))
+                    skipped.append((pdf_path, f"--page {explicit_page} out of range 1..{page_count}", page_count))
                     continue
             else:
                 sg_match = find_sgtestpaper_prompt_page(doc)
@@ -258,7 +308,7 @@ def extract_pdfs(
                     best_idx = 0
                     best_text = ""
                     total_chars = 0
-                    for idx in range(len(doc)):
+                    for idx in range(page_count):
                         txt = doc[idx].get_text("text") or ""
                         total_chars += len(txt.strip())
                         sc = score_continuous_writing_page(txt)
@@ -269,35 +319,57 @@ def extract_pdfs(
 
                     if best_score < 4:
                         reason = "scanned/no selectable text" if total_chars < 40 else f"low match score ({best_score})"
-                        skipped.append((pdf_path.name, reason))
+                        skipped.append((pdf_path, reason, page_count))
                         continue
                     chosen_idx = best_idx
                     chosen_text = best_text
 
-            pix = doc[chosen_idx].get_pixmap(dpi=dpi, alpha=False)
-            pil_img = Image.open(io.BytesIO(pix.tobytes("png")))
-            if crop_mode == "auto":
-                pil_img = _trim_whitespace(pil_img)
-
-            data_url, byte_len = encode_webp_data_url(
-                pil_img, max_width=max_width, quality=quality, max_kb=max_kb
+            paper, byte_len = _render_and_store_page(
+                doc, Image, pdf_path, chosen_idx, chosen_text, title_override,
+                crop_mode, max_width, quality, max_kb, dpi,
             )
-            meta = parse_paper_metadata(pdf_path, chosen_text, title_override=title_override)
-            merged[meta["id"]] = {
-                **meta,
-                "image_data_url": data_url,
-                "pictures": [
-                    {"id": "pic1", "label": "Picture 1"},
-                    {"id": "pic2", "label": "Picture 2"},
-                    {"id": "pic3", "label": "Picture 3"},
-                ],
-                "source_page": chosen_idx + 1,
-                "size_kb": round(byte_len / 1024, 1),
-            }
+            merged[paper["id"]] = paper
             extracted_count += 1
-            print(f"OK   {pdf_path.name} (p.{chosen_idx + 1}) -> {byte_len // 1024} KB | {meta['title']}")
+            print(f"OK   {pdf_path.name} (p.{chosen_idx + 1}) -> {byte_len // 1024} KB | {paper['title']}")
         finally:
             doc.close()
+
+    if interactive and skipped:
+        remaining_skipped: list[tuple[Path, str, int]] = []
+        for idx_s, (pdf_path, reason, page_count) in enumerate(skipped):
+            if page_count == 0:
+                remaining_skipped.append((pdf_path, reason, page_count))
+                continue
+            try:
+                ans = input(
+                    f'\nSkipped "{pdf_path.name}" ({reason}).\n'
+                    f"Enter page number (1-{page_count}, or press Enter to skip): "
+                ).strip()
+            except (EOFError, KeyboardInterrupt):
+                remaining_skipped.extend(skipped[idx_s:])
+                break
+            if not ans:
+                remaining_skipped.append((pdf_path, reason, page_count))
+                continue
+            if not ans.isdigit() or not (1 <= int(ans) <= page_count):
+                print(f"Invalid page '{ans}' (expected 1-{page_count}); skipping.")
+                remaining_skipped.append((pdf_path, reason, page_count))
+                continue
+
+            chosen_idx = int(ans) - 1
+            doc = fitz.open(pdf_path)
+            try:
+                chosen_text = doc[chosen_idx].get_text("text") or ""
+                paper, byte_len = _render_and_store_page(
+                    doc, Image, pdf_path, chosen_idx, chosen_text, "",
+                    crop_mode, max_width, quality, max_kb, dpi,
+                )
+                merged[paper["id"]] = paper
+                extracted_count += 1
+                print(f"OK   {pdf_path.name} (p.{chosen_idx + 1}) -> {byte_len // 1024} KB | {paper['title']}")
+            finally:
+                doc.close()
+        skipped = remaining_skipped
 
     pack = {
         "packFormat": "compo-paper-pack",
@@ -314,8 +386,8 @@ def extract_pdfs(
     )
     if skipped:
         print("Skipped (fix a single file without touching others):")
-        for fname, reason in skipped:
-            print(f'  - {fname} ({reason}) -> .\\tools\\run_extract.bat --file "{fname}" --page N')
+        for pdf_path, reason, _ in skipped:
+            print(f'  - {pdf_path.name} ({reason}) -> .\\tools\\run_extract.bat --file "{pdf_path.name}" --page N')
     return 0
 
 
@@ -329,6 +401,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--page", type=int, default=None, help="Explicit 1-based page number override for scanned PDFs")
     parser.add_argument("--force", action="store_true", help="Re-extract PDFs even if already present in --output")
     parser.add_argument("--overwrite", action="store_true", help="Discard existing --output pack and rebuild from scratch")
+    parser.add_argument("--interactive", action="store_true", help="Prompt for page numbers on any skipped PDFs")
     parser.add_argument("--crop-mode", choices=["auto", "full"], default="auto", help="Trim outer whitespace (auto) or keep full page")
     parser.add_argument("--max-width", type=int, default=1000, help="Max image width in px (default: 1000)")
     parser.add_argument("--quality", type=int, default=75, help="Initial WebP quality (default: 75)")
@@ -355,6 +428,7 @@ def main(argv: list[str] | None = None) -> int:
         single_file=args.single_file,
         force=args.force,
         overwrite=args.overwrite,
+        interactive=args.interactive,
     )
 
 
