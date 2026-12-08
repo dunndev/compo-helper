@@ -37,7 +37,7 @@ def score_continuous_writing_page(text: str) -> int:
         score += 4
     if "pictures" in lower or "picture" in lower:
         score += 2
-    if "situational writing" in lower:
+    if "situational writing" in lower or "situation writing" in lower:
         score -= 6
     if "model composition" in lower:
         score -= 10
@@ -48,10 +48,13 @@ def score_continuous_writing_page(text: str) -> int:
 
 def find_sgtestpaper_prompt_page(doc: Any) -> tuple[int, str] | None:
     """Detect sgtestpaper.com layout where an image-only prompt page precedes a Model Composition page."""
+    candidates: list[tuple[bool, int, str]] = []
     for k in range(1, len(doc)):
         model_txt = doc[k].get_text("text") or ""
         lower = model_txt.lower()
-        if "model composition" not in lower or "situational writing" in lower:
+        if "model composition" not in lower:
+            continue
+        if "situational writing" in lower or "situation writing" in lower:
             continue
         prev_page = doc[k - 1]
         prev_txt = (prev_page.get_text("text") or "").strip()
@@ -71,12 +74,18 @@ def find_sgtestpaper_prompt_page(doc: Any) -> tuple[int, str] | None:
                 if cand_b and "continuous writing" not in cand_b.lower() and cand_b.lower() != ln.lower() and len(cand_b) <= 80:
                     title_override = cand_b
                     break
-                # Pattern C: "Model Composition - Continuous Writing\n<Topic>" (e.g. MahaBodhi, NanHua)
+                # Pattern C: "Model Composition - Continuous Writing\n<Topic>" (e.g. MahaBodhi, NanHua, Raffles)
                 if i + 1 < len(lines) and len(lines[i + 1]) <= 80:
                     title_override = lines[i + 1]
                 break
-            return (k - 1, title_override)
-    return None
+            candidates.append(("continuous writing" in lower, k - 1, title_override))
+
+    if not candidates:
+        return None
+    # Prefer explicit "Continuous Writing" match; tie-break toward later pages (Part 2 follows Part 1 SW)
+    candidates.sort(key=lambda item: (item[0], item[1]))
+    _, best_idx, best_title = candidates[-1]
+    return (best_idx, best_title)
 
 
 def make_paper_id(pdf_path: Path) -> str:
