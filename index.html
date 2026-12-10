@@ -7356,17 +7356,18 @@ ${sessionLog.stage2_pivotal_scene_text || '(No drafted scene entered)'}${radarCl
         try {
           const payload = await buildPayload();
           const body = JSON.stringify(payload);
+          if (force && window.parent !== window) {
+            window.parent.postMessage({ type: 'pwa-backup-payload', app: slug, body }, 'http://127.0.0.1:8764');
+            return;
+          }
           const res = await fetch(hubSaveUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const out = await res.json();
+          await res.json();
           try { localStorage.setItem(dateKey, today); } catch {}
-          if (force && window.parent !== window) {
-            window.parent.postMessage({ type: 'pwa-backup-done', app: slug, ok: true, bytes: out.bytes || body.length }, '*');
-          }
         } catch (err) {
           if (force && window.parent !== window) {
             window.parent.postMessage({ type: 'pwa-backup-done', app: slug, ok: false, error: err?.message || String(err) }, '*');
