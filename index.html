@@ -7337,7 +7337,10 @@ ${sessionLog.stage2_pivotal_scene_text || '(No drafted scene entered)'}${radarCl
 
     function initAutoBackup(slug, buildPayload) {
       if (!window.location.protocol.startsWith('http')) return;
-      const hubSaveUrl = `http://127.0.0.1:8764/api/save?app=${encodeURIComponent(slug)}`;
+      const params = new URLSearchParams(window.location.search);
+      const rawHub = params.get('hub') || '';
+      const hubOrigin = /^http:\/\/(127\.0\.0\.1|localhost):8764$/.test(rawHub) ? rawHub : 'http://127.0.0.1:8764';
+      const hubSaveUrl = `${hubOrigin}/api/save?app=${encodeURIComponent(slug)}`;
       const dateKey = 'pwa_auto_backup_date';
       let inFlight = false;
 
@@ -7353,11 +7356,13 @@ ${sessionLog.stage2_pivotal_scene_text || '(No drafted scene entered)'}${radarCl
           if (!force && localStorage.getItem(dateKey) === today) return;
         } catch {}
         inFlight = true;
+        const hubWindow = window.opener || (window.parent !== window ? window.parent : null);
         try {
           const payload = await buildPayload();
-          const body = JSON.stringify(payload);
-          if (force && window.parent !== window) {
-            window.parent.postMessage({ type: 'pwa-backup-payload', app: slug, body }, 'http://127.0.0.1:8764');
+          const body = typeof payload === 'string' ? payload : JSON.stringify(payload);
+          if (force && hubWindow) {
+            hubWindow.postMessage({ type: 'pwa-backup-payload', app: slug, body }, hubOrigin);
+            try { localStorage.setItem(dateKey, today); } catch {}
             return;
           }
           const res = await fetch(hubSaveUrl, {
@@ -7369,15 +7374,14 @@ ${sessionLog.stage2_pivotal_scene_text || '(No drafted scene entered)'}${radarCl
           await res.json();
           try { localStorage.setItem(dateKey, today); } catch {}
         } catch (err) {
-          if (force && window.parent !== window) {
-            window.parent.postMessage({ type: 'pwa-backup-done', app: slug, ok: false, error: err?.message || String(err) }, '*');
+          if (force && hubWindow) {
+            hubWindow.postMessage({ type: 'pwa-backup-done', app: slug, ok: false, error: err?.message || String(err) }, hubOrigin);
           }
         } finally {
           inFlight = false;
         }
       };
 
-      const params = new URLSearchParams(window.location.search);
       run(params.get('autoBackup') === '1');
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') run(false);
