@@ -970,6 +970,90 @@
       margin-bottom: 0.65rem;
     }
 
+    /* Phase 3: Weekly 80/20 Mission, Stage 1 Mechanical Bar & Stage 2 Writing Radar */
+    .mission-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(59, 130, 246, 0.12));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+      margin: 1rem 0 0.25rem;
+    }
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+    .mission-pill {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+    }
+    .mission-mantra {
+      margin: 0.75rem 0 0;
+      padding: 0.65rem 0.9rem 0.65rem 1.65rem;
+      background: rgba(15, 23, 42, 0.45);
+      border-left: 3px solid var(--primary-light);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.88rem;
+    }
+    .mission-mantra li {
+      margin-bottom: 0.25rem;
+    }
+    .mechanic-bar,
+    .radar-hud {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      margin-top: 0.65rem;
+    }
+    .radar-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    .mech-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.28rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      color: var(--text-muted);
+    }
+    .mech-chip.mech-ok {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .mech-chip.mech-warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+    .mech-chip.mech-fail {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    .radar-nudge {
+      font-size: 0.82rem;
+      color: #fcd34d;
+      margin-top: 0.45rem;
+      line-height: 1.4;
+    }
+    .radar-bonus-ready {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #10b981;
+      color: #a7f3d0;
+    }
+
     /* Responsive */
     @media (max-width: 640px) {
       main { padding: 0.75rem 0.5rem 2rem; }
@@ -977,6 +1061,7 @@
       .btn-lg { width: 100%; }
       .leitner-grid { grid-template-columns: repeat(3, 1fr); }
       .pic-grid { grid-template-columns: 1fr; }
+      .mission-grid { grid-template-columns: 1fr; }
       .wizard-stepper { grid-template-columns: 1fr; }
       .demo-pic-fallback-grid { grid-template-columns: 1fr; }
       .dilemma-grid { grid-template-columns: 1fr; }
@@ -1052,6 +1137,9 @@
           </div>
           <span class="badge badge-primary" id="dash-exam-badge">Exam in: -- days</span>
         </div>
+
+        <!-- Active Weekly 80/20 Mission (Populated from Compo-Tutor Drill Pack V2) -->
+        <div id="dash-weekly-mission" class="mission-banner hidden"></div>
 
         <div style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: var(--radius); padding: 1.3rem; margin: 1.25rem 0;">
           <div class="flex-between flex-wrap">
@@ -1135,11 +1223,13 @@
             <span class="badge badge-tag" id="s1-scratchpad-status">0 words</span>
           </div>
           <textarea id="s1-scratchpad" oninput="UI.updateScratchpadGate()" placeholder="Mentally formulate or type your key actions, thoughts, and dilemmas before flipping..." rows="2"></textarea>
+          <div id="s1-mechanic-bar" class="mechanic-bar hidden"></div>
         </div>
 
         <!-- Flip Button -->
         <div class="mt-2" id="s1-flip-container">
           <button class="btn btn-primary btn-lg" id="btn-s1-flip" style="width: 100%;" onclick="UI.flipMicroCard()">⎵ Flip & Reveal Model Strategy (Space)</button>
+          <button class="btn btn-secondary btn-sm hidden" id="btn-s1-override" style="width: 100%; margin-top: 0.5rem;" onclick="UI.overrideMechanicalGate()">⚡ Skip Mechanical Check &amp; Flip Anyway</button>
         </div>
 
         <!-- Revealed Area (Hidden until flipped) -->
@@ -1275,7 +1365,8 @@
           </div>
 
           <div class="mt-1">
-            <textarea id="s2-scene-draft" rows="5" oninput="UI.updateStage2Gate()" placeholder="Draft your pivotal climax scene here (at least 25 words). Show internal hesitation, physical tension, and costly action..."></textarea>
+            <div id="s2-writing-radar" class="radar-hud"></div>
+            <textarea id="s2-scene-draft" rows="5" oninput="UI.updateStage2Gate()" placeholder="Draft your pivotal climax scene here (at least 25 words). Show internal hesitation, physical tension, and costly action..." style="margin-top: 0.6rem;"></textarea>
           </div>
         </div>
 
@@ -1691,7 +1782,7 @@
         <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.5rem;">
           <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--success);">🔗 Compo-Tutor Closed-Loop Bridge (Weekly Error &amp; Phrase Pack)</h3>
           <p class="text-muted" style="font-size: 0.85rem; margin: 0.35rem 0 0.85rem;">
-            Import a <code>compo-drill-pack-*.json</code> exported from Compo-Tutor to inject this week's essay mistakes and phrases straight into tomorrow's Box-1 queue (zero data loss).
+            Import a <code>compo-drill-pack-*.json</code> exported from Compo-Tutor to activate your Weekly 80/20 Mission, mechanical syntax/conciseness drills, precision upgrades, and live Stage 2 Writing Radar (zero data loss).
           </p>
           <label class="btn btn-success" style="cursor: pointer;">
             📥 Import Compo-Tutor Drill Pack (.json)
@@ -1859,7 +1950,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.7.2';
+    const APP_VERSION = 'v2.8.1';
 
     function getLocalDateStr(date = new Date()) {
       const y = date.getFullYear();
@@ -1887,7 +1978,8 @@
       enforce_typing_gate: true,
       last_stage2_mode: null,
       pending_student_plan: null,
-      last_planner_xp_date: null
+      last_planner_xp_date: null,
+      active_focus_profile: null
     };
 
     const SEED_STRATEGIES = [
@@ -3370,7 +3462,7 @@
         location.reload();
       },
 
-      async exportBackupJSON() {
+      async buildBackupData() {
         const strategies = await this.getAll('strategies');
         const phrases = await this.getAll('phrases');
         const prompts = await this.getAll('prompts');
@@ -3381,7 +3473,7 @@
         const paper_packs = (typeof PlannerDB !== 'undefined' && PlannerDB.instance)
           ? await PlannerDB.getAll('paper_packs') : [];
 
-        const backupData = {
+        return {
           schema_version: '2.6.0',
           app_identifier: 'compo-helper-english',
           exported_at: new Date().toISOString(),
@@ -3393,7 +3485,10 @@
           prewrite_plans,
           paper_packs
         };
+      },
 
+      async exportBackupJSON() {
+        const backupData = await this.buildBackupData();
         const jsonStr = JSON.stringify(backupData, null, 2);
         const blob = new Blob([jsonStr], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -3507,7 +3602,21 @@
           phrCount++;
         }
 
-        return { stratCount, phrCount, sourceTopic: data.sourceTopic || 'Compo-Tutor' };
+        if (data.focusProfile && typeof data.focusProfile === 'object') {
+          const cur = (await this.get('config', 'settings')) || { ...DEFAULT_CONFIG, key: 'settings' };
+          cur.active_focus_profile = data.focusProfile;
+          await this.put('config', { ...cur, key: 'settings' });
+          if (typeof UI !== 'undefined' && UI.config) {
+            UI.config.active_focus_profile = data.focusProfile;
+          }
+        }
+
+        return {
+          stratCount,
+          phrCount,
+          sourceTopic: data.sourceTopic || 'Compo-Tutor',
+          hasMission: Boolean(data.focusProfile)
+        };
       },
 
       async importDrillPackJSON(event) {
@@ -3517,7 +3626,10 @@
           const text = await file.text();
           const data = JSON.parse(text);
           const stats = await this.applyDrillPackData(data);
-          alert(`Imported ${stats.stratCount} personal Draft-Doctor card(s) and ${stats.phrCount} phrase(s) from "${stats.sourceTopic}"!`);
+          const missionMsg = stats.hasMission
+            ? '\n\n🎯 Weekly 80/20 Mission & Stage 2 Writing Radar activated!'
+            : '';
+          alert(`Imported ${stats.stratCount} personal Draft-Doctor card(s) and ${stats.phrCount} phrase(s) from "${stats.sourceTopic}"!${missionMsg}`);
           if (typeof UI !== 'undefined' && UI.renderDashboard) {
             await UI.renderDashboard();
           }
@@ -3688,6 +3800,404 @@
 
     /**
      * =========================================================================
+     * 2C. WRITING COACH (80/20 Focus Matcher, Mechanical Validators & Stage 2 Radar)
+     * =========================================================================
+     */
+    const WritingCoach = {
+      escHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      },
+
+      PATTERN_TO_CATEGORIES: {
+        subject_verb_loop: ['LANGUAGE_MECHANICS'],
+        redundancy_tautology: ['LANGUAGE_MECHANICS'],
+        tense_control: ['LANGUAGE_MECHANICS'],
+        sentence_boundaries: ['LANGUAGE_MECHANICS'],
+        dialogue_craft: ['LANGUAGE_MECHANICS'],
+        cohesion_transitions: ['LANGUAGE_MECHANICS'],
+        climax_compression: ['TENSION_PACING', 'TAD'],
+        rushed_resolution: ['TENSION_PACING', 'TAD'],
+        shallow_dilemma: ['MOTIVATION_CONFLICT', 'THEME_LINK', 'CRITIQUE_REVISION'],
+        weak_character_motivation: ['MOTIVATION_CONFLICT', 'THEME_LINK', 'CRITIQUE_REVISION'],
+        telling_not_showing: ['SHOW_NOT_TELL', 'CRITIQUE_REVISION'],
+        tired_vocabulary: ['SHOW_NOT_TELL', 'CRITIQUE_REVISION'],
+        touch_and_go_picture: ['CRITIQUE_REVISION', '5W1H'],
+        weak_hook: ['CRITIQUE_REVISION', '5W1H'],
+        plot_logic_gap: ['CRITIQUE_REVISION', '5W1H']
+      },
+
+      cardMatchesFocus(card, focusProfile) {
+        if (!card || !focusProfile || !Array.isArray(focusProfile.activePatternKeys) || focusProfile.activePatternKeys.length === 0) {
+          return false;
+        }
+        if (card.pattern_key && focusProfile.activePatternKeys.includes(card.pattern_key)) {
+          return true;
+        }
+        const cat = card.category;
+        if (!cat) return false;
+        for (const pk of focusProfile.activePatternKeys) {
+          const cats = this.PATTERN_TO_CATEGORIES[pk];
+          if (cats && cats.includes(cat)) return true;
+        }
+        return false;
+      },
+
+      countWords(text) {
+        const cleaned = String(text || '').trim();
+        return cleaned ? cleaned.split(/\s+/).filter(Boolean).length : 0;
+      },
+
+      checkStage1Card(card, text) {
+        if (!card || !card.drill_check || typeof card.drill_check !== 'object') {
+          return null;
+        }
+        const check = card.drill_check;
+        const raw = String(text || '');
+        const trimmed = raw.trim();
+        const wc = this.countWords(trimmed);
+
+        if (check.type === 'opener_transformer') {
+          const wordsOk = wc >= 6;
+          const leadMatch = trimmed.match(/^([A-Za-z]+)/);
+          const lead = leadMatch ? leadMatch[1].toLowerCase() : '';
+          const banned = Array.isArray(check.bannedOpeners) ? check.bannedOpeners : [];
+          const openerOk = Boolean(lead) && !banned.includes(lead);
+          const structureOk = check.requireComma === false ? wordsOk : trimmed.includes(',') && wordsOk;
+          const passed = wordsOk && openerOk && structureOk;
+
+          return {
+            type: 'opener_transformer',
+            strict: true,
+            passed,
+            canOverride: wc >= 6,
+            pills: [
+              { label: wordsOk ? `${wc}w (≥6)` : `${wc}/6 words`, status: wordsOk ? 'ok' : 'warn' },
+              {
+                label: !lead ? 'No opener yet' : openerOk ? `Opener "${leadMatch[1]}" varied ✓` : `Still starts with "${leadMatch[1]}"`,
+                status: !lead ? 'warn' : openerOk ? 'ok' : 'fail'
+              },
+              {
+                label: structureOk ? 'Fronted clause + comma ✓' : 'Add comma after fronted opener',
+                status: structureOk ? 'ok' : 'warn'
+              }
+            ],
+            hintText: !openerOk && lead
+              ? `Avoid starting with "${leadMatch[1]}". Try an -ing participle, prepositional phrase, or dependent clause followed by a comma.`
+              : !structureOk
+                ? `Place a comma after your opening phrase (e.g., "${check.targetTechnique || 'Snatching his bag, Tom...'}").`
+                : 'Syntax upgrade locked in! Flip to compare with the model.'
+          };
+        }
+
+        if (check.type === 'redundancy_surgeon') {
+          const maxWords = Number(check.maxWords) || 20;
+          const wordsOk = wc >= 5;
+          const economyOk = wordsOk && wc <= maxWords;
+          const avoidTerms = Array.isArray(check.avoidTerms) ? check.avoidTerms : [];
+          const foundAvoid = avoidTerms.filter((t) => new RegExp(`\\b${t}\\b`, 'i').test(trimmed));
+          const classicTautology = /\b(glared?\s+angrily|shouted?\s+loudly|yelled?\s+loudly|whispered?\s+softly|ran\s+quickly|quickly\s+ran|returned?\s+back)\b/i.test(trimmed);
+          const cleanOk = foundAvoid.length === 0 && !classicTautology;
+          const passed = wordsOk && economyOk && cleanOk;
+
+          return {
+            type: 'redundancy_surgeon',
+            strict: true,
+            passed,
+            canOverride: wc >= 5,
+            pills: [
+              { label: economyOk ? `${wc}/${maxWords}w concise ✓` : `${wc}/${maxWords}w max`, status: economyOk ? 'ok' : wc > maxWords ? 'fail' : 'warn' },
+              {
+                label: cleanOk ? 'Redundancies cut ✓' : `Cut: ${foundAvoid.join(', ') || 'redundant modifier'}`,
+                status: cleanOk ? 'ok' : 'fail'
+              }
+            ],
+            hintText: !cleanOk
+              ? `Remove overlapping words (${foundAvoid.join(', ') || 'e.g. angrily/in anger'}) and trust the strong verb.`
+              : !economyOk && wc > maxWords
+                ? `Tighten by ${wc - maxWords} word(s) to hit the ≤${maxWords}-word economy target.`
+                : 'Tight, crisp prose! Flip to compare with the model.'
+          };
+        }
+
+        if (check.type === 'scene_expander') {
+          const minWords = Number(check.minWords) || 12;
+          const wordsOk = wc >= minWords;
+          const bannedTelling = Array.isArray(check.bannedTelling) ? check.bannedTelling : [];
+          const foundTell = bannedTelling.find((p) => new RegExp(`\\b${p.replace(/\s+/g, '\\s+')}\\b`, 'i').test(trimmed));
+          return {
+            type: 'scene_expander',
+            strict: false,
+            passed: wordsOk && !foundTell,
+            canOverride: true,
+            pills: [
+              { label: wordsOk ? `${wc}/${minWords}w expanded ✓` : `${wc}/${minWords}w min`, status: wordsOk ? 'ok' : 'warn' },
+              {
+                label: !foundTell ? 'Show-Not-Tell clean ✓' : `Telling trap: "${foundTell}"`,
+                status: !foundTell ? 'ok' : 'warn'
+              }
+            ],
+            hintText: foundTell
+              ? `Replace "${foundTell}" with physical reactions, voice tone, or internal dilemma.`
+              : wordsOk
+                ? 'Good scene expansion! Flip to check against the model beat.'
+                : `Slow down the moment (${minWords - wc} more words recommended).`
+          };
+        }
+
+        // precision_upgrade (advisory)
+        const minW = Number(check.minWords) || 8;
+        const wordsOk = wc >= minW;
+        return {
+          type: 'precision_upgrade',
+          strict: false,
+          passed: wordsOk,
+          canOverride: true,
+          pills: [
+            { label: wordsOk ? `${wc}/${minW}w ✓` : `${wc}/${minW}w min`, status: wordsOk ? 'ok' : 'warn' }
+          ],
+          hintText: 'Write a natural P5/PSLE sentence without forcing thesaurus words.'
+        };
+      },
+
+      splitSentencesQuoteAware(paraText) {
+        const s = String(paraText || '').trim();
+        if (!s) return [];
+        const abbrevRe = /\b(?:Mr|Mrs|Ms|Dr|St|Prof|Sr|Jr|a\.m|p\.m)$/i;
+        const sentences = [];
+        let buf = '';
+        let quoteType = null;
+        let hasNonQuoteBefore = false;
+
+        const flush = () => {
+          const trimmed = buf.trim();
+          if (this.countWords(trimmed) >= 1) sentences.push(trimmed);
+          buf = '';
+          hasNonQuoteBefore = false;
+        };
+
+        for (let i = 0; i < s.length; i++) {
+          const ch = s[i];
+          if (quoteType === null && (ch === '"' || ch === '“')) {
+            hasNonQuoteBefore = /\S/.test(buf);
+            quoteType = ch;
+            buf += ch;
+            continue;
+          }
+          if (quoteType !== null) {
+            buf += ch;
+            const isClosing = (quoteType === '"' && ch === '"') || (quoteType === '“' && ch === '”');
+            if (isClosing) {
+              const innerEndedTerminal = /[.!?]\s*$/.test(buf.slice(0, -1));
+              let k = i + 1;
+              while (k < s.length && /\s/.test(s[k])) k++;
+              const nextCh = k < s.length ? s[k] : '';
+              quoteType = null;
+              if (innerEndedTerminal && (hasNonQuoteBefore || nextCh === '"' || nextCh === '“' || !nextCh)) {
+                flush();
+              }
+            }
+            continue;
+          }
+          buf += ch;
+          if (ch === '.' || ch === '!' || ch === '?') {
+            while (i + 1 < s.length && (s[i + 1] === '.' || s[i + 1] === '!' || s[i + 1] === '?')) {
+              i++;
+              buf += s[i];
+            }
+            const nextRaw = i + 1 < s.length ? s[i + 1] : '';
+            const beforeTerm = buf.slice(0, -1);
+            const isDecimal = ch === '.' && /\d$/.test(beforeTerm) && /^\d/.test(nextRaw);
+            const isAbbrev = ch === '.' && abbrevRe.test(beforeTerm);
+            if (!isDecimal && !isAbbrev && (!nextRaw || /\s/.test(nextRaw))) {
+              flush();
+            }
+          }
+        }
+        flush();
+        return sentences;
+      },
+
+      analyzeStage2Draft(text, focusProfile) {
+        const raw = String(text || '');
+        const wordCount = this.countWords(raw);
+        const SV_PRONOUNS = new Set(['i', 'he', 'she', 'they', 'it', 'we', 'his', 'her', 'their', 'my', 'our']);
+        const NON_SUBJECT = new Set([
+          'the', 'a', 'an', 'suddenly', 'then', 'after', 'before', 'when', 'while',
+          'once', 'upon', 'as', 'although', 'despite', 'however', 'meanwhile',
+          'soon', 'later', 'finally', 'yesterday', 'today', 'one', 'in', 'on', 'at',
+          'with', 'without', 'by', 'to', 'from', 'through', 'during', 'because', 'if'
+        ]);
+
+        const rawParas = raw.replace(/\r\n/g, '\n').trim().split(/\n\s*\n|\n[ \t]{2,}/).map((p) => p.trim()).filter(Boolean);
+        const capCounts = new Map();
+        const leads = [];
+
+        rawParas.forEach((p, pIdx) => {
+          for (const s of this.splitSentencesQuoteAware(p)) {
+            const trimmed = s.trim();
+            if (!trimmed) continue;
+            if (trimmed.startsWith('"') || trimmed.startsWith('“')) {
+              leads.push({ paragraphIndex: pIdx, isDialogue: true, raw: '[Dialogue]', lower: '[dialogue]' });
+              continue;
+            }
+            const m = trimmed.match(/^([A-Za-z]+)/);
+            if (!m) continue;
+            const lower = m[1].toLowerCase();
+            leads.push({ paragraphIndex: pIdx, isDialogue: false, raw: m[1], lower });
+            if (/^[A-Z][a-z]*$/.test(m[1]) && !SV_PRONOUNS.has(lower) && !NON_SUBJECT.has(lower)) {
+              capCounts.set(lower, (capCounts.get(lower) || 0) + 1);
+            }
+          }
+        });
+
+        const nameOpeners = new Set();
+        for (const [k, c] of capCounts.entries()) {
+          if (c >= 2) nameOpeners.add(k);
+        }
+
+        let svCount = 0;
+        let svRun = 0;
+        let maxSvRun = 0;
+        let exactConsecutiveRepeat = null;
+        for (let i = 0; i < leads.length; i++) {
+          const item = leads[i];
+          if (i > 0 && item.paragraphIndex !== leads[i - 1].paragraphIndex) {
+            svRun = 0;
+          }
+          if (item.isDialogue) {
+            svRun = 0;
+            continue;
+          }
+          const isSv = SV_PRONOUNS.has(item.lower) || nameOpeners.has(item.lower);
+          if (isSv) {
+            svCount++;
+            svRun++;
+            if (svRun > maxSvRun) maxSvRun = svRun;
+          } else {
+            svRun = 0;
+          }
+          if (
+            i > 0 &&
+            !leads[i - 1].isDialogue &&
+            leads[i - 1].paragraphIndex === item.paragraphIndex &&
+            item.lower === leads[i - 1].lower &&
+            !exactConsecutiveRepeat
+          ) {
+            exactConsecutiveRepeat = item.raw;
+          }
+        }
+
+        const svPct = leads.length ? Math.round((svCount / leads.length) * 100) : 0;
+        const consecutiveWarn = Boolean(exactConsecutiveRepeat || maxSvRun >= 3);
+
+        let openerStatus = 'neutral';
+        if (leads.length >= 2) {
+          openerStatus = svPct <= 60 && !consecutiveWarn ? 'pass' : 'warn';
+        }
+
+        // Tired / Telling phrases + active focus swaps
+        const tiredHits = [];
+        const genericTired = [
+          { re: /\bfelt\s+(?:very\s+)?sad\b/i, tip: 'Show physical hurt (e.g., "a lump formed in my throat") instead of "felt sad".' },
+          { re: /\b(?:was|felt)\s+(?:very\s+)?angry\b/i, tip: 'Show anger physically (clenched fists, narrowed eyes) instead of telling.' },
+          { re: /\b(?:was|felt)\s+(?:very\s+)?scared\b/i, tip: 'Show fear (trembling fingers, racing pulse) instead of "was scared".' },
+          { re: /\bfelt\s+(?:very\s+)?nervous\b/i, tip: 'Show nervousness through actions (dry throat, fidgeting).' },
+          { re: /\bvery\s+(?:late|happy|tired|bad)\b/i, tip: 'Upgrade "very + adjective" to one precise verb or adjective.' }
+        ];
+        for (const g of genericTired) {
+          const m = raw.match(g.re);
+          if (m) tiredHits.push(g.tip);
+        }
+
+        const swaps = Array.isArray(focusProfile?.tiredSwaps) ? focusProfile.tiredSwaps : [];
+        for (const sw of swaps) {
+          if (!sw?.tired || !sw?.upgraded) continue;
+          const escaped = sw.tired.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+          if (new RegExp(`\\b${escaped}\\b`, 'i').test(raw)) {
+            tiredHits.push(`Swap tired "${sw.tired}" → "${sw.upgraded}".`);
+          }
+        }
+
+        let vocabStatus = 'neutral';
+        if (wordCount >= 10) {
+          vocabStatus = tiredHits.length === 0 ? 'pass' : 'warn';
+        }
+
+        // Tautology / Echo detection
+        const echoHits = [];
+        const redMatch = raw.match(/\b(glared?\s+angrily|shouted?\s+loudly|yelled?\s+loudly|whispered?\s+softly|ran\s+quickly|quickly\s+ran|returned?\s+back)\b/i);
+        if (redMatch) {
+          echoHits.push(`Cut redundant modifier in "${redMatch[0]}" — trust the strong verb.`);
+        }
+
+        const families = [['angr', 'anger'], ['embarrass'], ['panic'], ['nervou'], ['shame', 'asham'], ['guilt']];
+        const tokens = [];
+        const tokRe = /\b[A-Za-z]+\b/g;
+        let tm;
+        while ((tm = tokRe.exec(raw)) !== null) {
+          tokens.push(tm[0].toLowerCase());
+        }
+        outer: for (let i = 0; i < tokens.length; i++) {
+          const a = tokens[i];
+          if (a.length < 5) continue;
+          const fa = families.findIndex((f) => f.some((p) => a.startsWith(p)));
+          if (fa === -1) continue;
+          for (let j = i + 1; j < tokens.length && j <= i + 12; j++) {
+            const b = tokens[j];
+            const fb = families.findIndex((f) => f.some((p) => b.startsWith(p)));
+            if (fb === fa) {
+              echoHits.push(`Word echo "${a} ... ${b}" within 12 words — cut the duplicate.`);
+              break outer;
+            }
+          }
+        }
+
+        let conciseStatus = 'neutral';
+        if (wordCount >= 10) {
+          conciseStatus = echoHits.length === 0 ? 'pass' : 'warn';
+        }
+
+        const nudges = [];
+        if (openerStatus === 'warn') {
+          if (exactConsecutiveRepeat) {
+            nudges.push(`2 sentences in a row start with "${exactConsecutiveRepeat}" — try an -ing, prepositional, or time opener.`);
+          } else if (maxSvRun >= 3) {
+            nudges.push(`${maxSvRun} Subject-Verb sentences in a row — break 1 with a fronted phrase or clause.`);
+          } else {
+            nudges.push(`${svPct}% of sentences start with Subject-Verb openers (target ≤60%) — try starting 1–2 sentences with an action or clause.`);
+          }
+        }
+        if (tiredHits.length > 0) nudges.push(tiredHits[0]);
+        if (echoHits.length > 0 && nudges.length < 2) nudges.push(echoHits[0]);
+
+        const missionCleared =
+          wordCount >= 25 &&
+          openerStatus === 'pass' &&
+          vocabStatus === 'pass' &&
+          conciseStatus === 'pass';
+
+        return {
+          wordCount,
+          svPct,
+          sentenceCount: leads.length,
+          openerStatus,
+          vocabStatus,
+          conciseStatus,
+          tiredCount: tiredHits.length,
+          echoCount: echoHits.length,
+          nudges: nudges.slice(0, 2),
+          missionCleared
+        };
+      }
+    };
+
+    /**
+     * =========================================================================
      * 3. SPACED REPETITION SCHEDULING ENGINE (Leitner 5-Box + Exam Clamping)
      * =========================================================================
      */
@@ -3762,9 +4272,12 @@
         const allStrategies = rawStrategies.map(c => ({ ...c, _cardType: 'strategy' }));
         const allPhrases = rawPhrases.map(p => ({ ...p, _cardType: 'phrase' }));
 
+        const focusProfile = config?.active_focus_profile || null;
         const isPersonal = (c) => Boolean(c.is_personal || String(c.id || '').startsWith('ct_'));
+        const matchesFocus = (c) => WritingCoach.cardMatchesFocus(c, focusProfile);
         const sortByPriority = (a, b) =>
           (isPersonal(b) ? 1 : 0) - (isPersonal(a) ? 1 : 0) ||
+          (matchesFocus(b) ? 1 : 0) - (matchesFocus(a) ? 1 : 0) ||
           ((a.srs_box || 1) - (b.srs_box || 1)) ||
           ((b.lapses || 0) - (a.lapses || 0));
 
@@ -5476,7 +5989,9 @@
         s2TimerInterval: null,
         selectedPrompt: null,
         ratingsLog: { 1: 0, 2: 0, 3: 0 },
-        sessionXpEarned: 0
+        sessionXpEarned: 0,
+        mechanicOverridden: false,
+        lastStage2Radar: null
       },
 
       /**
@@ -5597,6 +6112,59 @@
         document.getElementById('dash-streak-status').textContent = `🔥 ${streak}-Day Streak`;
         document.getElementById('dash-xp-bar-fill').style.width = `${rank.percent}%`;
 
+        // Weekly 80/20 Mission Banner (from Compo-Tutor V2 Drill Pack)
+        const missionEl = document.getElementById('dash-weekly-mission');
+        const fp = this.config.active_focus_profile;
+        if (missionEl) {
+          if (fp && (fp.topContentLever || fp.topLanguageLever || (fp.examMantra || []).length)) {
+            const esc = WritingCoach.escHtml;
+            const swaps = fp.tiredSwaps || [];
+            const guards = fp.guardrails || [];
+            missionEl.classList.remove('hidden');
+            missionEl.innerHTML = `
+              <div class="flex-between flex-wrap" style="gap: 0.5rem;">
+                <div>
+                  <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 800; color: var(--success);">🎯 Active Weekly 80/20 Mission</div>
+                  <div style="font-size: 1.05rem; font-weight: 800; margin-top: 0.15rem;">
+                    From "${esc(fp.sourceTopic || 'Compo-Tutor')}" <span class="badge badge-primary" style="margin-left:0.35rem;">${esc(fp.bandTarget || '')}</span>
+                  </div>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="UI.clearFocusProfile()" style="min-height:30px;padding:0.25rem 0.65rem;font-size:0.75rem;">Clear Mission</button>
+              </div>
+              ${fp.overallVerdict ? `<p class="text-muted" style="font-size:0.86rem;margin:0.45rem 0 0;">${esc(fp.overallVerdict)}</p>` : ''}
+              <div class="mission-grid">
+                ${fp.topContentLever ? `
+                  <div class="mission-pill">
+                    <div style="font-size:0.75rem;font-weight:800;color:var(--primary-light);text-transform:uppercase;">Top Content Lever ${fp.topContentLever.impact ? `(${esc(fp.topContentLever.impact)})` : ''}</div>
+                    <div style="font-weight:700;margin:0.2rem 0;">${esc(fp.topContentLever.title)}</div>
+                    <div class="text-muted" style="font-size:0.8rem;">${esc(fp.topContentLever.evidenceSummary || '')}</div>
+                  </div>` : ''}
+                ${fp.topLanguageLever ? `
+                  <div class="mission-pill">
+                    <div style="font-size:0.75rem;font-weight:800;color:var(--success);text-transform:uppercase;">Top Language Lever ${fp.topLanguageLever.impact ? `(${esc(fp.topLanguageLever.impact)})` : ''}</div>
+                    <div style="font-weight:700;margin:0.2rem 0;">${esc(fp.topLanguageLever.title)}</div>
+                    <div class="text-muted" style="font-size:0.8rem;">${esc(fp.topLanguageLever.evidenceSummary || '')}</div>
+                  </div>` : ''}
+              </div>
+              ${(fp.examMantra || []).length ? `
+                <ol class="mission-mantra">
+                  ${fp.examMantra.map(m => `<li>${esc(m)}</li>`).join('')}
+                </ol>` : ''}
+              ${(swaps.length || guards.length) ? `
+                <details style="margin-top:0.6rem;font-size:0.82rem;">
+                  <summary style="cursor:pointer;font-weight:700;color:var(--primary-light);">View Precision Swaps (${swaps.length}) &amp; Guardrails (${guards.length})</summary>
+                  <div style="margin-top:0.5rem;">
+                    ${swaps.length ? `<div style="margin-bottom:0.45rem;"><strong>Precision Swaps:</strong> ${swaps.map(s => `<code>${esc(s.tired)}</code> → <strong>${esc(s.upgraded)}</strong>`).join(' · ')}</div>` : ''}
+                    ${guards.map(g => `<div style="color:#fcd34d;margin-bottom:0.25rem;">⚠️ <strong>${esc(g.trapName)}:</strong> ${esc(g.ruleOfThumb || g.risk)}</div>`).join('')}
+                  </div>
+                </details>` : ''}
+            `;
+          } else {
+            missionEl.classList.add('hidden');
+            missionEl.innerHTML = '';
+          }
+        }
+
         // Check if today's session has already been completed
         const todayStr = getLocalDateStr();
         const sessionLogs = await DB.getAll('session_logs');
@@ -5713,24 +6281,69 @@
         return ['LEVEL_3_INDEPENDENT', 'LEVEL_4_EVALUATE'].includes(card.scaffolding_level);
       },
 
+      async clearFocusProfile() {
+        if (!confirm('Clear the active Weekly 80/20 Mission from Dashboard & Writing Radar?')) return;
+        this.config.active_focus_profile = null;
+        await DB.put('config', { ...this.config, key: 'settings' });
+        await this.renderDashboard();
+      },
+
+      overrideMechanicalGate() {
+        this.session.mechanicOverridden = true;
+        this.updateScratchpadGate();
+        this.flipMicroCard();
+      },
+
       updateScratchpadGate() {
         const card = this.session.currentCard;
         const ta = document.getElementById('s1-scratchpad');
         const statusEl = document.getElementById('s1-scratchpad-status');
         const flipBtn = document.getElementById('btn-s1-flip');
+        const mechBar = document.getElementById('s1-mechanic-bar');
+        const overrideBtn = document.getElementById('btn-s1-override');
         if (!ta || !statusEl || !flipBtn) return;
 
         const words = this.countWords(ta.value);
         const gated = this.requiresTypingGate(card);
+        const mech = WritingCoach.checkStage1Card(card, ta.value);
+
+        if (mechBar) {
+          if (mech) {
+            mechBar.classList.remove('hidden');
+            mechBar.innerHTML = `
+              <div class="radar-pills">
+                ${mech.pills.map(p => `<span class="mech-chip mech-${p.status}">${WritingCoach.escHtml(p.label)}</span>`).join('')}
+              </div>
+              <div class="text-muted" style="font-size:0.8rem;margin-top:0.35rem;">${WritingCoach.escHtml(mech.hintText)}</div>
+            `;
+          } else {
+            mechBar.classList.add('hidden');
+            mechBar.innerHTML = '';
+          }
+        }
+
+        const strictBlocked = Boolean(mech && mech.strict && !mech.passed && !this.session.mechanicOverridden);
+
+        if (strictBlocked) {
+          statusEl.textContent = `${words} words`;
+          statusEl.className = 'badge badge-level-4';
+          flipBtn.disabled = true;
+          flipBtn.textContent = '🔒 Pass mechanical check above to flip';
+          if (overrideBtn) overrideBtn.classList.toggle('hidden', !mech.canOverride);
+          return;
+        }
+
+        if (overrideBtn) overrideBtn.classList.add('hidden');
 
         if (gated) {
-          const ready = words >= 8;
-          statusEl.textContent = ready ? `${words} words ✓ (Ready to flip)` : `${words} / 8 words min`;
+          const minW = mech && !mech.strict && mech.type === 'scene_expander' ? 12 : 8;
+          const ready = words >= minW;
+          statusEl.textContent = ready ? `${words} words ✓ (Ready to flip)` : `${words} / ${minW} words min`;
           statusEl.className = ready ? 'badge badge-level-1' : 'badge badge-level-4';
           flipBtn.disabled = !ready;
           flipBtn.textContent = ready
             ? '⎵ Flip & Reveal Model Strategy (Space)'
-            : `🔒 Type at least 8 words before flipping (${words}/8)`;
+            : `🔒 Type at least ${minW} words before flipping (${words}/${minW})`;
         } else {
           statusEl.textContent = `${words} words`;
           statusEl.className = 'badge badge-tag';
@@ -5744,6 +6357,7 @@
         this.session.currentCard = card;
         this.session.revealed = false;
         this.session.hintsRevealedCount = 0;
+        this.session.mechanicOverridden = false;
 
         // Counter & Progress
         const count = this.session.queue.length;
@@ -5849,9 +6463,23 @@
       flipMicroCard() {
         if (this.session.revealed) return;
         const card = this.session.currentCard;
+        const val = document.getElementById('s1-scratchpad').value;
+        const mech = WritingCoach.checkStage1Card(card, val);
+        const strictBlocked = Boolean(mech && mech.strict && !mech.passed && !this.session.mechanicOverridden);
+
+        if (strictBlocked) {
+          const btn = document.getElementById('btn-s1-flip');
+          btn.classList.remove('shake-warn');
+          void btn.offsetWidth;
+          btn.classList.add('shake-warn');
+          document.getElementById('s1-scratchpad').focus();
+          return;
+        }
+
         if (this.requiresTypingGate(card)) {
-          const words = this.countWords(document.getElementById('s1-scratchpad').value);
-          if (words < 8) {
+          const words = this.countWords(val);
+          const minW = mech && !mech.strict && mech.type === 'scene_expander' ? 12 : 8;
+          if (words < minW) {
             const btn = document.getElementById('btn-s1-flip');
             btn.classList.remove('shake-warn');
             void btn.offsetWidth;
@@ -6154,16 +6782,66 @@
             hintEl.textContent = 'Ready! You can compare with the Sample Reference Plan or complete today’s routine.';
           }
         } else {
-          const wc = this.countWords(document.getElementById('s2-scene-draft').value);
+          const draftText = document.getElementById('s2-scene-draft').value;
+          const wc = this.countWords(draftText);
           const wcBadge = document.getElementById('s2-climax-wordcount');
           if (wcBadge) {
             wcBadge.textContent = `${wc} / 25 words min`;
             wcBadge.className = wc >= 25 ? 'badge badge-level-1' : 'badge badge-primary';
           }
+
+          const radar = WritingCoach.analyzeStage2Draft(draftText, this.config.active_focus_profile);
+          this.session.lastStage2Radar = radar;
+          const radarEl = document.getElementById('s2-writing-radar');
+          if (radarEl) {
+            const statusClass = (st) => (st === 'pass' ? 'mech-ok' : st === 'warn' ? 'mech-warn' : '');
+            const openerLabel =
+              radar.openerStatus === 'neutral'
+                ? 'Openers: write 2+ sentences'
+                : radar.openerStatus === 'pass'
+                  ? `Opener Variety (${radar.svPct}% SV) ✓`
+                  : `Opener Variety (${radar.svPct}% SV)`;
+            const vocabLabel =
+              radar.vocabStatus === 'neutral'
+                ? 'Precision Vocab: checking...'
+                : radar.vocabStatus === 'pass'
+                  ? 'Precision Vocab ✓'
+                  : `Tired/Telling Ping (${radar.tiredCount})`;
+            const conciseLabel =
+              radar.conciseStatus === 'neutral'
+                ? 'Concise Prose: checking...'
+                : radar.conciseStatus === 'pass'
+                  ? 'Concise Prose ✓'
+                  : `Tautology/Echo (${radar.echoCount})`;
+
+            radarEl.innerHTML = `
+              <div class="flex-between flex-wrap" style="gap:0.4rem;margin-bottom:0.4rem;">
+                <span style="font-size:0.75rem;text-transform:uppercase;font-weight:800;color:var(--primary-light);">📡 Live Writing Radar</span>
+                ${
+                  radar.missionCleared
+                    ? `<span class="mech-chip radar-bonus-ready">✨ +25 Mission Mastery Bonus XP Ready!</span>`
+                    : `<span class="text-muted" style="font-size:0.75rem;">Advisory HUD (never blocks submit)</span>`
+                }
+              </div>
+              <div class="radar-pills">
+                <span class="mech-chip ${statusClass(radar.openerStatus)}">${WritingCoach.escHtml(openerLabel)}</span>
+                <span class="mech-chip ${statusClass(radar.vocabStatus)}">${WritingCoach.escHtml(vocabLabel)}</span>
+                <span class="mech-chip ${statusClass(radar.conciseStatus)}">${WritingCoach.escHtml(conciseLabel)}</span>
+              </div>
+              ${
+                radar.nudges.length
+                  ? radar.nudges.map((n) => `<div class="radar-nudge">💡 ${WritingCoach.escHtml(n)}</div>`).join('')
+                  : ''
+              }
+            `;
+          }
+
           completeBtn.disabled = wc < 25;
           hintEl.textContent = wc < 25
             ? `Write at least 25 words in your climax scene (${25 - wc} more to unlock +100 XP).`
-            : 'Climax scene ready! Click Complete Routine to log today’s streak.';
+            : radar.missionCleared
+              ? 'Climax scene ready + Writing Radar cleared (+25 Bonus XP)! Click Complete Routine.'
+              : 'Climax scene ready! Click Complete Routine to log today’s streak.';
         }
       },
 
@@ -6210,10 +6888,13 @@
         this.config.last_streak_date = dateStr;
 
         // 2. Bonus XP calculation
+        const mode = this.session.s2Mode || 'PLAN_SPRINT';
+        const radarCleared = Boolean(mode === 'CLIMAX_SPRINT' && this.session.lastStage2Radar?.missionCleared);
+        const radarBonus = radarCleared ? 25 : 0;
         const macroXpBonus = 50;
         const dailyCompletionBonus = 50;
         const streakBonus = 5 * Math.min(this.config.current_streak, 7);
-        const totalSessionBonus = macroXpBonus + dailyCompletionBonus + streakBonus;
+        const totalSessionBonus = macroXpBonus + dailyCompletionBonus + streakBonus + radarBonus;
 
         this.session.sessionXpEarned += totalSessionBonus;
         this.config.total_xp = (this.config.total_xp || 0) + totalSessionBonus;
@@ -6225,7 +6906,6 @@
         const sceneDraft = document.getElementById('s2-scene-draft').value;
 
         // 3. Persist Day A -> Day B handoff state
-        const mode = this.session.s2Mode || 'PLAN_SPRINT';
         this.config.last_stage2_mode = mode;
         if (mode === 'PLAN_SPRINT') {
           this.config.pending_student_plan = {
@@ -6258,6 +6938,7 @@
           stage2_pivotal_scene_text: sceneDraft,
           duration_seconds: this.session.elapsedSeconds + (300 - this.session.s2CountdownSeconds),
           completed: true,
+          radar_mission_cleared: radarCleared,
           xp_earned: this.session.sessionXpEarned
         };
 
@@ -6290,7 +6971,7 @@ ${sessionLog.stage2_slot3_text || '(Not filled)'}
 ${sessionLog.stage2_slot4_text || '(Not filled)'}
 
 === ELABORATED PIVOTAL TURNING POINT SCENE ===
-${sessionLog.stage2_pivotal_scene_text || '(No drafted scene entered)'}`;
+${sessionLog.stage2_pivotal_scene_text || '(No drafted scene entered)'}${radarCleared ? '\n\n[+25 XP Writing Radar Mastery Bonus Earned!]' : ''}`;
 
         planOutput.textContent = planText;
         this.showView('summary');
@@ -6654,12 +7335,61 @@ ${sessionLog.stage2_pivotal_scene_text || '(No drafted scene entered)'}`;
       });
     }
 
+    function initAutoBackup(slug, buildPayload) {
+      if (!window.location.protocol.startsWith('http')) return;
+      const hubSaveUrl = `http://127.0.0.1:8764/api/save?app=${encodeURIComponent(slug)}`;
+      const dateKey = 'pwa_auto_backup_date';
+      let inFlight = false;
+
+      const localToday = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+
+      const run = async (force) => {
+        if (inFlight) return;
+        const today = localToday();
+        try {
+          if (!force && localStorage.getItem(dateKey) === today) return;
+        } catch {}
+        inFlight = true;
+        try {
+          const payload = await buildPayload();
+          const body = JSON.stringify(payload);
+          const res = await fetch(hubSaveUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const out = await res.json();
+          try { localStorage.setItem(dateKey, today); } catch {}
+          if (force && window.parent !== window) {
+            window.parent.postMessage({ type: 'pwa-backup-done', app: slug, ok: true, bytes: out.bytes || body.length }, '*');
+          }
+        } catch (err) {
+          if (force && window.parent !== window) {
+            window.parent.postMessage({ type: 'pwa-backup-done', app: slug, ok: false, error: err?.message || String(err) }, '*');
+          }
+        } finally {
+          inFlight = false;
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      run(params.get('autoBackup') === '1');
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') run(false);
+      });
+    }
+
     // Initialize application on DOM ready
     window.addEventListener('DOMContentLoaded', async () => {
       try {
         await DB.init();
         await PlannerDB.init();
         await UI.init();
+        initAutoBackup('compo-helper', () => DB.buildBackupData());
       } catch (err) {
         console.error('Initialization error:', err);
       }
