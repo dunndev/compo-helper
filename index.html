@@ -757,6 +757,51 @@
       font-size: 0.78rem;
       line-height: 1.4;
     }
+    .golden-rule-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(59, 130, 246, 0.12));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.85rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fde68a;
+      line-height: 1.35;
+    }
+    .golden-rule-bar .gr-topic {
+      color: #ffffff;
+      text-decoration: underline;
+      text-decoration-color: rgba(251, 191, 36, 0.7);
+    }
+    .prefinish-check-box {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+      margin-top: 0.9rem;
+      display: grid;
+      gap: 0.5rem;
+    }
+    .prefinish-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #e2e8f0;
+    }
+    .prefinish-check-row input {
+      width: 18px;
+      height: 18px;
+      margin-top: 0.12rem;
+      accent-color: var(--success);
+      flex-shrink: 0;
+    }
     .wizard-recap-strip {
       display: flex;
       justify-content: space-between;
@@ -1081,7 +1126,7 @@
       <div class="brand-icon">✍️</div>
       <div>
         <div class="brand-title">CompoHelper English</div>
-        <div class="brand-subtitle">80/20 Upper Primary Routine (P5) • <span id="hdr-app-version">v2.6.3</span></div>
+        <div class="brand-subtitle">80/20 Upper Primary Routine (P5) • <span id="hdr-app-version">v2.8.6</span></div>
       </div>
     </a>
 
@@ -1461,6 +1506,9 @@
           </div>
         </div>
 
+        <!-- Dynamic 1-Line Golden Rule Bar -->
+        <div id="pl-golden-rule-bar" class="golden-rule-bar"></div>
+
         <!-- 3-Step Progress Bar -->
         <div class="wizard-stepper" id="pl-stepper">
           <button type="button" class="wizard-step-btn active" id="pl-step-btn-1" onclick="Planner.goToStep(1)">1. Pictures</button>
@@ -1575,7 +1623,7 @@
               <textarea id="pl-dilemma-easy" rows="3" oninput="Planner.onInputChanged()" placeholder="e.g. Play one more match and ignore homework"></textarea>
             </div>
             <div>
-              <label for="pl-theme-verb" style="font-size: 0.82rem; font-weight: 700; color: #6ee7b7; display: block; margin-bottom: 0.35rem;">💪 Brave Action — Proves Topic (≥ 2w)</label>
+              <label id="pl-step2-topic-label" for="pl-theme-verb" style="font-size: 0.82rem; font-weight: 700; color: #6ee7b7; display: block; margin-bottom: 0.35rem;">💪 Brave Action — How does the main character show the topic? (≥ 2w)</label>
               <textarea id="pl-theme-verb" rows="3" oninput="Planner.onInputChanged()" placeholder="e.g. Switch off the computer and follow a study plan"></textarea>
             </div>
             <div>
@@ -1629,6 +1677,18 @@
             <div class="chip-container" id="pl-ammo-suggestions"></div>
             <div id="pl-ammo-pinned" style="margin-top: 0.6rem; display: grid; gap: 0.45rem;"></div>
           </details>
+
+          <div class="prefinish-check-box" id="pl-prefinish-check">
+            <div style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #6ee7b7;">✔ Quick On-Topic Check (2 Taps Before Writing)</div>
+            <label class="prefinish-check-row">
+              <input type="checkbox" id="pl-chk-theme" onchange="Planner.onInputChanged()">
+              <span id="pl-chk-theme-label">My tough choice &amp; Big Moment clearly show the main topic.</span>
+            </label>
+            <label class="prefinish-check-row">
+              <input type="checkbox" id="pl-chk-pics" onchange="Planner.onInputChanged()">
+              <span id="pl-chk-pics-label">My chosen pictures drive the plot, and I will describe each clearly on paper (2–3 details, not 1 word).</span>
+            </label>
+          </div>
         </div>
 
         <!-- Step Navigation Footer -->
@@ -1666,6 +1726,8 @@
             <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.showHistory()">📜 Past Plans</button>
           </div>
         </div>
+
+        <div id="bp-golden-rule-bar" class="golden-rule-bar"></div>
 
         <div class="blueprint-card">
           <div id="bp-photo-wrap" class="hidden" style="margin-bottom: 0.85rem;">
@@ -1905,7 +1967,7 @@
           <div style="margin-bottom: 1.25rem; padding: 1rem; background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-sm);">
             <div class="flex-between flex-wrap" style="gap: 0.5rem; margin-bottom: 0.35rem;">
               <label style="font-size: 0.85rem; font-weight: 700;">App Version &amp; Offline Cache:</label>
-              <span class="badge badge-primary" id="setting-version-badge">v2.6.3</span>
+              <span class="badge badge-primary" id="setting-version-badge">v2.8.6</span>
             </div>
             <p class="text-muted" id="setting-cache-status" style="font-size: 0.75rem; margin-bottom: 0.35rem;">Active SW Cache: checking...</p>
             <p class="text-muted" style="font-size: 0.75rem; margin-bottom: 0.6rem;">Clears only cached app files and fetches the latest version. Your streaks, XP, cards, and logs stay untouched.</p>
@@ -1951,7 +2013,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.8.1';
+    const APP_VERSION = 'v2.8.6';
 
     function getLocalDateStr(date = new Date()) {
       const y = date.getFullYear();
@@ -4809,6 +4871,14 @@
         return warnings;
       },
 
+      formatGoldenRuleHtml(title) {
+        const cleanTitle = String(title || '').trim();
+        const topicPart = cleanTitle
+          ? `Prove &ldquo;<span class="gr-topic">${this.escapeHtml(cleanTitle)}</span>&rdquo; in your Big Moment`
+          : `Prove the Main Theme in your Big Moment`;
+        return `🎯 Stay On-Topic: 1) ${topicPart} &nbsp;•&nbsp; 2) Link 2 Pics &amp; describe each clearly`;
+      },
+
       evaluateStep(step, draft) {
         if (step === 1) {
           const titleOk = String(draft?.title || '').trim().length >= 2;
@@ -4838,12 +4908,15 @@
         const buildupOk = this.countWords(b.buildup) >= 3;
         const climaxOk = this.countWords(b.climax) >= 4;
         const resOk = this.countWords(b.resolution) >= 3;
-        const ok = hookOk && buildupOk && climaxOk && resOk;
+        const preThemeOk = Boolean(draft?.precheck_theme);
+        const prePicsOk = Boolean(draft?.precheck_pics);
+        const ok = hookOk && buildupOk && climaxOk && resOk && preThemeOk && prePicsOk;
         let hint = this.state.isDemo ? '✓ Demo ready — click to preview the Final Plan Card!' : '✓ Ready! Click Finish to see your plan card.';
         if (!hookOk) hint = 'Write Step 1 (Start — at least 3 words).';
         else if (!buildupOk) hint = 'Write Step 2 (Trouble Grows — at least 3 words).';
         else if (!climaxOk) hint = 'Write Step 3 (Big Moment — at least 4 words).';
         else if (!resOk) hint = 'Write Step 4 (Ending — at least 3 words).';
+        else if (!preThemeOk || !prePicsOk) hint = 'Tick both On-Topic checks above to unlock your plan card.';
         return { ok, hint };
       },
 
@@ -5065,6 +5138,10 @@
           const el = document.getElementById(id);
           if (el) el.value = '';
         });
+        ['pl-chk-theme', 'pl-chk-pics'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.checked = false;
+        });
         const det = document.getElementById('pl-phrases-details');
         if (det) det.open = false;
       },
@@ -5206,11 +5283,13 @@
       collectDraftFromForm() {
         const pictures = [0, 1, 2].map(i => {
           const selected = Boolean(document.getElementById(`pl-pic-chk-${i}`)?.checked);
+          const existingPic = this.state.currentPlan?.pictures?.find(p => p.id === `pic${i + 1}`);
           return {
             id: `pic${i + 1}`,
             label: document.getElementById(`pl-pic-lbl-${i}`)?.value.trim() || `Picture ${i + 1}`,
             selected,
-            role: selected ? (this.state.picRoles[i] || '') : ''
+            role: selected ? (this.state.picRoles[i] || '') : '',
+            described: Boolean(existingPic?.described && selected)
           };
         });
         const braveAction = document.getElementById('pl-theme-verb')?.value.trim() || '';
@@ -5226,7 +5305,9 @@
             buildup: document.getElementById('pl-beat-buildup')?.value.trim() || '',
             climax: document.getElementById('pl-beat-climax')?.value.trim() || '',
             resolution: document.getElementById('pl-beat-resolution')?.value.trim() || ''
-          }
+          },
+          precheck_theme: Boolean(document.getElementById('pl-chk-theme')?.checked),
+          precheck_pics: Boolean(document.getElementById('pl-chk-pics')?.checked)
         };
       },
 
@@ -5280,6 +5361,34 @@
         const gate = this.evaluateGate(draft);
         const step = this.state.wizardStep;
         const stepCheck = this.evaluateStep(step, draft);
+
+        // Dynamic 1-line Golden Rule bar (always visible in Wizard)
+        const grBar = document.getElementById('pl-golden-rule-bar');
+        if (grBar) grBar.innerHTML = this.formatGoldenRuleHtml(draft.title);
+
+        // Dynamic <Topic> label in Step 2
+        const s2Label = document.getElementById('pl-step2-topic-label');
+        if (s2Label) {
+          s2Label.textContent = draft.title
+            ? `💪 Brave Action — How does the main character show "${draft.title}"? (≥ 2w)`
+            : '💪 Brave Action — How does the main character show the topic? (≥ 2w)';
+        }
+
+        // Dynamic labels for Step 3's 2-tap Pre-Finish Check
+        const selPicsForChk = draft.pictures.filter(p => p.selected);
+        const chkThemeLbl = document.getElementById('pl-chk-theme-label');
+        if (chkThemeLbl) {
+          chkThemeLbl.textContent = draft.title
+            ? `My tough choice & Big Moment clearly show "${draft.title}".`
+            : 'My tough choice & Big Moment clearly show the main topic.';
+        }
+        const chkPicsLbl = document.getElementById('pl-chk-pics-label');
+        if (chkPicsLbl) {
+          const picNames = selPicsForChk.map(p => p.label).join(', ');
+          chkPicsLbl.textContent = picNames
+            ? `My chosen picture(s) (${picNames}) drive the plot, and I will describe each clearly on paper (2–3 details, not 1 word).`
+            : 'My chosen pictures drive the plot, and I will describe each clearly on paper (2–3 details, not 1 word).';
+        }
 
         // Toggle step panels
         [1, 2, 3].forEach(s => {
@@ -5464,6 +5573,10 @@
           const el = document.getElementById(id);
           if (el) el.value = '';
         });
+        ['pl-chk-theme', 'pl-chk-pics'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.checked = false;
+        });
         const det = document.getElementById('pl-phrases-details');
         if (det) det.open = false;
         if (!opts.skipTimerReset) {
@@ -5518,6 +5631,10 @@
         document.getElementById('pl-beat-buildup').value = demo.beats.buildup;
         document.getElementById('pl-beat-climax').value = demo.beats.climax;
         document.getElementById('pl-beat-resolution').value = demo.beats.resolution;
+        ['pl-chk-theme', 'pl-chk-pics'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.checked = true;
+        });
 
         this.state.pinnedPhrases = demo.phraseRefs
           .map(ref => {
@@ -5660,10 +5777,25 @@
           }
         }
 
+        const bpGr = document.getElementById('bp-golden-rule-bar');
+        if (bpGr) bpGr.innerHTML = this.formatGoldenRuleHtml(plan.title);
+
         const selPics = (plan.pictures || []).filter(p => p.selected);
-        document.getElementById('bp-pics-roles').innerHTML =
-          `<strong>Chosen Pictures:</strong> ` +
-          selPics.map(p => `<span class="badge badge-primary" style="margin:0.15rem;">${this.escapeHtml(p.label)} → ${this.escapeHtml(this.ROLE_LABELS[p.role] || p.role)}</span>`).join(' ');
+        document.getElementById('bp-pics-roles').innerHTML = `
+          <div style="font-size:0.8rem;font-weight:800;color:var(--primary-light);margin-bottom:0.4rem;">🖼️ Pictures to Describe Clearly on Paper (Tick off after writing 2–3 details each):</div>
+          <div style="display:grid;gap:0.4rem;">
+            ${selPics.map(p => `
+              <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.86rem;cursor:pointer;">
+                <input type="checkbox" ${p.described ? 'checked' : ''} onchange="Planner.toggleBlueprintPicDescribed('${this.escapeHtml(p.id)}')" style="width:17px;height:17px;accent-color:var(--success);">
+                <span style="${p.described ? 'text-decoration:line-through;opacity:0.65;' : ''}">
+                  <strong>${this.escapeHtml(p.label)}</strong>
+                  <span class="badge badge-primary" style="margin-left:0.25rem;">${this.escapeHtml(this.ROLE_LABELS[p.role] || p.role)}</span>
+                  <span class="text-muted" style="font-size:0.78rem;margin-left:0.25rem;">— described clearly on paper</span>
+                </span>
+              </label>
+            `).join('')}
+          </div>
+        `;
 
         const braveText = plan.theme_proof_verb || plan.dilemma_right || '';
         const hasDistinctLegacyRight = plan.dilemma_right && plan.theme_proof_verb && plan.dilemma_right !== plan.theme_proof_verb;
@@ -5702,6 +5834,18 @@
           phrWrap.classList.add('hidden');
           phrBox.innerHTML = '';
         }
+      },
+
+      async toggleBlueprintPicDescribed(picId) {
+        const plan = this.state.currentPlan;
+        if (!plan || !Array.isArray(plan.pictures)) return;
+        const pic = plan.pictures.find(p => p.id === picId);
+        if (!pic) return;
+        pic.described = !pic.described;
+        if (!plan.is_demo) {
+          await PlannerDB.put('prewrite_plans', plan);
+        }
+        this.renderBlueprint(plan);
       },
 
       async toggleBlueprintPhraseUsed(idx) {
@@ -5826,6 +5970,10 @@
         document.getElementById('pl-beat-buildup').value = plan.beats?.buildup || '';
         document.getElementById('pl-beat-climax').value = plan.beats?.climax || '';
         document.getElementById('pl-beat-resolution').value = plan.beats?.resolution || '';
+        ['pl-chk-theme', 'pl-chk-pics'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.checked = true;
+        });
         const det = document.getElementById('pl-phrases-details');
         if (det) det.open = this.state.pinnedPhrases.length > 0;
 
