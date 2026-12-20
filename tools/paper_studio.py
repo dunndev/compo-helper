@@ -12,6 +12,8 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import os
+import subprocess
 import sys
 import threading
 import webbrowser
@@ -30,6 +32,17 @@ import extract_3pic as ex  # noqa: E402
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8866
+
+
+def open_local_folder(target_dir: Path) -> None:
+    """Open a local folder in the OS file manager."""
+    target_dir.mkdir(parents=True, exist_ok=True)
+    if sys.platform.startswith("win"):
+        os.startfile(str(target_dir))  # type: ignore[attr-defined]
+    elif sys.platform == "darwin":
+        subprocess.Popen(["open", str(target_dir)])
+    else:
+        subprocess.Popen(["xdg-open", str(target_dir)])
 
 
 class StudioSecurityError(ValueError):
@@ -497,7 +510,11 @@ STUDIO_HTML = r"""<!DOCTYPE html>
     <div>
       <span style="color:var(--muted);">Pack JSON:</span> <code id="output-path">loading...</code>
     </div>
-    <button type="button" class="btn btn-sm" id="btn-copy-path">📋 Copy Path</button>
+    <div class="actions">
+      <button type="button" class="btn btn-sm" data-action="open-folder" data-target="input">📂 Open tools\input\</button>
+      <button type="button" class="btn btn-sm" data-action="open-folder" data-target="output">📂 Open tools\output\</button>
+      <button type="button" class="btn btn-sm" id="btn-copy-path">📋 Copy Path</button>
+    </div>
   </div>
 
   <section id="sec-pending" style="display:none;">
@@ -641,6 +658,24 @@ document.addEventListener('click', async (ev) => {
   const btn = ev.target.closest('[data-action]');
   if (!btn) return;
   const action = btn.dataset.action;
+
+  if (action === 'open-folder') {
+    const target = btn.dataset.target;
+    btn.disabled = true;
+    try {
+      await apiJson('/api/open-folder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target }),
+      });
+      toast(`Opened tools\\${target}\\ in File Explorer`);
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+    return;
+  }
 
   if (action === 'zoom') {
     const p = STUDIO_STATE.papers.find(x => x.id === btn.dataset.id);
@@ -957,6 +992,26 @@ def make_handler(
                         del merged[pid]
                         ex.save_pack_papers(output_path, merged)
                     self._send_json(200, {"ok": True, "removedId": pid})
+                except ValueError as exc:
+                    self._send_json(400, {"error": str(exc)})
+                except Exception as exc:
+                    self._send_json(500, {"error": str(exc)})
+                return
+
+            if path == "/api/open-folder":
+                try:
+                    body = self._read_json_body()
+                    target = str(body.get("target") or "").strip()
+                    if target == "input":
+                        folder = input_dir.resolve()
+                    elif target == "output":
+                        folder = output_path.parent.resolve()
+                    else:
+                        raise ValueError("Invalid target; expected 'input' or 'output'.")
+                    dry_run = bool(body.get("dryRun", False))
+                    if not dry_run:
+                        open_local_folder(folder)
+                    self._send_json(200, {"ok": True, "target": target, "path": str(folder)})
                 except ValueError as exc:
                     self._send_json(400, {"error": str(exc)})
                 except Exception as exc:

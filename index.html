@@ -1126,7 +1126,7 @@
       <div class="brand-icon">✍️</div>
       <div>
         <div class="brand-title">CompoHelper English</div>
-        <div class="brand-subtitle">80/20 Upper Primary Routine (P5) • <span id="hdr-app-version">v2.9.0</span></div>
+        <div class="brand-subtitle">80/20 Upper Primary Routine (P5) • <span id="hdr-app-version">v2.9.1</span></div>
       </div>
     </a>
 
@@ -1869,12 +1869,16 @@
 
           <details id="data-paper-guide" class="optional-phrases-details" style="margin-top: 0.9rem;">
             <summary>📖 How to Extract &amp; Sync Past Papers (4-Step Cheat Sheet)</summary>
-            <ol style="margin: 0.5rem 0 0; padding-left: 1.25rem; font-size: 0.84rem; color: var(--text-muted); line-height: 1.6;">
-              <li><strong>Drop PDFs</strong> into <code>tools\input\</code> on your PC.</li>
-              <li><strong>Double-click <code>tools\run_extract.bat</code></strong> — opens Paper Studio at <code>http://127.0.0.1:8866</code>. Click page thumbnails to fix skipped/wrong pages, edit titles, or delete bad entries, then click <strong>Done / Close Studio</strong>.</li>
-              <li><strong>Import on PC:</strong> Click <strong>📥 Import Local Paper Pack (.json)</strong> above and select <code>tools\output\compo-paper-pack.json</code>.</li>
+            <ol style="margin: 0.5rem 0 0; padding-left: 1.25rem; font-size: 0.84rem; color: var(--text-muted); line-height: 1.65;">
+              <li><strong>Drop PDFs</strong> into <button type="button" class="btn btn-secondary btn-sm" style="padding:0.12rem 0.45rem;font-size:0.78rem;vertical-align:baseline;" onclick="Planner.copyLocalFolderPath('input', this)">📋 tools\input\</button> on your PC.</li>
+              <li><strong>Double-click <code>tools\run_extract.bat</code></strong> — opens Paper Studio at <code>http://127.0.0.1:8866</code> (with 1-click Explorer buttons). Click page thumbnails to fix skipped/wrong pages, edit titles, or delete bad entries, then click <strong>Done / Close Studio</strong>.</li>
+              <li><strong>Import on PC:</strong> Click <strong>📥 Import Local Paper Pack (.json)</strong> above and select <button type="button" class="btn btn-secondary btn-sm" style="padding:0.12rem 0.45rem;font-size:0.78rem;vertical-align:baseline;" onclick="Planner.copyLocalFolderPath('output_file', this)">📋 tools\output\compo-paper-pack.json</button> <button type="button" class="btn btn-secondary btn-sm" style="padding:0.12rem 0.45rem;font-size:0.78rem;vertical-align:baseline;" onclick="Planner.copyLocalFolderPath('output', this)">📂 tools\output\</button>.</li>
               <li><strong>Sync to Tablet:</strong> Send that <strong>1 file</strong> via Quick Share, Drive, Telegram, or USB, and tap <strong>📥 Import Local Paper Pack (.json)</strong> on the tablet.<br><span style="color: #fca5a5;"><strong>Warning:</strong> Never use <em>Restore from JSON Backup</em> just to sync papers—full backup restore overwrites the tablet&rsquo;s streaks, XP, and SRS schedule.</span></li>
             </ol>
+            <div class="flex-between flex-wrap" style="gap:0.4rem;margin-top:0.55rem;padding-top:0.5rem;border-top:1px solid var(--border);font-size:0.76rem;color:var(--text-muted);">
+              <span id="data-pc-folder-status">PC folder: not set (copies relative path; paste into Explorer/Win+R)</span>
+              <button type="button" class="btn btn-secondary btn-sm" style="padding:0.15rem 0.5rem;font-size:0.74rem;" onclick="Planner.configurePcProjectDir()">⚙️ Set PC Folder</button>
+            </div>
           </details>
 
           <details id="data-paper-manager" class="optional-phrases-details" style="margin-top: 0.65rem;">
@@ -1982,7 +1986,7 @@
           <div style="margin-bottom: 1.25rem; padding: 1rem; background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-sm);">
             <div class="flex-between flex-wrap" style="gap: 0.5rem; margin-bottom: 0.35rem;">
               <label style="font-size: 0.85rem; font-weight: 700;">App Version &amp; Offline Cache:</label>
-              <span class="badge badge-primary" id="setting-version-badge">v2.9.0</span>
+              <span class="badge badge-primary" id="setting-version-badge">v2.9.1</span>
             </div>
             <p class="text-muted" id="setting-cache-status" style="font-size: 0.75rem; margin-bottom: 0.35rem;">Active SW Cache: checking...</p>
             <p class="text-muted" style="font-size: 0.75rem; margin-bottom: 0.6rem;">Clears only cached app files and fetches the latest version. Your streaks, XP, cards, and logs stay untouched.</p>
@@ -2028,7 +2032,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.9.0';
+    const APP_VERSION = 'v2.9.1';
 
     function getLocalDateStr(date = new Date()) {
       const y = date.getFullYear();
@@ -6095,7 +6099,96 @@
         await this.showHistory();
       },
 
+      PC_DIR_KEY: 'compoHelperPcProjectDir',
+
+      updatePcFolderStatus() {
+        const statusEl = document.getElementById('data-pc-folder-status');
+        if (!statusEl) return;
+        const base = (localStorage.getItem(this.PC_DIR_KEY) || '').trim().replace(/[\\/]+$/, '');
+        if (base) {
+          statusEl.textContent = `PC folder (local only): ${base}`;
+        } else {
+          statusEl.textContent = 'PC folder: not set (copies relative path; paste into Explorer/Win+R)';
+        }
+      },
+
+      configurePcProjectDir() {
+        const current = (localStorage.getItem(this.PC_DIR_KEY) || '').trim();
+        const entered = prompt(
+          'Enter your PC compo-helper folder path (saved ONLY in this browser\'s localStorage, never uploaded or pushed to GitHub).\nExample: C:\\path\\to\\compo-helper\n\nLeave blank to clear:',
+          current
+        );
+        if (entered === null) return;
+        const cleaned = entered.trim().replace(/[\\/]+$/, '');
+        if (cleaned) {
+          localStorage.setItem(this.PC_DIR_KEY, cleaned);
+        } else {
+          localStorage.removeItem(this.PC_DIR_KEY);
+        }
+        this.updatePcFolderStatus();
+      },
+
+      async copyLocalFolderPath(kind, btnEl) {
+        let base = (localStorage.getItem(this.PC_DIR_KEY) || '').trim().replace(/[\\/]+$/, '');
+        if (!base && !localStorage.getItem('compoHelperPcProjectDirPrompted')) {
+          const entered = prompt(
+            'Optional: paste your PC compo-helper folder path once (saved only on this device, e.g. C:\\path\\to\\compo-helper). Leave blank to copy relative path:',
+            ''
+          );
+          localStorage.setItem('compoHelperPcProjectDirPrompted', '1');
+          if (entered !== null && entered.trim()) {
+            base = entered.trim().replace(/[\\/]+$/, '');
+            localStorage.setItem(this.PC_DIR_KEY, base);
+            this.updatePcFolderStatus();
+          }
+        }
+
+        let target = 'tools\\input\\';
+        if (kind === 'input') {
+          target = base ? `${base}\\tools\\input` : 'tools\\input\\';
+        } else if (kind === 'output') {
+          target = base ? `${base}\\tools\\output` : 'tools\\output\\';
+        } else if (kind === 'output_file') {
+          target = base ? `${base}\\tools\\output\\compo-paper-pack.json` : 'tools\\output\\compo-paper-pack.json';
+        }
+
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(target);
+            copied = true;
+          }
+        } catch (_) {}
+
+        if (!copied) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = target;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            copied = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (_) {}
+        }
+
+        if (btnEl) {
+          if (!btnEl.dataset.origLabel) btnEl.dataset.origLabel = btnEl.textContent;
+          btnEl.textContent = copied ? '✓ Copied!' : 'Copy manually';
+          clearTimeout(btnEl._copyTimer);
+          btnEl._copyTimer = setTimeout(() => {
+            btnEl.textContent = btnEl.dataset.origLabel;
+          }, 1800);
+        }
+        if (!copied) {
+          prompt('Copy this path:', target);
+        }
+      },
+
       async refreshDataManagerStats() {
+        this.updatePcFolderStatus();
         const el = document.getElementById('data-paper-pack-count');
         const mgrCount = document.getElementById('data-paper-mgr-count');
         const listEl = document.getElementById('data-paper-list');
