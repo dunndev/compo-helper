@@ -1126,7 +1126,7 @@
       <div class="brand-icon">✍️</div>
       <div>
         <div class="brand-title">CompoHelper English</div>
-        <div class="brand-subtitle">80/20 Upper Primary Routine (P5) • <span id="hdr-app-version">v2.8.6</span></div>
+        <div class="brand-subtitle">80/20 Upper Primary Routine (P5) • <span id="hdr-app-version">v2.9.0</span></div>
       </div>
     </a>
 
@@ -1860,12 +1860,27 @@
             <span class="badge badge-primary" id="data-paper-pack-count">0 local papers</span>
           </div>
           <p class="text-muted" style="font-size: 0.85rem; margin: 0.35rem 0 0.85rem;">
-            Import a <code>compo-paper-pack*.json</code> generated locally by <code>tools/extract_3pic.py</code>. Stored strictly on this device (IndexedDB) for the <strong>📝 Plan</strong> view—never uploaded to GitHub.
+            Import the cumulative <code>compo-paper-pack.json</code> created by <code>tools\run_extract.bat</code> (Paper Studio). Stored strictly on this device (IndexedDB) for the <strong>📝 Plan</strong> view—never uploaded to GitHub.
           </p>
           <label class="btn btn-primary" style="cursor: pointer;">
             📥 Import Local Paper Pack (.json)
             <input type="file" id="paper-pack-file-input" accept=".json,application/json" style="display: none;" onchange="PlannerDB.importPaperPackJSON(event)">
           </label>
+
+          <details id="data-paper-guide" class="optional-phrases-details" style="margin-top: 0.9rem;">
+            <summary>📖 How to Extract &amp; Sync Past Papers (4-Step Cheat Sheet)</summary>
+            <ol style="margin: 0.5rem 0 0; padding-left: 1.25rem; font-size: 0.84rem; color: var(--text-muted); line-height: 1.6;">
+              <li><strong>Drop PDFs</strong> into <code>tools\input\</code> on your PC.</li>
+              <li><strong>Double-click <code>tools\run_extract.bat</code></strong> — opens Paper Studio at <code>http://127.0.0.1:8866</code>. Click page thumbnails to fix skipped/wrong pages, edit titles, or delete bad entries, then click <strong>Done / Close Studio</strong>.</li>
+              <li><strong>Import on PC:</strong> Click <strong>📥 Import Local Paper Pack (.json)</strong> above and select <code>tools\output\compo-paper-pack.json</code>.</li>
+              <li><strong>Sync to Tablet:</strong> Send that <strong>1 file</strong> via Quick Share, Drive, Telegram, or USB, and tap <strong>📥 Import Local Paper Pack (.json)</strong> on the tablet.<br><span style="color: #fca5a5;"><strong>Warning:</strong> Never use <em>Restore from JSON Backup</em> just to sync papers—full backup restore overwrites the tablet&rsquo;s streaks, XP, and SRS schedule.</span></li>
+            </ol>
+          </details>
+
+          <details id="data-paper-manager" class="optional-phrases-details" style="margin-top: 0.65rem;">
+            <summary>📋 Manage Imported Local Papers <span class="badge badge-tag" id="data-paper-mgr-count" style="margin-left: 0.4rem;">0</span></summary>
+            <div id="data-paper-list" style="margin-top: 0.65rem; display: grid; gap: 0.55rem;"></div>
+          </details>
         </div>
 
         <!-- 1-Click Backup & Restore -->
@@ -1967,7 +1982,7 @@
           <div style="margin-bottom: 1.25rem; padding: 1rem; background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-sm);">
             <div class="flex-between flex-wrap" style="gap: 0.5rem; margin-bottom: 0.35rem;">
               <label style="font-size: 0.85rem; font-weight: 700;">App Version &amp; Offline Cache:</label>
-              <span class="badge badge-primary" id="setting-version-badge">v2.8.6</span>
+              <span class="badge badge-primary" id="setting-version-badge">v2.9.0</span>
             </div>
             <p class="text-muted" id="setting-cache-status" style="font-size: 0.75rem; margin-bottom: 0.35rem;">Active SW Cache: checking...</p>
             <p class="text-muted" style="font-size: 0.75rem; margin-bottom: 0.6rem;">Clears only cached app files and fetches the latest version. Your streaks, XP, cards, and logs stay untouched.</p>
@@ -2013,7 +2028,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.8.6';
+    const APP_VERSION = 'v2.9.0';
 
     function getLocalDateStr(date = new Date()) {
       const y = date.getFullYear();
@@ -6082,12 +6097,122 @@
 
       async refreshDataManagerStats() {
         const el = document.getElementById('data-paper-pack-count');
-        if (!el || !PlannerDB.instance) return;
+        const mgrCount = document.getElementById('data-paper-mgr-count');
+        const listEl = document.getElementById('data-paper-list');
+        if (!PlannerDB.instance) return;
         const packs = await PlannerDB.getAll('paper_packs');
-        el.textContent = `${packs.length} local paper${packs.length === 1 ? '' : 's'}`;
+        packs.sort((a, b) => {
+          const yd = Number(b.year || 0) - Number(a.year || 0);
+          if (yd !== 0) return yd;
+          const sc = String(a.school || '').localeCompare(String(b.school || ''));
+          if (sc !== 0) return sc;
+          return String(a.title || '').localeCompare(String(b.title || ''));
+        });
+        this.state.paperPacksCache = packs;
+        this.populateBankSelect();
+        if (el) el.textContent = `${packs.length} local paper${packs.length === 1 ? '' : 's'}`;
+        if (mgrCount) mgrCount.textContent = String(packs.length);
+        if (!listEl) return;
+
+        if (packs.length === 0) {
+          listEl.innerHTML = '<div class="text-muted" style="font-size:0.83rem;">No local papers imported yet. Use the 4-Step Cheat Sheet above to extract and import your first pack.</div>';
+          return;
+        }
+
+        const editingId = this.state.editingPaperId || null;
+        listEl.innerHTML = packs.map(p => {
+          const safeId = this.escapeHtml(p.id);
+          const safeTitle = this.escapeHtml(p.title || 'Untitled');
+          const safeSchool = this.escapeHtml(p.school || 'Past Paper');
+          const safeYear = this.escapeHtml(p.year || '');
+          const thumbHtml = p.image_data_url
+            ? `<img src="${this.escapeHtml(p.image_data_url)}" alt="${safeTitle}" style="width:54px;height:68px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--border);cursor:zoom-in;flex-shrink:0;" data-id="${safeId}" onclick="Planner.openLightboxByPaperId(this.dataset.id)">`
+            : `<div style="width:54px;height:68px;border-radius:6px;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;">📄</div>`;
+
+          if (editingId === p.id) {
+            return `
+              <div style="background:var(--surface-card);border:1px solid var(--primary);border-radius:8px;padding:0.7rem;display:grid;gap:0.45rem;">
+                <input type="text" id="mgr-edit-title" value="${safeTitle}" placeholder="Topic / Title" style="width:100%;">
+                <div style="display:grid;grid-template-columns:1fr 90px;gap:0.45rem;">
+                  <input type="text" id="mgr-edit-school" value="${safeSchool}" placeholder="School">
+                  <input type="text" id="mgr-edit-year" value="${safeYear}" placeholder="Year">
+                </div>
+                <div class="flex-row" style="gap:0.45rem;">
+                  <button type="button" class="btn btn-primary btn-sm" data-id="${safeId}" onclick="Planner.saveRenamedPaper(this.dataset.id)">💾 Save</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="Planner.cancelRenamePaper()">Cancel</button>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div style="background:var(--surface-card);border:1px solid var(--border);border-radius:8px;padding:0.65rem;display:flex;gap:0.7rem;align-items:center;flex-wrap:wrap;">
+              ${thumbHtml}
+              <div style="flex:1;min-width:160px;">
+                <div style="font-weight:700;font-size:0.88rem;">${safeTitle}</div>
+                <div class="text-muted" style="font-size:0.78rem;">${safeSchool}${safeYear ? ' • ' + safeYear : ''}${p.exam ? ' • ' + this.escapeHtml(p.exam) : ''}</div>
+              </div>
+              <div class="flex-row flex-wrap" style="gap:0.35rem;">
+                ${p.image_data_url ? `<button type="button" class="btn btn-secondary btn-sm" data-id="${safeId}" onclick="Planner.openLightboxByPaperId(this.dataset.id)">🔍 View</button>` : ''}
+                <button type="button" class="btn btn-secondary btn-sm" data-id="${safeId}" onclick="Planner.renameLocalPaper(this.dataset.id)">✏️ Rename</button>
+                <button type="button" class="btn btn-danger btn-sm" data-id="${safeId}" onclick="Planner.deleteLocalPaper(this.dataset.id)">🗑️ Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
       },
 
-      openLightbox(overrideSrc = null) {
+      async openLightboxByPaperId(id) {
+        const paper = await PlannerDB.get('paper_packs', id);
+        if (!paper || !paper.image_data_url) {
+          alert('No image stored for this paper.');
+          return;
+        }
+        const label = [paper.school, paper.year, paper.title].filter(Boolean).join(' — ');
+        this.openLightbox(paper.image_data_url, label || '3-Picture Paper View');
+      },
+
+      renameLocalPaper(id) {
+        this.state.editingPaperId = id;
+        this.refreshDataManagerStats();
+      },
+
+      cancelRenamePaper() {
+        this.state.editingPaperId = null;
+        this.refreshDataManagerStats();
+      },
+
+      async saveRenamedPaper(id) {
+        const existing = await PlannerDB.get('paper_packs', id);
+        if (!existing) return;
+        const title = (document.getElementById('mgr-edit-title')?.value || '').trim();
+        const school = (document.getElementById('mgr-edit-school')?.value || '').trim() || 'Past Paper';
+        const yearRaw = (document.getElementById('mgr-edit-year')?.value || '').trim();
+        if (!title) {
+          alert('Paper title cannot be empty.');
+          return;
+        }
+        const updated = {
+          ...existing,
+          title,
+          school,
+          year: /^\d{4}$/.test(yearRaw) ? Number(yearRaw) : yearRaw
+        };
+        await PlannerDB.put('paper_packs', updated);
+        this.state.editingPaperId = null;
+        await this.refreshDataManagerStats();
+      },
+
+      async deleteLocalPaper(id) {
+        const existing = await PlannerDB.get('paper_packs', id);
+        const label = existing ? existing.title : id;
+        if (!confirm(`Delete "${label}" from this device's local papers?\n\nSaved story plans and your PC pack JSON are not affected.`)) return;
+        await PlannerDB.delete('paper_packs', id);
+        if (this.state.editingPaperId === id) this.state.editingPaperId = null;
+        await this.refreshDataManagerStats();
+      },
+
+      openLightbox(overrideSrc = null, overrideTitle = null) {
         const src = overrideSrc || this.state.imageDataUrl || this.state.currentPlan?.image_data_url;
         if (!src) return;
         const modal = document.getElementById('modal-img-lightbox');
@@ -6098,7 +6223,7 @@
         img.src = src;
         img.classList.remove('zoomed');
         if (btn) btn.textContent = '🔍 Zoom 140%';
-        const currentTitle = document.getElementById('pl-title')?.value?.trim() || this.state.currentPlan?.title || '3-Picture Paper View';
+        const currentTitle = overrideTitle || document.getElementById('pl-title')?.value?.trim() || this.state.currentPlan?.title || '3-Picture Paper View';
         if (titleEl) titleEl.textContent = currentTitle;
         modal.classList.remove('hidden');
       },

@@ -847,3 +847,73 @@ The **Live 5-Min Pre-Write Companion** (`📝 Plan` top-level view) eliminates "
 - **Merged Step 2 Field:** Merged `Theme-Proof Action` and `Brave / Right Choice` into a single `💪 Brave Action (Proves the Topic)` input (`#pl-theme-verb`), syncing both `theme_proof_verb` and `dilemma_right` in saved `prewrite_plans` records and `Compo-Tutor` exports for 100% backward compatibility.
 - **Collapsed Optional Tools:** Tucked the 3-phrase picker inside an expandable `<details>` toggle on Step 3 (without `[B1]` jargon) and collapsed the optional 45-minute writing pacing bar on the Blueprint view until tapped.
 - **Maha Bodhi 2025 Interactive Demo (`"Making an improvement"`):** Added `👀 Maha Bodhi Demo` / `👀 See Example` CTA that populates all 3 steps with a complete worked example, per-step coaching tips, and a non-destructive Blueprint preview (`is_demo: true`, never persisted to `prewrite_plans` or mutating daily XP). Uses the locally imported Maha Bodhi paper scan (`pp-p5-english-eoy-2025-mahabodhi-compo`) when present in `CompoHelperPlannerDB.paper_packs`, and falls back to a copyright-safe 3-card text description otherwise.
+
+
+---
+
+## 14. Version 2.9.0 Upgrade Specification — Foolproof Local Paper Studio & In-App Paper Manager
+
+> **Status:** Phase 3 Implemented & Audited (`v2.9.0`)  
+> **Phase 0 Triage:** **Medium+** (adds localhost Paper Studio UI reusing existing `.venv` libraries + in-app cheat sheet and CRUD manager for `paper_packs` in `index.html`).
+
+### 14.1 Overview
+Replaces flag-driven CLI extraction (`--file`, `--page`, `--force`) with a zero-memorization visual workflow designed for infrequent monthly use. Double-clicking `tools/run_extract.bat` auto-extracts any new PDFs in `tools/input/` and opens **CompoHelper Paper Studio** (`http://127.0.0.1:8866`) in the browser, displaying every extracted 3-picture prompt visually with 1-click `p1..pN` page-thumbnail switching, inline title/school/year editing, and single-paper deletion before saving into the cumulative `tools/output/compo-paper-pack.json`. Inside Compo Helper's **⚙️ Data** tab, a collapsible **4-Step Cheat Sheet** and **Manage Imported Local Papers** list let the user remember the workflow months later and preview, rename, or delete imported papers directly on both PC and Android tablet.
+
+### 14.2 Tech Stack Decisions (Locked from Phase 1)
+- **Paper Studio Backend (`tools/paper_studio.py`):** 100% Python standard library (`http.server.ThreadingHTTPServer`, `urllib.parse`, `webbrowser`, `json`, `threading`) + existing `.venv` FOSS packages (`pymupdf` + `pillow`), reusing `extract_3pic.py`'s exact scoring, margin-trimming, and WebP compression functions. Zero new `pip` installs.
+- **Port & Network Isolation:** Strictly bound to `127.0.0.1` (default port `8866` to avoid conflicting with `back-up-hub` on `8764`, auto-falling back to an OS-assigned free port if occupied).
+- **Compo Helper Frontend (`index.html`):** Single-file vanilla HTML/CSS/JS; operates directly on `CompoHelperPlannerDB.paper_packs` (`v1`, keeping `CompoHelperEnglishDB` untouched at `v2`).
+- **Cumulative Output & Privacy Invariants:** Continues writing to the single gitignored cumulative `tools/output/compo-paper-pack.json` (1-file PC → tablet sync); PDFs remain in `tools/input/` and are auto-skipped once extracted.
+
+### 14.3 Local Paper Studio API & Data Contract (`tools/paper_studio.py`)
+
+#### A. Endpoints (Loopback `127.0.0.1` Only)
+| Method & Path | Purpose | Request / Response |
+|---|---|---|
+| `GET /` | Serves embedded single-page Paper Studio UI | `text/html` (dark-slate theme matching Compo Helper) |
+| `GET /api/state` | Lists all extracted papers in `compo-paper-pack.json` + any skipped/pending PDFs in `tools/input/` + source PDF availability (`page_count`) | `{ outputPath, inputDir, papers: [...], pending: [{ filename, reason, pageCount }] }` |
+| `GET /api/pdf-thumb?file=<name>&page=<1..N>` | Renders a lightweight JPEG/WebP thumbnail (`width <= 320px`) of page `N` of a PDF in `tools/input/` (or fallback `tools/input/done/`) | `image/webp` bytes (path strictly confined to `tools/input` tree) |
+| `POST /api/extract-new` | Runs cumulative auto-extraction on newly dropped PDFs in `tools/input/` (skips already-extracted IDs) | `{ added, kept, skipped, state }` |
+| `POST /api/set-page` | Extracts/re-extracts page `page` (1-based) of `filename` (with optional `cropMode`: `auto` \| `full`), upserts into `compo-paper-pack.json` | Body: `{ filename, page, cropMode? }` → `{ ok, paper, state }` |
+| `POST /api/update-meta` | Edits `title`, `school`, `year`, `exam` of an existing paper ID inside `compo-paper-pack.json` | Body: `{ id, title, school, year, exam? }` → `{ ok, paper }` |
+| `POST /api/delete-paper` | Removes paper `id` from `compo-paper-pack.json` (does not delete the source `.pdf` on disk) | Body: `{ id }` → `{ ok, removedId }` |
+| `POST /api/shutdown` | Cleanly shuts down the local Paper Studio server | `{ ok: true }` |
+
+#### B. Compo Helper `⚙️ Data` Tab Additions (`index.html`)
+- **4-Step Cheat Sheet (`<details id="data-paper-guide">`):** Embedded right inside the `📦 Private 3-Pic Past Paper Pack` card explaining: (1) Drop PDFs in `tools\input\`, (2) Double-click `tools\run_extract.bat` to verify/fix visually, (3) Click **📥 Import Local Paper Pack (.json)** on PC, (4) Sync that single `.json` file to tablet via Quick Share/Drive/Telegram and tap **📥 Import Local Paper Pack** there *(never Restore Full Backup)*.
+- **Manage Imported Local Papers (`<details id="data-paper-manager">`):** Lists all records from `PlannerDB.getAll('paper_packs')` sorted newest-first / by school, with per-paper actions:
+  - **🔍 View** (opens existing `#modal-img-lightbox`)
+  - **✏️ Rename** (inline edit for `title`, `school`, `year` saved via `PlannerDB.put('paper_packs', updated)`)
+  - **🗑️ Delete** (confirmation prompt → `PlannerDB.delete('paper_packs', id)` → refreshes `#data-paper-pack-count` and Planner dropdown)
+
+### 14.4 Acceptance Criteria (`PS-AC-01` – `PS-AC-08`)
+1. **PS-AC-01 (1-Click Launch & Auto-Extract):** Double-clicking `tools/run_extract.bat` with no arguments starts `tools/paper_studio.py` on `127.0.0.1`, auto-extracts any new PDFs in `tools/input/` without overwriting existing entries in `tools/output/compo-paper-pack.json`, and opens the browser UI; passing CLI flags (e.g. `--file`, `--page`) preserves direct CLI mode.
+2. **PS-AC-02 (Visual Skipped-PDF Recovery):** Any skipped/pure-scan PDF appears in a highlighted **Needs Page Selection** section with clickable `p1..pN` page thumbnails; clicking a page extracts it (`<= 180 KB` WebP), upserts into `compo-paper-pack.json`, and moves it into the Verified Papers grid.
+3. **PS-AC-03 (1-Click Wrong-Page Fix):** Clicking **📄 Change Page** on any verified paper (whose source PDF exists in `tools/input/` or `tools/input/done/`) displays its `p1..pN` thumbnails; clicking the correct page replaces that ID in place inside `compo-paper-pack.json` without creating duplicates.
+4. **PS-AC-04 (Studio Metadata Edit & Delete):** Editing a paper's `title`/`school`/`year` or clicking **🗑️ Delete** persists immediately to `tools/output/compo-paper-pack.json` while leaving source `.pdf` files untouched and preserving all other papers.
+5. **PS-AC-05 (Path Traversal & Loopback Security):** `/api/pdf-thumb` and `/api/set-page` reject filenames escaping `tools/input/` (e.g. `../index.html`) with HTTP `400/403`, and the server binds exclusively to `127.0.0.1`.
+6. **PS-AC-06 (In-App 4-Step Cheat Sheet):** Opening **⚙️ Data** in `index.html` displays the collapsible 4-Step Cheat Sheet inside the Private Paper Pack card (including the warning not to use Full Backup Restore for syncing papers).
+7. **PS-AC-07 (In-App Paper Manager CRUD):** Expanding **📋 Manage Imported Local Papers** in **⚙️ Data** lists all local `paper_packs` with working **🔍 View** (lightbox), **✏️ Rename** (persists to `CompoHelperPlannerDB`), and **🗑️ Delete** (removes from `CompoHelperPlannerDB` and updates the count badge).
+8. **PS-AC-08 (Zero-Regression Compatibility):** `CompoHelperEnglishDB` remains at `v2`, `CompoHelperPlannerDB` remains at `v1`, `compo-paper-pack.json` keeps exact `CompoPaperPackV1` format, and `.gitignore` continues excluding `*.pdf` and `compo-paper-pack*.json`.
+
+### 14.5 Explicit Non-Goals (What We Deliberately Will NOT Build)
+- **No cloud upload or third-party sync service:** All PDFs and extracted packs remain strictly local on your PC and device IndexedDB (zero SaaS, zero copyright redistribution).
+- **No OCR engine installation (e.g. Tesseract):** Clicking the right page thumbnail in Paper Studio is faster and more reliable than installing/maintaining local OCR binaries.
+- **No splitting 1-by-1 into separate JSON files:** Keeps a single cumulative `tools/output/compo-paper-pack.json` for 1-file tablet sync.
+- **No automatic splitting of Picture 1 / 2 / 3 into 3 separate crops:** Keeps the full Continuous Writing prompt sheet as one crisp zoomable WebP.
+
+### 14.6 Atomic Implementation Plan (Phase 3 Execution Order)
+1. **`[M]` Refactor Reusable Helpers & Build `tools/paper_studio.py`:** Expose clean importable helpers in `tools/extract_3pic.py` (pack load/save + single-PDF page render) and implement `tools/paper_studio.py` (`ThreadingHTTPServer` on `127.0.0.1:8866`, endpoints in 14.3A, embedded single-page UI with visual grid, `p1..pN` clickable thumbnails, inline metadata edit, delete, and Shutdown button). *Testable:* Start server in test script → call `/api/state`, `/api/pdf-thumb`, `/api/set-page`, `/api/update-meta`, `/api/delete-paper`, traversal guard (`../`), and `/api/shutdown`.
+2. **`[S]` Update `tools/run_extract.bat` & `tools/README.md`:** Make double-click (no args) launch `tools/paper_studio.py` while preserving CLI flag / drag-and-drop fallback (fixing the `(...)` parenthesis batch quirk too). *Testable:* `py_compile` + verify bat routing logic.
+3. **`[M]` Add In-App Cheat Sheet & Paper Manager to `index.html` (`v2.9.0`) + Bump `sw.js`:** Add collapsible 4-Step Cheat Sheet and Manage Imported Local Papers list (View/Rename/Delete) inside `⚙️ Data`, bump `APP_VERSION` and `CACHE_NAME` to `v2.9.0`. *Testable:* Node VM syntax + invariant checks (`DB` v2, `PlannerDB` v1, CRUD methods).
+4. **`[S]` Phase 4 Verification & Push:** Run full `PS-AC-01`–`PS-AC-08` verification (including live Paper Studio API tests against existing PDFs in `tools/input/`), verify clean `git status`, commit, and push.
+
+### 14.7 Risks & Mitigations
+| Risk | Category | Impact | Mitigation |
+| :--- | :--- | :--- | :--- |
+| **Port `8866` already in use** | Technical | Low | Catch `OSError` and auto-bind to port `0` (OS-assigned ephemeral loopback port) before opening `webbrowser`. |
+| **Thumbnail generation lag for 10+ multi-page PDFs** | UX | Medium | Lazy-load `/api/pdf-thumb` on demand (only fetch `p1..pN` thumbnails when a PDF is in **Needs Attention** or when the user clicks **📄 Change Page**), keeping initial page load instant. |
+| **User forgets to close terminal window after Paper Studio** | UX | Low | Provide a prominent **🛑 Done / Close Studio** button in the web UI that calls `POST /api/shutdown` and cleanly exits the Python process. |
+| **Accidental deletion of wrong paper** | UX | Low | Studio **Delete** only removes the JSON entry (source PDF stays untouched in `tools/input/`); **Scan for New PDFs** can re-extract anytime. |
+
+*Phase 3 Implementation & Phase 4 Verification completed for `v2.9.0`.*

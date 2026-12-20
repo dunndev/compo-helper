@@ -216,10 +216,67 @@ def _render_and_store_page(
             {"id": "pic2", "label": "Picture 2"},
             {"id": "pic3", "label": "Picture 3"},
         ],
+        "source_filename": pdf_path.name,
         "source_page": chosen_idx + 1,
         "size_kb": round(byte_len / 1024, 1),
     }
     return paper, byte_len
+
+
+def load_pack_papers(output_path: Path) -> dict[str, dict[str, Any]]:
+    """Load existing CompoPaperPackV1 papers keyed by id; return {} if output_path does not exist."""
+    merged: dict[str, dict[str, Any]] = {}
+    if not output_path.exists():
+        return merged
+    existing = json.loads(output_path.read_text(encoding="utf-8"))
+    if not isinstance(existing, dict) or not isinstance(existing.get("papers"), list):
+        raise ValueError("missing 'papers' array")
+    for item in existing["papers"]:
+        if isinstance(item, dict) and item.get("id"):
+            merged[str(item["id"])] = item
+    return merged
+
+
+def save_pack_papers(output_path: Path, merged: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Write merged papers dict as CompoPaperPackV1 JSON and return the written pack payload."""
+    pack = {
+        "packFormat": "compo-paper-pack",
+        "packVersion": "1.0",
+        "generatedAt": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
+        "papers": list(merged.values()),
+    }
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(pack, indent=2), encoding="utf-8")
+    return pack
+
+
+def extract_single_page(
+    pdf_path: Path,
+    page_1based: int,
+    crop_mode: str = "auto",
+    max_width: int = 1000,
+    quality: int = 75,
+    max_kb: int = 180,
+    dpi: int = 150,
+    title_override: str = "",
+) -> tuple[dict[str, Any], int]:
+    """Extract a single 1-based page from pdf_path and return (paper_dict, webp_byte_len)."""
+    import pymupdf as fitz  # PyMuPDF
+    from PIL import Image
+
+    doc = fitz.open(pdf_path)
+    try:
+        page_count = len(doc)
+        if not (1 <= page_1based <= page_count):
+            raise ValueError(f"Page {page_1based} out of range (1..{page_count})")
+        chosen_idx = page_1based - 1
+        chosen_text = doc[chosen_idx].get_text("text") or ""
+        return _render_and_store_page(
+            doc, Image, pdf_path, chosen_idx, chosen_text, title_override,
+            crop_mode, max_width, quality, max_kb, dpi,
+        )
+    finally:
+        doc.close()
 
 
 def extract_pdfs(
@@ -250,12 +307,7 @@ def extract_pdfs(
     merged: dict[str, dict[str, Any]] = {}
     if output_path.exists() and not overwrite:
         try:
-            existing = json.loads(output_path.read_text(encoding="utf-8"))
-            if not isinstance(existing, dict) or not isinstance(existing.get("papers"), list):
-                raise ValueError("missing 'papers' array")
-            for item in existing["papers"]:
-                if isinstance(item, dict) and item.get("id"):
-                    merged[str(item["id"])] = item
+            merged = load_pack_papers(output_path)
         except Exception as exc:
             print(
                 f"Existing pack {output_path} could not be parsed ({exc}). Refusing to overwrite; pass --overwrite to rebuild.",
@@ -380,14 +432,7 @@ def extract_pdfs(
                 doc.close()
         skipped = remaining_skipped
 
-    pack = {
-        "packFormat": "compo-paper-pack",
-        "packVersion": "1.0",
-        "generatedAt": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "papers": list(merged.values()),
-    }
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(pack, indent=2), encoding="utf-8")
+    save_pack_papers(output_path, merged)
 
     print(
         f"\nSummary: +{extracted_count} added/updated, {already_count} already in pack, "
