@@ -1126,7 +1126,7 @@
       <div class="brand-icon">✍️</div>
       <div>
         <div class="brand-title">CompoHelper English</div>
-        <div class="brand-subtitle">80/20 Upper Primary Routine (P5) • <span id="hdr-app-version">v2.9.1</span></div>
+        <div class="brand-subtitle">80/20 Upper Primary Routine (P5) • <span id="hdr-app-version">v2.9.2</span></div>
       </div>
     </a>
 
@@ -1654,12 +1654,12 @@
               <textarea id="pl-beat-buildup" rows="2" style="min-height: 58px; line-height: 1.45;" oninput="Planner.onInputChanged()" placeholder="What went wrong and why did it matter?"></textarea>
             </div>
             <div>
-              <div class="flex-between"><label for="pl-beat-climax" style="font-size: 0.82rem; font-weight: 700; color: #fbbf24;">3. Big Moment (Slow-Mo!) — Pause + brave choice (≥ 4 words)</label><span class="badge badge-level-4" id="pl-wc-climax">0 words</span></div>
-              <textarea id="pl-beat-climax" rows="2" style="min-height: 58px; line-height: 1.45;" oninput="Planner.onInputChanged()" placeholder="Show your character hesitating, then making the hard choice"></textarea>
+              <div class="flex-between"><label for="pl-beat-climax" style="font-size: 0.82rem; font-weight: 700; color: #fbbf24;">3. Big Moment (Zoom In! 1 Scene, Not a Summary) (≥ 4 words)</label><span class="badge badge-level-4" id="pl-wc-climax">0 words</span></div>
+              <textarea id="pl-beat-climax" rows="2" style="min-height: 58px; line-height: 1.45;" oninput="Planner.onInputChanged()" placeholder="Zoom into ONE real moment (e.g. resisting snacks at recess) — not 'every day he tried hard'"></textarea>
             </div>
             <div>
-              <div class="flex-between"><label for="pl-beat-resolution" style="font-size: 0.82rem; font-weight: 700;">4. Ending — What changed at the end? (≥ 3 words)</label><span class="badge badge-tag" id="pl-wc-resolution">0 words</span></div>
-              <textarea id="pl-beat-resolution" rows="2" style="min-height: 58px; line-height: 1.45;" oninput="Planner.onInputChanged()" placeholder="What happened next and how did the character grow?"></textarea>
+              <div class="flex-between"><label for="pl-beat-resolution" style="font-size: 0.82rem; font-weight: 700;">4. Ending (Action + Feeling — No Preacher Moral!) (≥ 3 words)</label><span class="badge badge-tag" id="pl-wc-resolution">0 words</span></div>
+              <textarea id="pl-beat-resolution" rows="2" style="min-height: 58px; line-height: 1.45;" oninput="Planner.onInputChanged()" placeholder="e.g. Lacing up his new sneakers, he smiled remembering the sacrifices"></textarea>
             </div>
           </div>
 
@@ -1679,7 +1679,7 @@
           </details>
 
           <div class="prefinish-check-box" id="pl-prefinish-check">
-            <div style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #6ee7b7;">✔ Quick On-Topic Check (2 Taps Before Writing)</div>
+            <div style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #6ee7b7;">✔ Quick Fast-Gain Check (3 Taps Before Writing)</div>
             <label class="prefinish-check-row">
               <input type="checkbox" id="pl-chk-theme" onchange="Planner.onInputChanged()">
               <span id="pl-chk-theme-label">My tough choice &amp; Big Moment clearly show the main topic.</span>
@@ -1687,6 +1687,10 @@
             <label class="prefinish-check-row">
               <input type="checkbox" id="pl-chk-pics" onchange="Planner.onInputChanged()">
               <span id="pl-chk-pics-label">My chosen pictures drive the plot, and I will describe each clearly on paper (2–3 details, not 1 word).</span>
+            </label>
+            <label class="prefinish-check-row">
+              <input type="checkbox" id="pl-chk-scene-ending" onchange="Planner.onInputChanged()">
+              <span id="pl-chk-scene-ending-label">I will zoom into 1 real moment (no fast-forward summary) and end with an action + earned feeling (no &ldquo;learnt a lesson&rdquo;).</span>
             </label>
           </div>
         </div>
@@ -1743,6 +1747,7 @@
           <div id="bp-pics-roles" style="margin-bottom: 0.75rem; font-size: 0.86rem;"></div>
           <div id="bp-dilemma-strip" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: var(--radius-sm); padding: 0.65rem 0.8rem; margin-bottom: 0.85rem; font-size: 0.85rem;"></div>
           <div id="bp-beats"></div>
+          <div id="bp-fastgain-checks" style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid var(--border);"></div>
 
           <div id="bp-phrases-wrap" class="hidden" style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid var(--border);">
             <div style="font-size: 0.8rem; font-weight: 800; color: #ddd6fe; margin-bottom: 0.45rem;">🎯 Good Phrases to Use (Tick off as you write):</div>
@@ -1986,7 +1991,7 @@
           <div style="margin-bottom: 1.25rem; padding: 1rem; background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-sm);">
             <div class="flex-between flex-wrap" style="gap: 0.5rem; margin-bottom: 0.35rem;">
               <label style="font-size: 0.85rem; font-weight: 700;">App Version &amp; Offline Cache:</label>
-              <span class="badge badge-primary" id="setting-version-badge">v2.9.1</span>
+              <span class="badge badge-primary" id="setting-version-badge">v2.9.2</span>
             </div>
             <p class="text-muted" id="setting-cache-status" style="font-size: 0.75rem; margin-bottom: 0.35rem;">Active SW Cache: checking...</p>
             <p class="text-muted" style="font-size: 0.75rem; margin-bottom: 0.6rem;">Clears only cached app files and fetches the latest version. Your streaks, XP, cards, and logs stay untouched.</p>
@@ -2032,7 +2037,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.9.1';
+    const APP_VERSION = 'v2.9.2';
 
     function getLocalDateStr(date = new Date()) {
       const y = date.getFullYear();
@@ -2798,6 +2803,64 @@
         last_reviewed: null,
         total_reviews: 0,
         lapses: 0
+      },
+      {
+        id: "strat-eval-007",
+        scaffolding_level: "LEVEL_4_EVALUATE",
+        category: "TENSION_PACING",
+        sub_category: "Zoom-In Scene vs. Fast-Forward Montage",
+        theme_tags: ["Achievement", "Perseverance", "Pacing"],
+        title: "Kill Fast-Forward Summaries: Zoom Into ONE Temptation Moment",
+        scenario_prompt: "DRAFT TO REPLACE:\n\"From that day, Tom started saving on little things, like not buying snacks. Then he started saving on big things too, like not buying a new pencil case. After a month, he finally got enough money.\"",
+        guiding_question: "DELETE the fast-forward summary. Replace it with ONE concrete temptation moment (3+ sentences) showing what tempted Tom, his hesitation, and the physical action he took to resist.",
+        hints: [
+          "Zoom into one real time and place (e.g., recess outside the snack stall with friends).",
+          "Show the sensory temptation (smell of hot food, coins already in hand) and Tom's hesitation.",
+          "End with one physical action of resisting (slipping the coin back, dropping it into his piggy bank later)."
+        ],
+        model_answer: "During recess, the crispy aroma of hot curry puffs drifted from the canteen stall as Tom's friends queued eagerly. His fingers curled around his last two-dollar note, his stomach rumbling a protest. Steeling himself, Tom pulled out the crumpled sketch of the blue sneakers tucked inside his wallet, breathed out slowly, and walked back to his seat with just his water bottle. That evening, the leftover coins clinked proudly into his piggy bank.",
+        technique_breakdown: "Replaces a vague multi-week montage with one vivid, cinematic scene. Markers reward concrete struggle and sensory proof over telling summaries.",
+        anti_pattern_warning: "Never write 'started saving on little things... saved a lot of money... after a month'. Fast-forwarding throws away easy Content marks.",
+        drill_check: {
+          type: "scene_expander",
+          minWords: 18,
+          bannedTelling: ["started saving on little things", "saved a lot of money", "from that day"]
+        },
+        srs_box: 1,
+        srs_interval: 1.0,
+        due_date: getLocalDateStr(),
+        last_reviewed: null,
+        total_reviews: 0,
+        lapses: 0
+      },
+      {
+        id: "strat-eval-008",
+        scaffolding_level: "LEVEL_4_EVALUATE",
+        category: "CRITIQUE_REVISION",
+        sub_category: "Action Ending vs. Preacher Moral",
+        theme_tags: ["Achievement", "Reflection", "Ending"],
+        title: "Replace the Preacher Ending with Earned Action & Pride",
+        scenario_prompt: "DRAFT TO REPLACE:\n\"That day, Tom learnt an important lesson about saving money. He realised that saving money allowed him to buy the things he wanted without troubling others.\"",
+        guiding_question: "DELETE both preacher sentences. Replace them with 2–3 sentences showing a concrete action (e.g. lacing up the new sneakers), looking back at the sacrifices, and earned pride—without saying 'learnt a lesson' or 'realised that'.",
+        hints: [
+          "Open with one concrete physical action at home (e.g., lacing up the brand-new sneakers).",
+          "Briefly look back on the sacrifices made along the way.",
+          "Show earned pride through expression or body language—never preach the moral directly."
+        ],
+        model_answer: "Lacing up his new blue sneakers at home, Tom thought back on all the snacks he had skipped and the extra chores he had tackled. It had been well worth the wait. Standing up to admire them, a quiet sense of pride swelled in his chest as he grinned from ear to ear.",
+        technique_breakdown: "Earned pride lands harder when shown through action and flashback instead of textbook slogans. Eliminating 'learnt an important lesson' immediately raises ending sophistication.",
+        anti_pattern_warning: "Never end with 'That day, he learnt an important lesson...' or 'He realised that...'. Markers recognize formulaic preacher endings instantly.",
+        drill_check: {
+          type: "scene_expander",
+          minWords: 15,
+          bannedTelling: ["learnt an important lesson", "learned an important lesson", "realised that", "realized that", "moral of the story"]
+        },
+        srs_box: 1,
+        srs_interval: 1.0,
+        due_date: getLocalDateStr(),
+        last_reviewed: null,
+        total_reviews: 0,
+        lapses: 0
       }
     ];
 
@@ -3180,6 +3243,64 @@
         functional_tags: ["Sensory:Atmosphere", "Pacing:Deceleration"],
         suitable_slots: ["Climax"],
         anti_pattern: "DO NOT use for routine, everyday occurrences.",
+        srs_box: 1,
+        srs_interval: 1.0,
+        due_date: getLocalDateStr(),
+        last_reviewed: null,
+        total_reviews: 0,
+        lapses: 0
+      },
+      {
+        id: "strat-eval-007",
+        scaffolding_level: "LEVEL_4_EVALUATE",
+        category: "TENSION_PACING",
+        sub_category: "Zoom-In Scene vs. Fast-Forward Montage",
+        theme_tags: ["Achievement", "Perseverance", "Pacing"],
+        title: "Kill Fast-Forward Summaries: Zoom Into ONE Temptation Moment",
+        scenario_prompt: "DRAFT TO REPLACE:\n\"From that day, Tom started saving on little things, like not buying snacks. Then he started saving on big things too, like not buying a new pencil case. After a month, he finally got enough money.\"",
+        guiding_question: "DELETE the fast-forward summary. Replace it with ONE concrete temptation moment (3+ sentences) showing what tempted Tom, his hesitation, and the physical action he took to resist.",
+        hints: [
+          "Zoom into one real time and place (e.g., recess outside the snack stall with friends).",
+          "Show the sensory temptation (smell of hot food, coins already in hand) and Tom's hesitation.",
+          "End with one physical action of resisting (slipping the coin back, dropping it into his piggy bank later)."
+        ],
+        model_answer: "During recess, the crispy aroma of hot curry puffs drifted from the canteen stall as Tom's friends queued eagerly. His fingers curled around his last two-dollar note, his stomach rumbling a protest. Steeling himself, Tom pulled out the crumpled sketch of the blue sneakers tucked inside his wallet, breathed out slowly, and walked back to his seat with just his water bottle. That evening, the leftover coins clinked proudly into his piggy bank.",
+        technique_breakdown: "Replaces a vague multi-week montage with one vivid, cinematic scene. Markers reward concrete struggle and sensory proof over telling summaries.",
+        anti_pattern_warning: "Never write 'started saving on little things... saved a lot of money... after a month'. Fast-forwarding throws away easy Content marks.",
+        drill_check: {
+          type: "scene_expander",
+          minWords: 18,
+          bannedTelling: ["started saving on little things", "saved a lot of money", "from that day"]
+        },
+        srs_box: 1,
+        srs_interval: 1.0,
+        due_date: getLocalDateStr(),
+        last_reviewed: null,
+        total_reviews: 0,
+        lapses: 0
+      },
+      {
+        id: "strat-eval-008",
+        scaffolding_level: "LEVEL_4_EVALUATE",
+        category: "CRITIQUE_REVISION",
+        sub_category: "Action Ending vs. Preacher Moral",
+        theme_tags: ["Achievement", "Reflection", "Ending"],
+        title: "Replace the Preacher Ending with Earned Action & Pride",
+        scenario_prompt: "DRAFT TO REPLACE:\n\"That day, Tom learnt an important lesson about saving money. He realised that saving money allowed him to buy the things he wanted without troubling others.\"",
+        guiding_question: "DELETE both preacher sentences. Replace them with 2–3 sentences showing a concrete action (e.g. lacing up the new sneakers), looking back at the sacrifices, and earned pride—without saying 'learnt a lesson' or 'realised that'.",
+        hints: [
+          "Open with one concrete physical action at home (e.g., lacing up the brand-new sneakers).",
+          "Briefly look back on the sacrifices made along the way.",
+          "Show earned pride through expression or body language—never preach the moral directly."
+        ],
+        model_answer: "Lacing up his new blue sneakers at home, Tom thought back on all the snacks he had skipped and the extra chores he had tackled. It had been well worth the wait. Standing up to admire them, a quiet sense of pride swelled in his chest as he grinned from ear to ear.",
+        technique_breakdown: "Earned pride lands harder when shown through action and flashback instead of textbook slogans. Eliminating 'learnt an important lesson' immediately raises ending sophistication.",
+        anti_pattern_warning: "Never end with 'That day, he learnt an important lesson...' or 'He realised that...'. Markers recognize formulaic preacher endings instantly.",
+        drill_check: {
+          type: "scene_expander",
+          minWords: 15,
+          bannedTelling: ["learnt an important lesson", "learned an important lesson", "realised that", "realized that", "moral of the story"]
+        },
         srs_box: 1,
         srs_interval: 1.0,
         due_date: getLocalDateStr(),
@@ -4255,7 +4376,11 @@
           }
         }
         if (tiredHits.length > 0) nudges.push(tiredHits[0]);
-        if (echoHits.length > 0 && nudges.length < 2) nudges.push(echoHits[0]);
+        if (echoHits.length > 0 && nudges.length < 3) nudges.push(echoHits[0]);
+        const preacherEndingRe = /\b(learnt\s+(?:a|an|my|his|her|their)\s+(?:important|valuable|big|good|hard)?\s*lesson|learned\s+(?:a|an|my|his|her|their)\s+(?:important|valuable|big|good|hard)?\s*lesson|realis(?:ed|e)\s+that|realized\s+that|moral\s+of\s+the\s+story|vowed\s+(?:never\s+)?to)\b/i;
+        if (preacherEndingRe.test(raw)) {
+          nudges.push('Skip preacher endings ("learnt a lesson" / "realised that") — end with 1 concrete action + earned feeling.');
+        }
 
         const missionCleared =
           wordCount >= 25 &&
@@ -4272,7 +4397,7 @@
           conciseStatus,
           tiredCount: tiredHits.length,
           echoCount: echoHits.length,
-          nudges: nudges.slice(0, 2),
+          nudges: nudges.slice(0, 3),
           missionCleared
         };
       }
@@ -4868,12 +4993,19 @@
       evaluatePlotDoctor(beats) {
         const warnings = [];
         const hook = String(beats?.hook || '').trim();
+        const buildup = String(beats?.buildup || '').trim();
+        const climax = String(beats?.climax || '').trim();
         const res = String(beats?.resolution || '').trim();
         if (/\b(bright and sunny|sunny morning|sunny day|birds were chirping|chirping birds|alarm (clock )?rang|woke up early)\b/i.test(hook)) {
           warnings.push('Skip weather or alarm clock openings! Start right in the action instead.');
         }
-        if (/\b(honesty is the best policy|learnt my lesson|learned my lesson|all a dream|never do (it|that) again|crime does not pay)\b/i.test(res)) {
-          warnings.push('Skip "learnt my lesson" or proverbs at the end. Show what the character actually did differently!');
+        const montageRe = /\b(from that day|every\s+(?:single\s+)?day|little by little|day by day|started saving|practis(?:ed|e)\s+hard|practiced\s+hard|worked\s+hard\s+every|after\s+(?:a|one|two|about\s+a)\s+(?:month|week)s?|a few weeks later|for many days|saved a lot)\b/i;
+        if (montageRe.test(`${buildup} ${climax}`)) {
+          warnings.push('Don\'t fast-forward! Zoom into ONE real moment (when + where + 1 temptation or hard choice).');
+        }
+        const preacherRe = /\b(honesty is the best policy|learn(?:t|ed)?\s+(?:a|an|my|his|her|their)\s+(?:\w+\s+){0,2}lesson|realis(?:ed|e)\s+that|realized\s+that|taught\s+(?:him|her|me|them)\s+(?:a|an)\s+(?:\w+\s+){0,2}lesson|moral of the story|vowed\s+(?:never\s+)?to|all a dream|never\s+(?:do|make|repeat)\s+(?:it|that|the same mistake)\s+again|crime does not pay)\b/i;
+        if (preacherRe.test(res)) {
+          warnings.push('Skip preacher endings ("learnt an important lesson" / "realised that")! End with 1 physical action + looking back + earned feeling.');
         }
         const labels = {
           hook: '1. Start',
@@ -4929,13 +5061,14 @@
         const resOk = this.countWords(b.resolution) >= 3;
         const preThemeOk = Boolean(draft?.precheck_theme);
         const prePicsOk = Boolean(draft?.precheck_pics);
-        const ok = hookOk && buildupOk && climaxOk && resOk && preThemeOk && prePicsOk;
+        const preSceneEndingOk = Boolean(draft?.precheck_scene_ending);
+        const ok = hookOk && buildupOk && climaxOk && resOk && preThemeOk && prePicsOk && preSceneEndingOk;
         let hint = this.state.isDemo ? '✓ Demo ready — click to preview the Final Plan Card!' : '✓ Ready! Click Finish to see your plan card.';
         if (!hookOk) hint = 'Write Step 1 (Start — at least 3 words).';
         else if (!buildupOk) hint = 'Write Step 2 (Trouble Grows — at least 3 words).';
         else if (!climaxOk) hint = 'Write Step 3 (Big Moment — at least 4 words).';
         else if (!resOk) hint = 'Write Step 4 (Ending — at least 3 words).';
-        else if (!preThemeOk || !prePicsOk) hint = 'Tick both On-Topic checks above to unlock your plan card.';
+        else if (!preThemeOk || !prePicsOk || !preSceneEndingOk) hint = 'Tick all 3 Fast-Gain checks above to unlock your plan card.';
         return { ok, hint };
       },
 
@@ -5157,7 +5290,7 @@
           const el = document.getElementById(id);
           if (el) el.value = '';
         });
-        ['pl-chk-theme', 'pl-chk-pics'].forEach(id => {
+        ['pl-chk-theme', 'pl-chk-pics', 'pl-chk-scene-ending'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.checked = false;
         });
@@ -5326,7 +5459,8 @@
             resolution: document.getElementById('pl-beat-resolution')?.value.trim() || ''
           },
           precheck_theme: Boolean(document.getElementById('pl-chk-theme')?.checked),
-          precheck_pics: Boolean(document.getElementById('pl-chk-pics')?.checked)
+          precheck_pics: Boolean(document.getElementById('pl-chk-pics')?.checked),
+          precheck_scene_ending: Boolean(document.getElementById('pl-chk-scene-ending')?.checked)
         };
       },
 
@@ -5592,7 +5726,7 @@
           const el = document.getElementById(id);
           if (el) el.value = '';
         });
-        ['pl-chk-theme', 'pl-chk-pics'].forEach(id => {
+        ['pl-chk-theme', 'pl-chk-pics', 'pl-chk-scene-ending'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.checked = false;
         });
@@ -5650,7 +5784,7 @@
         document.getElementById('pl-beat-buildup').value = demo.beats.buildup;
         document.getElementById('pl-beat-climax').value = demo.beats.climax;
         document.getElementById('pl-beat-resolution').value = demo.beats.resolution;
-        ['pl-chk-theme', 'pl-chk-pics'].forEach(id => {
+        ['pl-chk-theme', 'pl-chk-pics', 'pl-chk-scene-ending'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.checked = true;
         });
@@ -5730,7 +5864,9 @@
           beats: draft.beats,
           pinned_phrases: this.state.pinnedPhrases.map(p => ({ ...p })),
           planning_seconds: this.state.wizardElapsedSec,
-          plot_doctor_warnings: this.evaluatePlotDoctor(draft.beats)
+          plot_doctor_warnings: this.evaluatePlotDoctor(draft.beats),
+          checked_zoom_in: Boolean(this.state.currentPlan?.checked_zoom_in),
+          checked_action_ending: Boolean(this.state.currentPlan?.checked_action_ending)
         };
 
         await PlannerDB.put('prewrite_plans', plan);
@@ -5825,17 +5961,39 @@
           ` • <span style="color:#fcd34d;"><strong>😬 Cost:</strong> ${this.escapeHtml(plan.dilemma_cost)}</span></div>`;
 
         const beatList = [
-          { label: '1. Start', text: plan.beats.hook },
-          { label: '2. Trouble Grows', text: plan.beats.buildup },
-          { label: '3. Big Moment (Slow-Mo!)', text: plan.beats.climax },
-          { label: '4. Ending', text: plan.beats.resolution }
+          { label: '1. Start', text: plan.beats.hook, hint: '' },
+          { label: '2. Trouble Grows', text: plan.beats.buildup, hint: '' },
+          { label: '3. Big Moment', text: plan.beats.climax, hint: '🎬 Zoom In: 1 real moment • 5–6 sentences on paper' },
+          { label: '4. Ending', text: plan.beats.resolution, hint: '🏁 Action + Feeling • 3–4 sentences • No "learnt a lesson"' }
         ];
         document.getElementById('bp-beats').innerHTML = beatList.map(b => `
           <div class="blueprint-beat">
-            <div style="font-size:0.75rem;font-weight:800;color:var(--primary-light);">${b.label}</div>
+            <div class="flex-between flex-wrap" style="gap:0.3rem;">
+              <div style="font-size:0.75rem;font-weight:800;color:var(--primary-light);">${b.label}</div>
+              ${b.hint ? `<span style="font-size:0.72rem;color:#fcd34d;font-weight:700;">${this.escapeHtml(b.hint)}</span>` : ''}
+            </div>
             <div style="font-size:0.9rem;">${this.escapeHtml(b.text)}</div>
           </div>
         `).join('');
+
+        const fgBox = document.getElementById('bp-fastgain-checks');
+        if (fgBox) {
+          const zChecked = Boolean(plan.checked_zoom_in);
+          const eChecked = Boolean(plan.checked_action_ending);
+          fgBox.innerHTML = `
+            <div style="font-size:0.8rem;font-weight:800;color:#6ee7b7;margin-bottom:0.4rem;">⚡ Fast-Gain Writing Check (Tick off on paper):</div>
+            <div style="display:grid;gap:0.4rem;">
+              <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.86rem;cursor:pointer;">
+                <input type="checkbox" ${zChecked ? 'checked' : ''} onchange="Planner.toggleBlueprintFastGain('checked_zoom_in')" style="width:17px;height:17px;accent-color:var(--success);">
+                <span style="${zChecked ? 'text-decoration:line-through;opacity:0.65;' : ''}">Zoomed into <strong>1 real moment</strong> (5–6 sentences, not a fast-forward summary)</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.86rem;cursor:pointer;">
+                <input type="checkbox" ${eChecked ? 'checked' : ''} onchange="Planner.toggleBlueprintFastGain('checked_action_ending')" style="width:17px;height:17px;accent-color:var(--success);">
+                <span style="${eChecked ? 'text-decoration:line-through;opacity:0.65;' : ''}">Ended with an <strong>action + earned feeling</strong> (no &ldquo;learnt a lesson&rdquo;)</span>
+              </label>
+            </div>
+          `;
+        }
 
         const phrWrap = document.getElementById('bp-phrases-wrap');
         const phrBox = document.getElementById('bp-phrases');
@@ -5853,6 +6011,17 @@
           phrWrap.classList.add('hidden');
           phrBox.innerHTML = '';
         }
+      },
+
+      async toggleBlueprintFastGain(field) {
+        if (field !== 'checked_zoom_in' && field !== 'checked_action_ending') return;
+        const plan = this.state.currentPlan;
+        if (!plan) return;
+        plan[field] = !plan[field];
+        if (!plan.is_demo) {
+          await PlannerDB.put('prewrite_plans', plan);
+        }
+        this.renderBlueprint(plan);
       },
 
       async toggleBlueprintPicDescribed(picId) {
@@ -5989,7 +6158,7 @@
         document.getElementById('pl-beat-buildup').value = plan.beats?.buildup || '';
         document.getElementById('pl-beat-climax').value = plan.beats?.climax || '';
         document.getElementById('pl-beat-resolution').value = plan.beats?.resolution || '';
-        ['pl-chk-theme', 'pl-chk-pics'].forEach(id => {
+        ['pl-chk-theme', 'pl-chk-pics', 'pl-chk-scene-ending'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.checked = true;
         });
